@@ -49,7 +49,15 @@ In the new closure, the riemann-hypothesis modules are 64% of the NDJSON (803 mo
 - `proof/` holds the whole proof closure as TypeScript (all 222,119 constants, 5,394 module files plus interface files `X.api.ts`, where theorems appear as statements only so each proof is checked once, in its own module).
 - `tools/checkall.mjs` checks every module with `tsc` (via `tools/modcheck.mjs`), cheapest first, resumably. A first run verified **128 modules (3,301 declarations), all of Lean core's `Init.Prelude` and `Init.Core` among them, with 0 failures**, before it was stopped.
 - The kernel is the bottleneck: declarations take 0.2 s to ~50 s each, so a full run would take days at this speed. Speeding up the kernel (caching whnf/defeq results, as nano-lean does) is the next step; the final claim should come from one full run on the final kernel.
-- Known soundness gap: inductive declarations are not yet validated (positivity, universe constraints, recursor rules are trusted as exported).
+- Kernel features: definitions, theorems (proof irrelevance), let, projections, Nat/String literals with GMP-style Nat reduction, Quot reduction, K-like and structure eta; inductive types validated as Lean does (single, mutual, nested; positivity, universe bounds, recursors regenerated and compared, rules included); the four `Quot` primitives accepted only with their builtin types, after `Eq` (`src/quot.ts`).
+- Module boundaries: each module's check also asserts its interface file (`X.api.ts`, what importers and pruned environments see) is exactly its declarations, theorems as statements (`ApiMatches`).
+
+### What a full run would mean (trusted base)
+
+- **Our kernel** (`src/*.ts`) and **`tsc` 6.0.3** evaluating it (only its depth/instantiation guards are lifted). `Verified<R extends true>` also accepts `any`, which `tsc` produces only alongside an error, so any diagnostic is a failure.
+- **The export pipeline** (lean4export, `lean2ts`, `modts`, `prune`): it is checked against itself only at module interfaces; a mistranslation would make us check a different proof.
+- **The statement.** `node tools/statement.mjs proof RiemannHypothesis --defs` prints it from the TypeScript the kernel checks: `Main.riemannHypothesis : RiemannHypothesis`, Mathlib's definition, i.e. ∀ s : ℂ, ζ(s) = 0 → ¬(∃ n : ℕ, s = −2(n+1)) → s ≠ 1 → Re s = 1/2 (with Mathlib's definitions of ζ, ℂ, ℝ, also checked).
+- **Axioms:** the whole proof declares only `propext`, `Classical.choice` and `Quot.sound`.
 
 Reproduce a module check: `node tools/modcheck.mjs proof Init.Core` (needs `npm install`).
 

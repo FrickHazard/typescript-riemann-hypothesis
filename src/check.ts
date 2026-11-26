@@ -1,14 +1,14 @@
 // Declaration checking, after nano-lean `checker/mod.rs` (`check_in`).
 //
 // Inductive declarations are validated in src/inductive.ts (positivity, universes, the
-// recursor regenerated and compared, rules included); mutual and nested inductives are
-// rejected. Quot declarations are not yet compared against their expected shapes
-// (`checker/quot.rs`).
+// recursor regenerated and compared, rules included), including mutual and nested blocks.
+// Quot declarations must have exactly their builtin types (src/quot.ts).
 
-import type { Decl } from "./decl";
+import type { Decl, AsAxiom } from "./decl";
 import type { Err, Infer, CheckType, IsProp } from "./infer";
 import type { Defeq } from "./defeq";
 import type { CheckInduct, CheckCtor, CheckRec } from "./inductive";
+import type { CheckQuot } from "./quot";
 
 type Distinct<Ps> =
   Ps extends [infer P, ...infer R] ? (P extends R[number] ? false : Distinct<R>) : true;
@@ -19,7 +19,8 @@ export type CheckDecl<Env, D extends Decl> =
   { env: Env; us: D["lparams"] } extends infer S extends { env: Env; us: string[] } ?
     CheckType<S, [], D["type"]> extends infer R ?
       R extends Err ? R :
-      D extends { kind: "axiom" | "quot" } ? true :
+      D extends { kind: "axiom" } ? true :
+      D extends { kind: "quot" } ? CheckQuot<S, D> :
       D extends { kind: "induct" } ? CheckInduct<S, D> :
       D extends { kind: "ctor" } ? CheckCtor<S, D> :
       D extends { kind: "rec" } ? CheckRec<S, D> :
@@ -54,6 +55,20 @@ export type EnvOf<Ds extends Decl[], Env = {}> =
 /** Assert a declaration checked: `Verified<CheckDecl<Env, D>>` errors with the kernel's message otherwise. */
 export type Verified<R extends true> = R;
 
+/** Type identity (tsc's own: identical instantiations are the same type). */
+type Ident<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? true : false;
+
+/**
+ * The interface (X.api.ts) entry of a declaration is exactly what importers may assume:
+ * the declaration itself, or for a theorem the axiom with its statement (AsAxiom).
+ * Checked in the module's own check, so importers trust no generator for it.
+ */
+export type ApiMatches<A, D> =
+  Ident<A, AsAxiom<D>> extends true ? true : { err: "interface entry differs from the declaration"; data: D extends { name: infer N } ? N : D };
+/** The interface declares exactly the module's declarations. */
+export type ApiNames<Api, Own> =
+  Ident<keyof Api, keyof Own> extends true ? true : { err: "interface names differ from the module's"; data: Exclude<keyof Api, keyof Own> | Exclude<keyof Own, keyof Api> };
+
 /** One object type with the same properties: property lookup without scanning an intersection. */
 export type Flat<E> = { [K in keyof E]: E[K] };
 
@@ -70,7 +85,8 @@ export type CheckDeclAt<Env, D extends Decl, I extends number> =
   { env: Env; us: D["lparams"]; limit: I } extends infer S extends { env: Env; us: string[]; limit: I } ?
     CheckType<S, [], D["type"]> extends infer R ?
       R extends Err ? R :
-      D extends { kind: "axiom" | "quot" } ? true :
+      D extends { kind: "axiom" } ? true :
+      D extends { kind: "quot" } ? CheckQuot<S, D> :
       D extends { kind: "induct" } ? CheckInduct<S, D> :
       D extends { kind: "ctor" } ? CheckCtor<S, D> :
       D extends { kind: "rec" } ? CheckRec<S, D> :

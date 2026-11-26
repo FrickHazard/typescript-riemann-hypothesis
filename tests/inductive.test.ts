@@ -52,7 +52,7 @@ type EqC<L, T, X, Y> = Ap<Const<"Eq", [L]>, [T, X, Y]>;
 type EqMotive = Pi<B<1>, Pi<EqC<v, B<2>, B<1>, B<0>>, Sort<u>>>;
 // refl : motive a (Eq.refl a), under [α, a, motive]
 type EqReflMinor = Ap<B<0>, [B<1>, Ap<Const<"Eq.refl", [v]>, [B<2>, B<1>]>]>;
-type EqDecls = [
+export type EqDecls = [
   // Lean's convention: the recursor keeps the inductive's universe parameter names (v here)
   // and puts the motive's universe (u) in front: Eq.rec.{u, v}.
   Induct<"Eq", ["v"], Pi<Sort<v>, Pi<B<0>, Pi<B<1>, Prop>>>,
