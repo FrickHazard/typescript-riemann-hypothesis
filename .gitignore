@@ -1,6 +1,6 @@
 node_modules/
 build/
-proof/results.tsv
+proof/results*.tsv
 proof/check/**/*.only*
 proof/check/**/*.neg.*
 proof/check/**/tsconfig.*.neg.*

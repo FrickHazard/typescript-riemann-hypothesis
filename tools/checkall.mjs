@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Check every module of proof/ with tsc (via tools/modcheck.mjs), in parallel, resumably.
 //
-//   node tools/checkall.mjs PROOF_DIR [--jobs N] [--timeout SECONDS] [--heap MB] [--chunk K]
+//   node tools/checkall.mjs PROOF_DIR [--jobs N] [--timeout SECONDS] [--heap MB] [--chunk K] [--results FILE]
+//
+// Results go to PROOF_DIR/results.<kernel commit>.tsv by default: verdicts belong to one
+// kernel version, so run from a clean checkout (a worktree) of that commit.
 //
 // Modules with more than K declarations (default 120) are checked in chunks of K
 // (modcheck --range), each its own tsc run: bounded memory, and big modules spread over
@@ -24,7 +27,12 @@ const JOBS = Number(opt("--jobs", 5)), TIMEOUT = Number(opt("--timeout", 7200)),
 const CHUNK = Number(opt("--chunk", 120));
 const REPO = resolve(new URL("..", import.meta.url).pathname);
 const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
-const results = join(PROOF, "results.tsv");
+import { execFileSync } from "node:child_process";
+const commit = execFileSync("git", ["-C", REPO, "rev-parse", "--short=12", "HEAD"], { encoding: "utf8" }).trim();
+const dirty = execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", "src"], { encoding: "utf8" }).trim();
+if (dirty) { console.error(`kernel (src/) has uncommitted changes; refusing to record verdicts:\n${dirty}`); process.exit(2); }
+const results = resolve(opt("--results", join(PROOF, `results.${commit}.tsv`)));
+console.error(`kernel ${commit}; results -> ${results}`);
 const ok = new Set();
 if (existsSync(results)) for (const l of readFileSync(results, "utf8").split("\n")) { const [mod, st] = l.split("\t"); if (st === "OK") ok.add(mod); }
 

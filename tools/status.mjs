@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Progress of the full-proof check: verified modules and declarations from results.tsv.
-//   node tools/status.mjs [PROOF_DIR]
-import { readFileSync, existsSync } from "node:fs";
+//   node tools/status.mjs [PROOF_DIR] [RESULTS_FILE]   (default: newest results.*.tsv)
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 const PROOF = resolve(process.argv[2] ?? "proof");
 const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
+const newest = readdirSync(PROOF).filter((f) => /^results\..*\.tsv$/.test(f)).sort((a, b) => statSync(join(PROOF, b)).mtimeMs - statSync(join(PROOF, a)).mtimeMs)[0];
+const RES = process.argv[3] ? resolve(process.argv[3]) : join(PROOF, newest ?? "results.tsv");
+console.log(`results: ${RES}`);
 const ok = new Set(), bad = new Map();
 let secs = 0;
-if (existsSync(join(PROOF, "results.tsv")))
-  for (const l of readFileSync(join(PROOF, "results.tsv"), "utf8").split("\n")) {
+if (existsSync(RES))
+  for (const l of readFileSync(RES, "utf8").split("\n")) {
     const [k, st, t, , err] = l.split("\t"); if (!k) continue;
     secs += Number(t);
     if (st === "OK") { ok.add(k); bad.delete(k); } else if (!ok.has(k)) bad.set(k, `${st} ${err ?? ""}`.trim());
