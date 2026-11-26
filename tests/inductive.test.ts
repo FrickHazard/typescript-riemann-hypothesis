@@ -214,3 +214,26 @@ export type InductiveValidation = [
   Expect<BadAlone<[Induct<"Nat", [], Type, { numParams: 0; numIndices: 0; ctors: ["Nat.zero", "Nat.succ"]; isRec: false }>,
     NatZero, NatSuccC, NatRecOk], "incorrect inductive recursion metadata">>,
 ];
+
+// Nested occurrences are expanded into auxiliary members and checked through them: a
+// negative occurrence hidden inside a nested type is caught at the constructor.
+type BoxDecls = [
+  Induct<"Box", [], Pi<Type, Type>, { numParams: 1; numIndices: 0; ctors: ["Box.mk"]; isRec: false }>,
+  Ctor<"Box.mk", [], Pi<Type, Pi<B<0>, App<Const<"Box">, B<1>>>>, { induct: "Box"; cidx: 0; numParams: 1; numFields: 1 }>,
+];
+type NestedNeg<NN extends number> = [
+  Induct<"Bad", [], Type, { numParams: 0; numIndices: 0; ctors: ["Bad.mk"]; isRec: true; numNested: NN }>,
+  Ctor<"Bad.mk", [], Pi<App<Const<"Box">, Pi<Const<"Bad">, Nat>>, Const<"Bad">>, { induct: "Bad"; cidx: 0; numParams: 0; numFields: 1 }>,
+];
+type NestedPos = [
+  Induct<"Good", [], Type, { numParams: 0; numIndices: 0; ctors: ["Good.mk"]; isRec: true; numNested: 1 }>,
+  Ctor<"Good.mk", [], Pi<App<Const<"Box">, Const<"Good">>, Const<"Good">>, { induct: "Good"; cidx: 0; numParams: 0; numFields: 1 }>,
+];
+export type NestedValidation = [
+  // Box (Bad -> Nat): expanded, Box.mk's field is Bad -> Nat, a negative occurrence.
+  Expect<BadAlone<[...NatDecls, ...BoxDecls, ...NestedNeg<1>], "negative inductive occurrence">>,
+  // Without the nested count the occurrence is not expanded and is rejected outright.
+  Expect<BadAlone<[...NatDecls, ...BoxDecls, ...NestedNeg<0>], "invalid recursive inductive occurrence">>,
+  // Box Good: positive through the auxiliary member.
+  Expect<Equal<CheckEnv<[...NatDecls, ...BoxDecls, ...NestedPos]>, true>>,
+];

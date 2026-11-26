@@ -1,28 +1,32 @@
 // Validation of inductive declarations, after nano-lean `checker/native_inductive.rs` and
 // `native_inductive/recursor.rs` (Lean's `inductive.cpp`).
 //
-// An inductive type, its constructors and its recursor are exported as separate
+// An inductive block (its types, constructors and recursors) is exported as separate
 // declarations; each is checked when it is declared:
-//   induct: its type opens into numParams + numIndices binders ending in a sort.
-//   ctor:   listed by its inductive at its index; its leading binders are the inductive's
-//           parameters (definitionally); every field is strictly positive and, unless the
-//           inductive is a proposition, lives in a universe at most the inductive's; it
-//           returns the inductive applied to exactly the parameters and to indices that do
-//           not mention it.
-//   rec:    regenerated from the inductive and its constructors (elimination universe,
-//           K, motive, minor premises with induction hypotheses, major premise) and
-//           compared with the exported recursor: type, metadata and every reduction rule.
-// Mutual and nested inductives are not supported yet: they are rejected (fail closed).
+//   induct: its type opens into numParams + numIndices binders ending in a sort; the
+//           block's types (`all`) agree on universe parameters and parameters.
+//   ctor:   listed by its inductive at its index; its leading binders are the block's
+//           parameters (definitionally); after expanding nested occurrences into
+//           auxiliary members, every field is strictly positive and, unless the block is a
+//           proposition, lives in a universe at most the block's; it returns its
+//           inductive applied to exactly the parameters, with indices not mentioning the
+//           family.
+//   rec:    the whole block's family is rebuilt (types, then auxiliary members for nested
+//           occurrences, in Lean's order) and the recursor regenerated (elimination
+//           universe, K, one motive per member, minor premises with induction hypotheses,
+//           major premise) and compared with the export: type, metadata and every rule.
+// Mutual and nested inductives are supported as Lean expands them: a nested occurrence
+// J ds (ds mentioning the family) becomes an auxiliary member standing for J ds, with J's
+// constructors; it has its own motive and recursor (T.rec_1, T.rec_2, ...).
 //
 // Terms are built as nano-lean does: binders are opened as fresh locals (Local<id, type>,
-// ids from the counter N), the term is built over the locals, and Bind/BindLam close it.
+// ids from the counter N), the term is built over the locals, and Bind closes it (with
+// auxiliary locals restored to the applications they stand for).
 
 import type { Nat } from "./nat";
-import type { Inst, Same, LvlsSame, Const, App, Pi, Lam, Let, Proj, Sort, Local, BVar } from "./expr";
-import type { LZero, LParam, LevelLeq, IsZeroLevel } from "./level";
+import type { Inst, InstMany, InstLevels, Same, LvlsSame, Const, App, Pi, Lam, Let, Proj, Sort, Local, BVar, R } from "./expr";
+import type { LZero, LParam, LevelLeq, LevelEq, IsZeroLevel } from "./level";
 import type { Head, Args, Take, Drop, NAdd } from "./util";
-// (InstLevelsOf is the identity: a constructor's universe parameters must be the
-// inductive's own, checked in CheckCtor, so its type needs no level substitution.)
 import type { St, DeclOf, Whnf } from "./whnf";
 import type { Defeq } from "./defeq";
 import type { Err, Infer } from "./infer";
@@ -33,39 +37,55 @@ import type { Err, Infer } from "./infer";
 type Fresh<N extends Nat, T> = Local<N["length"], T>;
 type IdOf<X> = X extends { id: infer I extends number } ? I : never;
 type TyOf<X> = X extends { t: infer T } ? T : never;
+type Rev<T, Acc extends unknown[] = []> = T extends [infer H, ...infer Rest] ? Rev<Rest, [H, ...Acc]> : Acc;
+type ToNatN<K extends number, Acc extends Nat = []> = Acc["length"] extends K ? Acc : ToNatN<K, [...Acc, 0]>;
 
 /** Index (unary) of Id in Rev (latest local first), or null. */
-type Pos<Rev, Id, Acc extends Nat = []> =
-  Rev extends [infer H, ...infer T] ? ([H] extends [Id] ? Acc : Pos<T, Id, [...Acc, 0]>) : null;
+type Pos<Rv, Id, Acc extends Nat = []> =
+  Rv extends [infer H, ...infer T] ? ([H] extends [Id] ? Acc : Pos<T, Id, [...Acc, 0]>) : null;
 
-/** Replace the locals with ids Rev (latest first) by bvars: Rev[j] -> bvar D + j. */
-type AbstractAll<E, Rev extends number[], D extends Nat = []> =
-  Rev extends [] ? E :
+/** Replace the locals with ids Rv (latest first) by bvars: Rv[j] -> bvar D + j. */
+type AbstractAll<E, Rv extends number[], D extends Nat = []> =
+  Rv extends [] ? E :
   E extends { h: false } ? E :
-  E extends { e: infer K } ? AbstractAllK<E, Rev, D, K> : E;
+  E extends { e: infer K } ? AbstractAllK<E, Rv, D, K> : E;
 
-type AbstractAllK<E, Rev extends number[], D extends Nat, K> =
-  K extends "local" ? (E extends { id: infer I } ? (Pos<Rev, I> extends infer P extends Nat ? BVar<[...D, ...P]> : E) : E) :
-  K extends "app" ? (E extends { f: infer F; a: infer A } ? App<AbstractAll<F, Rev, D>, AbstractAll<A, Rev, D>> : E) :
-  K extends "lam" ? (E extends { t: infer T; b: infer B } ? Lam<AbstractAll<T, Rev, D>, AbstractAll<B, Rev, [...D, 0]>> : E) :
-  K extends "pi" ? (E extends { t: infer T; b: infer B } ? Pi<AbstractAll<T, Rev, D>, AbstractAll<B, Rev, [...D, 0]>> : E) :
+type AbstractAllK<E, Rv extends number[], D extends Nat, K> =
+  K extends "local" ? (E extends { id: infer I } ? (Pos<Rv, I> extends infer P extends Nat ? BVar<[...D, ...P]> : E) : E) :
+  K extends "app" ? (E extends { f: infer F; a: infer A } ? App<AbstractAll<F, Rv, D>, AbstractAll<A, Rv, D>> : E) :
+  K extends "lam" ? (E extends { t: infer T; b: infer B } ? Lam<AbstractAll<T, Rv, D>, AbstractAll<B, Rv, [...D, 0]>> : E) :
+  K extends "pi" ? (E extends { t: infer T; b: infer B } ? Pi<AbstractAll<T, Rv, D>, AbstractAll<B, Rv, [...D, 0]>> : E) :
   K extends "let" ? (E extends { t: infer T; v: infer V; b: infer B } ?
-    Let<AbstractAll<T, Rev, D>, AbstractAll<V, Rev, D>, AbstractAll<B, Rev, [...D, 0]>> : E) :
-  K extends "proj" ? (E extends { s: infer Sn extends string; i: infer I extends number; x: infer X } ? Proj<Sn, I, AbstractAll<X, Rev, D>> : E) :
+    Let<AbstractAll<T, Rv, D>, AbstractAll<V, Rv, D>, AbstractAll<B, Rv, [...D, 0]>> : E) :
+  K extends "proj" ? (E extends { s: infer Sn extends string; i: infer I extends number; x: infer X } ? Proj<Sn, I, AbstractAll<X, Rv, D>> : E) :
   E;
 
-type Ids<Xs> = { [K in keyof Xs]: IdOf<Xs[K]> };
-type Rev<T, Acc extends unknown[] = []> = T extends [infer H, ...infer R] ? Rev<R, [H, ...Acc]> : Acc;
+/** Replace auxiliary locals (ids Ids) by the applications they stand for (Apps). */
+type Restore<E, Ids extends unknown[], Apps extends unknown[]> =
+  Ids extends [] ? E :
+  E extends { h: false } ? E :
+  E extends { e: infer K } ? RestoreK<E, Ids, Apps, K> : E;
+
+type RestoreK<E, Ids extends unknown[], Apps extends unknown[], K> =
+  K extends "local" ? (E extends { id: infer I } ? (Pos<Ids, I> extends infer P extends Nat ? Apps[P["length"]] : E) : E) :
+  K extends "app" ? (E extends { f: infer F; a: infer A } ? App<Restore<F, Ids, Apps>, Restore<A, Ids, Apps>> : E) :
+  K extends "lam" ? (E extends { t: infer T; b: infer B } ? Lam<Restore<T, Ids, Apps>, Restore<B, Ids, Apps>> : E) :
+  K extends "pi" ? (E extends { t: infer T; b: infer B } ? Pi<Restore<T, Ids, Apps>, Restore<B, Ids, Apps>> : E) :
+  K extends "let" ? (E extends { t: infer T; v: infer V; b: infer B } ? Let<Restore<T, Ids, Apps>, Restore<V, Ids, Apps>, Restore<B, Ids, Apps>> : E) :
+  K extends "proj" ? (E extends { s: infer Sn extends string; i: infer I extends number; x: infer X } ? Proj<Sn, I, Restore<X, Ids, Apps>> : E) :
+  E;
 
 /** Pi (or Lam with L = true) over the locals Xs, outermost first, with body B; Pre are
- *  earlier locals (latest first) the binder types and body may mention. */
-export type Bind<Xs, B, L extends boolean = false, Pre extends number[] = []> =
-  Xs extends [infer X, ...infer R] ?
-    (L extends true ? Lam<AbstractAll<TyOf<X>, Pre>, Bind<R, B, L, [IdOf<X>, ...Pre]>>
-                    : Pi<AbstractAll<TyOf<X>, Pre>, Bind<R, B, L, [IdOf<X>, ...Pre]>>) :
-  AbstractAll<B, Pre>;
+ *  earlier locals (latest first) the binder types and body may mention. Auxiliary locals
+ *  of the family F are restored first. */
+type Bind<F extends Fam, Xs, B, L extends boolean = false, Pre extends number[] = []> =
+  Xs extends [infer X, ...infer Rest] ?
+    (AbstractAll<Restore<TyOf<X>, Ids<F["aux"]>, F["apps"]>, Pre> extends infer T ?
+      (L extends true ? Lam<T, Bind<F, Rest, B, L, [IdOf<X>, ...Pre]>> : Pi<T, Bind<F, Rest, B, L, [IdOf<X>, ...Pre]>>) : never) :
+  AbstractAll<Restore<B, Ids<F["aux"]>, F["apps"]>, Pre>;
 
-type MkApps<F, As> = As extends [infer A, ...infer R] ? MkApps<App<F, A>, R> : F;
+type Ids<Xs> = { [K in keyof Xs]: IdOf<Xs[K]> };
+type MkApps<F, As> = As extends [infer A, ...infer Rest] ? MkApps<App<F, A>, Rest> : F;
 
 // ---------------------------------------------------------------------------
 // Opening binders
@@ -99,177 +119,413 @@ type OpenN<S extends St, N extends Nat, T, K extends Nat, Xs extends unknown[] =
 /** Instantiate T's leading Pis with the parameter locals Ps, checking each binder type is
  *  definitionally the parameter's type. */
 type ConsumeParams<S extends St, N extends Nat, T, Ps> =
-  Ps extends [infer P, ...infer R] ?
+  Ps extends [infer P, ...infer Rest] ?
     (T extends { e: "pi"; t: infer D; b: infer B } ?
-      (Defeq<S, N, D, TyOf<P>> extends true ? ConsumeParams<S, N, Inst<B, P>, R> : Err<"inductive parameter type mismatch", D>) :
+      (Defeq<S, N, D, TyOf<P>> extends true ? ConsumeParams<S, N, Inst<B, P>, Rest> : Err<"inductive parameter type mismatch", D>) :
     Whnf<S, N, T> extends infer W ? (W extends { e: "pi" } ? ConsumeParams<S, N, W, Ps> : Err<"missing inductive parameter", T>) : never) :
   T;
 
-type ToNatN<K extends number, Acc extends Nat = []> = Acc["length"] extends K ? Acc : ToNatN<K, [...Acc, 0]>;
+/** Strip K (unary) leading Pis and substitute the closed values Ds for them. */
+type InstParams<T, K extends Nat, Ds extends unknown[], Acc extends Nat = K> =
+  Acc extends [0, ...infer A2 extends Nat] ?
+    (T extends { e: "pi"; b: infer B } ? InstParams<B, K, Ds, A2> : Err<"missing nested inductive parameter", T>) :
+  InstMany<T, Rev<Ds>, K>;
 
 // ---------------------------------------------------------------------------
-// The inductive family (single inductive I with universe params Us and parameters Ps)
+// The family: the block's types (names), its universe levels and parameter locals, and
+// the auxiliary members found so far (aux: locals standing for apps = J ds; their types
+// are the members' index telescopes), with every member's index count.
 
-type Fam = { name: string; levels: unknown[]; params: unknown[]; numIndices: number };
+type Fam = { names: string[]; levels: unknown[]; params: unknown[]; numIndices: number[]; aux: unknown[]; apps: unknown[];
+             level: unknown; nested: unknown[] };
+type Members<F extends Fam> = [...F["names"], ...F["aux"]]["length"];
 
-/** Does the constant Name occur in E? */
-type Occurs<E, Name> =
+/** Does E mention the family (a block type, or an auxiliary local)? Locals' own types are
+ *  not looked into: an occurrence is in the term itself, as in Lean. */
+type Occurs<E, F extends Fam> =
   E extends { e: infer K } ?
-    K extends "const" ? (E extends { n: Name } ? true : false) :
-    K extends "app" ? (E extends { f: infer F; a: infer A } ? (Occurs<F, Name> extends true ? true : Occurs<A, Name>) : false) :
-    K extends "lam" | "pi" ? (E extends { t: infer T; b: infer B } ? (Occurs<T, Name> extends true ? true : Occurs<B, Name>) : false) :
+    K extends "const" ? (E extends { n: infer Nm } ? (Nm extends F["names"][number] ? true : false) : false) :
+    K extends "local" ? (E extends { id: infer I } ? (I extends Ids<F["aux"]>[number] ? true : false) : false) :
+    K extends "app" ? (E extends { f: infer Fn; a: infer A } ? (Occurs<Fn, F> extends true ? true : Occurs<A, F>) : false) :
+    K extends "lam" | "pi" ? (E extends { t: infer T; b: infer B } ? (Occurs<T, F> extends true ? true : Occurs<B, F>) : false) :
     K extends "let" ? (E extends { t: infer T; v: infer V; b: infer B } ?
-      (Occurs<T, Name> extends true ? true : Occurs<V, Name> extends true ? true : Occurs<B, Name>) : false) :
-    K extends "proj" ? (E extends { x: infer X } ? Occurs<X, Name> : false) :
-    K extends "local" ? (E extends { t: infer T } ? Occurs<T, Name> : false) :
+      (Occurs<T, F> extends true ? true : Occurs<V, F> extends true ? true : Occurs<B, F>) : false) :
+    K extends "proj" ? (E extends { x: infer X } ? Occurs<X, F> : false) :
     false
   : false;
 
-type AnyOccurs<Es, Name> = Es extends [infer E, ...infer R] ? (Occurs<E, Name> extends true ? true : AnyOccurs<R, Name>) : false;
+type AnyOccurs<Es, F extends Fam> = Es extends [infer E, ...infer Rest] ? (Occurs<E, F> extends true ? true : AnyOccurs<Rest, F>) : false;
 
 type SameList<As, Bs> =
   As extends [infer A, ...infer AR] ? (Bs extends [infer B, ...infer BR] ? (Same<A, B> extends true ? SameList<AR, BR> : false) : false) :
   Bs extends [] ? true : false;
 
-/** E = I params indices (exactly the parameters, indices not mentioning I): the indices, or null. */
+type IndexIn<Xs, X, Acc extends unknown[] = []> =
+  Xs extends [infer H, ...infer Rest] ? ([H] extends [X] ? Acc["length"] : IndexIn<Rest, X, [...Acc, 0]>) : null;
+
+/** E = (member m) applied to indices (block types: with exactly the parameters first;
+ *  auxiliary members: their local applied to indices), indices not mentioning the family:
+ *  { m; indices } or null. */
 type FamApp<F extends Fam, E> =
-  Head<E> extends { e: "const"; n: F["name"]; ls: infer Ls } ?
-    LvlsSame<Ls, F["levels"]> extends true ?
-      Args<E> extends infer As extends unknown[] ?
-        As["length"] extends NAdd<F["params"]["length"], F["numIndices"]> ?
-          SameList<Take<As, F["params"]["length"]>, F["params"]> extends true ?
-            Drop<As, F["params"]["length"]> extends infer Is ? (AnyOccurs<Is, F["name"]> extends true ? null : Is) : never
+  Head<E> extends infer H ?
+    Args<E> extends infer As extends unknown[] ?
+      H extends { e: "const"; n: infer Nm; ls: infer Ls } ?
+        IndexIn<F["names"], Nm> extends infer M extends number ?
+          LvlsSame<Ls, F["levels"]> extends true ?
+            As["length"] extends NAdd<F["params"]["length"], F["numIndices"][M]> ?
+              SameList<Take<As, F["params"]["length"]>, F["params"]> extends true ?
+                Drop<As, F["params"]["length"]> extends infer Is ? (AnyOccurs<Is, F> extends true ? null : { m: M; indices: Is }) : never
+              : null
+            : null
           : null
-        : null
-      : never
-    : null
+        : null :
+      H extends { e: "local"; id: infer I } ?
+        IndexIn<Ids<F["aux"]>, I> extends infer K extends number ?
+          NAdd<F["names"]["length"], K> extends infer M extends number ?
+            As["length"] extends F["numIndices"][M] ? (AnyOccurs<As, F> extends true ? null : { m: M; indices: As }) : null
+          : never
+        : null :
+      null
+    : never
+  : never;
+
+// ---------------------------------------------------------------------------
+// Nested expansion (Lean's replace_all_nested): outermost applications first; a replaced
+// one is not descended into. Threads the family (new auxiliary members) and the counter.
+
+type Expand<S extends St, N extends Nat, F extends Fam, E> =
+  Occurs<E, F> extends false ? { e: E; fam: F; n: N } :
+  E extends { e: infer K } ? ExpandK<S, N, F, E, K> : { e: E; fam: F; n: N };
+
+type ExpandK<S extends St, N extends Nat, F extends Fam, E, K> =
+  K extends "app" ?
+    (Nested<S, N, F, E> extends infer X ?
+      X extends Err ? X :
+      [X] extends [null] ?
+        (E extends { f: infer Fn; a: infer A } ?
+          Expand<S, N, F, Fn> extends infer R1 ? R1 extends Err ? R1 : R1 extends { e: infer Fn2; fam: infer F1 extends Fam; n: infer N1 extends Nat } ?
+            Expand<S, N1, F1, A> extends infer R2 ? R2 extends Err ? R2 : R2 extends { e: infer A2; fam: infer F2 extends Fam; n: infer N2 extends Nat } ?
+              { e: App<Fn2, A2>; fam: F2; n: N2 } : never : never : never : never
+        : never) :
+      X
+    : never) :
+  K extends "pi" | "lam" ?
+    (E extends { t: infer T; b: infer B } ?
+      Expand<S, N, F, T> extends infer R1 ? R1 extends Err ? R1 : R1 extends { e: infer T2; fam: infer F1 extends Fam; n: infer N1 extends Nat } ?
+        Expand<S, N1, F1, B> extends infer R2 ? R2 extends Err ? R2 : R2 extends { e: infer B2; fam: infer F2 extends Fam; n: infer N2 extends Nat } ?
+          { e: K extends "pi" ? Pi<T2, B2> : Lam<T2, B2>; fam: F2; n: N2 } : never : never : never : never
+    : never) :
+  K extends "let" ?
+    (E extends { t: infer T; v: infer V; b: infer B } ?
+      Expand<S, N, F, T> extends infer R1 ? R1 extends Err ? R1 : R1 extends { e: infer T2; fam: infer F1 extends Fam; n: infer N1 extends Nat } ?
+        Expand<S, N1, F1, V> extends infer R2 ? R2 extends Err ? R2 : R2 extends { e: infer V2; fam: infer F2 extends Fam; n: infer N2 extends Nat } ?
+          Expand<S, N2, F2, B> extends infer R3 ? R3 extends Err ? R3 : R3 extends { e: infer B2; fam: infer F3 extends Fam; n: infer N3 extends Nat } ?
+            { e: Let<T2, V2, B2>; fam: F3; n: N3 } : never : never : never : never : never : never
+    : never) :
+  K extends "proj" ?
+    (E extends { s: infer Sn extends string; i: infer I extends number; x: infer X } ?
+      Expand<S, N, F, X> extends infer R1 ? R1 extends Err ? R1 : R1 extends { e: infer X2; fam: infer F1 extends Fam; n: infer N1 extends Nat } ?
+        { e: Proj<Sn, I, X2>; fam: F1; n: N1 } : never : never
+    : never) :
+  { e: E; fam: F; n: N };
+
+/** A nested occurrence J ds args (J an inductive outside the block, ds its parameters,
+ *  some mentioning the family): the auxiliary local applied to args; null if not one. */
+type Nested<S extends St, N extends Nat, F extends Fam, E> =
+  Head<E> extends { e: "const"; n: infer J extends string; ls: infer Ls extends unknown[] } ?
+    J extends F["names"][number] ? null :
+    DeclOf<S, J> extends infer JD ?
+      JD extends { kind: "induct"; numParams: infer JNP extends number } ?
+        Args<E> extends infer As extends unknown[] ?
+          Take<As, JNP> extends infer Ds extends unknown[] ?
+            Ds["length"] extends JNP ?
+              AnyOccurs<Ds, F> extends false ? null :
+              AllClosed<Ds> extends false ? Err<"nested inductive parameters contain constructor-local variables", J> :
+              MkApps<Const<J, Ls>, Ds> extends infer Key ?
+                FindApp<F["apps"], Key> extends infer K0 ?
+                  ([K0] extends [null] ? AddNested<S, N, F, JD, Ls, Ds> : { own: K0; fam: F; n: N }) extends infer AR ?
+                    AR extends Err ? AR :
+                    AR extends { own: infer Own extends number; fam: infer F2 extends Fam; n: infer N2 extends Nat } ?
+                      { e: MkApps<F2["aux"][Own], Drop<As, JNP>>; fam: F2; n: N2 }
+                    : never
+                  : never
+                : never
+              : never
+            : null
+          : never
+        : never
+      : null
+    : never
   : null;
 
-/** Strict positivity of a constructor field type. */
-type Positive<S extends St, N extends Nat, F extends Fam, T> =
-  Whnf<S, N, T> extends infer W ?
-    Occurs<W, F["name"]> extends false ? true :
-    W extends { e: "pi"; t: infer D; b: infer B } ?
-      (Occurs<D, F["name"]> extends true ? Err<"negative inductive occurrence", F["name"]> :
-        Positive<S, [...N, 0], F, Inst<B, Fresh<N, D>>>) :
-    [FamApp<F, W>] extends [null] ? Err<"invalid recursive inductive occurrence", F["name"]> : true
-  : never;
+type AllClosed<Ds> = Ds extends [infer D, ...infer Rest] ? (R<D> extends [] ? AllClosed<Rest> : false) : true;
+type FindApp<Apps, Key, Acc extends unknown[] = []> =
+  Apps extends [infer A, ...infer Rest] ? (Same<A, Key> extends true ? Acc["length"] : FindApp<Rest, Key, [...Acc, 0]>) : null;
+
+/** Every type of J's mutual family becomes an auxiliary member, in its order. */
+type AddNested<S extends St, N extends Nat, F extends Fam, JD, Ls extends unknown[], Ds extends unknown[]> =
+  JD extends { name: infer JN; numParams: infer JNP extends number; lparams: infer JUs extends unknown[] } ?
+    Ls["length"] extends JUs["length"] ?
+      AddMembers<S, N, F, BlockNames<JD>, JN, JNP, JUs, Ls, Ds, null>
+    : Err<"nested inductive universe argument count mismatch", JN>
+  : Err<"invalid nested inductive", JD>;
+
+type AddMembers<S extends St, N extends Nat, F extends Fam, Names, JN, JNP extends number, JUs, Ls extends unknown[], Ds extends unknown[], Own> =
+  Names extends [infer T extends string, ...infer Rest] ?
+    DeclOf<S, T> extends infer TD ?
+      TD extends { kind: "induct"; type: infer TT; numParams: JNP; numIndices: infer TNI extends number; lparams: JUs } ?
+        InstParams<InstLevels<TT, JUs, Ls>, ToNatN<JNP>, Ds> extends infer Ty ?
+          Ty extends Err ? Ty :
+          Telescope<S, N, Ty> extends { xs: infer Is extends unknown[]; rest: infer Rr; n: infer N2 extends Nat } ?
+            Is["length"] extends TNI ?
+              Rr extends { e: "sort"; l: infer L } ?
+                LevelEq<F["level"], L> extends true ?
+                  Fresh<N2, Ty> extends infer X ?
+                    AddMembers<S, [...N2, 0],
+                      { names: F["names"]; levels: F["levels"]; params: F["params"]; numIndices: [...F["numIndices"], TNI];
+                        aux: [...F["aux"], X]; apps: [...F["apps"], MkApps<Const<T, Ls>, Ds>]; level: F["level"];
+                        nested: [...F["nested"], { ind: TD; levels: Ls; ds: Ds; indices: Is }] },
+                      Rest, JN, JNP, JUs, Ls, Ds, [T] extends [JN] ? F["aux"]["length"] : Own>
+                  : never
+                : Err<"nested inductive universe mismatch", T>
+              : Err<"nested inductive type does not end in a sort", T>
+            : Err<"incorrect nested inductive index count", T>
+          : never
+        : never
+      : Err<"invalid nested mutual family", T>
+    : never :
+  [Own] extends [null] ? Err<"invalid nested mutual family", JN> : { own: Own; fam: F; n: N };
+
+// ---------------------------------------------------------------------------
+// Fields: universe bound and strict positivity
 
 /** The universe level of a type (as infer-only). */
 type LevelOf<S extends St, N extends Nat, T> =
   Infer<S, N, T, true> extends infer TT ? (Whnf<S, N, TT> extends { e: "sort"; l: infer L } ? L : Err<"expected a sort", T>) : never;
 
-// ---------------------------------------------------------------------------
-// The inductive's own check
+/**
+ * Strict positivity. A type that does not mention the family is positive without
+ * reduction: its constants were all declared before the block (constructors follow their
+ * types directly), so no unfolding can produce a family member. Others are reduced, as in
+ * Lean: the family may occur only as the codomain of Pis, applied as a member.
+ */
+type Positive<S extends St, N extends Nat, F extends Fam, T> =
+  Occurs<T, F> extends false ? true :
+  Whnf<S, N, T> extends infer W ?
+    Occurs<W, F> extends false ? true :
+    W extends { e: "pi"; t: infer D; b: infer B } ?
+      (Occurs<D, F> extends true ? Err<"negative inductive occurrence", D> : Positive<S, [...N, 0], F, Inst<B, Fresh<N, D>>>) :
+    [FamApp<F, W>] extends [null] ? Err<"invalid recursive inductive occurrence", W> : true
+  : never;
 
-type InductInfo<S extends St, D> =
-  D extends { kind: "induct"; name: infer Nm extends string; lparams: infer Us extends string[]; type: infer T;
-              numParams: infer NP extends number; numIndices: infer NI extends number } ?
-    (D extends { all: infer All } ? (All extends [Nm] ? true : false) : true) extends true ?
-      // Nested occurrences are also rejected by positivity (no auxiliary-type expansion yet).
-      (D extends { numNested: infer NN } ? ([NN] extends [0] ? true : false) : true) extends true ?
-        OpenN<S, [], T, ToNatN<NP>> extends infer O ?
-          O extends Err ? O :
-          O extends { xs: infer Ps extends unknown[]; rest: infer Rest; n: infer N1 extends Nat } ?
-            Telescope<S, N1, Rest> extends { xs: infer Is extends unknown[]; rest: infer R; n: infer N2 extends Nat } ?
-              Is["length"] extends NI ?
-                R extends { e: "sort"; l: infer L } ?
-                  { fam: { name: Nm; levels: { [K in keyof Us]: LParam<Us[K]> }; params: Ps; numIndices: NI };
-                    level: L; indices: Is; n: N2; us: Us }
-                : Err<"inductive type does not end in a sort", Nm>
-              : Err<"incorrect inductive index count", Nm>
-            : never
-          : never
-        : never
-      : Err<"nested inductive types are not supported yet", Nm>
-    : Err<"mutual inductive types are not supported yet", Nm>
-  : Err<"not an inductive type", D>;
-
-export type CheckInduct<S extends St, D> =
-  InductInfo<S, D> extends infer R ? (R extends Err ? R : true) : never;
-
-// ---------------------------------------------------------------------------
-// Constructors
-
-/** A constructor's shape: its fields (locals) and the indices it returns at. */
-type Shape<S extends St, N extends Nat, F extends Fam, Lvl, C> =
-  C extends { kind: "ctor"; name: infer Nm extends string; type: infer CT; numFields: infer NF extends number } ?
-    ConsumeParams<S, N, InstLevelsOf<CT, C, F>, F["params"]> extends infer Rest ?
-      Rest extends Err ? Rest :
-      Telescope<S, N, Rest> extends { xs: infer Fs extends unknown[]; rest: infer Ret; n: infer N2 extends Nat } ?
-        Fs["length"] extends NF ?
-          FamApp<F, Ret> extends infer Is ?
-            [Is] extends [null] ? Err<"invalid constructor return type", Nm> :
-            { name: Nm; fields: Fs; indices: Is; n: N2 }
-          : never
-        : Err<"incorrect constructor field count", Nm>
-      : never
-    : never
-  : Err<"missing constructor", C>;
-
-/** The constructor's type is stated over its own universe parameters, which must equal the
- *  inductive's: nothing to substitute. */
-type InstLevelsOf<CT, C, F extends Fam> = CT;
-
-type FieldsOk<S extends St, N extends Nat, F extends Fam, Lvl, Zero extends boolean, Fs> =
-  Fs extends [infer X, ...infer R] ?
+type FieldsOk<S extends St, N extends Nat, F extends Fam, Zero extends boolean, Fs> =
+  Fs extends [infer X, ...infer Rest] ?
     (Zero extends true ? true :
       LevelOf<S, N, TyOf<X>> extends infer L ?
-        L extends Err ? L : LevelLeq<L, Lvl> extends true ? true : Err<"constructor field universe exceeds inductive universe", X>
+        L extends Err ? L : LevelLeq<L, F["level"]> extends true ? true : Err<"constructor field universe exceeds inductive universe", X>
       : never) extends infer U ?
       U extends Err ? U :
-      Positive<S, N, F, TyOf<X>> extends infer P ? (P extends Err ? P : FieldsOk<S, N, F, Lvl, Zero, R>) : never
+      Positive<S, N, F, TyOf<X>> extends infer P ? (P extends Err ? P : FieldsOk<S, N, F, Zero, Rest>) : never
     : never :
   true;
 
-type ListAt<Xs, I extends number> = Xs extends unknown[] ? (I extends keyof Xs ? Xs[I] : null) : null;
+// ---------------------------------------------------------------------------
+// Opening the block: its types (`all`), first type's parameters opened, the others'
+// consumed against them, every type's indices.
 
-export type CheckCtor<S extends St, D> =
-  D extends { kind: "ctor"; name: infer Nm extends string; lparams: infer Us; induct: infer IN; cidx: infer CI extends number; numParams: infer NP } ?
-    DeclOf<S, IN> extends infer I ?
-      I extends { kind: "induct"; ctors: infer Cs; lparams: infer IUs; numParams: infer INP } ?
-        ([ListAt<Cs, CI>] extends [Nm] ? (SameStrs<Us, IUs> extends true ? ([NP] extends [INP] ? true : false) : false) : false) extends true ?
-          InductInfo<S, I> extends infer II ?
-            II extends Err ? II :
-            II extends { fam: infer F extends Fam; level: infer Lvl; n: infer N0 extends Nat } ?
-              Shape<S, N0, F, Lvl, D> extends infer Sh ?
+type BlockNames<I> = I extends { all: infer All extends string[] } ? All : I extends { name: infer Nm extends string } ? [Nm] : never;
+
+type OpenBlock<S extends St, I> =
+  I extends { kind: "induct"; lparams: infer Us extends string[]; numParams: infer NP extends number } ?
+    BlockNames<I> extends [infer T0 extends string, ...unknown[]] ?
+      DeclOf<S, T0> extends { kind: "induct"; type: infer TT } ?
+        OpenN<S, [], TT, ToNatN<NP>> extends infer O ?
+          O extends Err ? O :
+          O extends { xs: infer Ps extends unknown[]; rest: infer Rest0; n: infer N1 extends Nat } ?
+            OpenTypes<S, N1, BlockNames<I>, BlockNames<I>, Us, NP, Ps, Rest0, [], [], null>
+          : never
+        : never
+      : Err<"missing inductive", T0>
+    : Err<"empty inductive block", I>
+  : Err<"not an inductive type", I>;
+
+type OpenTypes<S extends St, N extends Nat, All extends string[], Names, Us extends string[], NP extends number, Ps extends unknown[],
+               First, NIs extends number[], Indices extends unknown[], Lvl> =
+  Names extends [infer T extends string, ...infer Rest] ?
+    DeclOf<S, T> extends infer D ?
+      D extends { kind: "induct"; type: infer TT; lparams: infer DUs; numParams: NP; numIndices: infer NI extends number } ?
+        ([DUs] extends [Us] ? ([Us] extends [DUs] ? (D extends { all: infer A } ? ([A] extends [All] ? true : false) : true) : false) : false) extends false ?
+          Err<"inconsistent mutual inductive parameters", T> :
+        (Indices extends [] ? First : ConsumeParams<S, N, TT, Ps>) extends infer RestT ?
+          RestT extends Err ? RestT :
+          Telescope<S, N, RestT> extends { xs: infer Is extends unknown[]; rest: infer Rr; n: infer N2 extends Nat } ?
+            Is["length"] extends NI ?
+              Rr extends { e: "sort"; l: infer L } ?
+                ([Lvl] extends [null] ? true : LevelEq<Lvl, L>) extends true ?
+                  OpenTypes<S, N2, All, Rest, Us, NP, Ps, First, [...NIs, NI], [...Indices, Is], [Lvl] extends [null] ? L : Lvl>
+                : Err<"mutual inductive universe mismatch", T>
+              : Err<"inductive type does not end in a sort", T>
+            : Err<"incorrect inductive index count", T>
+          : never
+        : never
+      : Err<"inconsistent mutual inductive parameters", T>
+    : never :
+  { fam: { names: All; levels: { [K in keyof Us]: LParam<Us[K]> }; params: Ps; numIndices: NIs; aux: []; apps: []; level: Lvl; nested: [] };
+    indices: Indices; n: N; us: Us };
+
+/** The inductive's own check (its block's other types may not be declared yet). */
+export type CheckInduct<S extends St, D> =
+  D extends { kind: "induct"; name: infer Nm extends string; type: infer T; numParams: infer NP extends number; numIndices: infer NI extends number } ?
+    (D extends { all: infer All extends unknown[] } ? (Nm extends All[number] ? true : false) : true) extends false ? Err<"inductive not in its own block", Nm> :
+    OpenN<S, [], T, ToNatN<NP>> extends infer O ?
+      O extends Err ? O :
+      O extends { rest: infer Rest; n: infer N1 extends Nat } ?
+        Telescope<S, N1, Rest> extends { xs: infer Is extends unknown[]; rest: infer Rr } ?
+          Is["length"] extends NI ? (Rr extends { e: "sort" } ? true : Err<"inductive type does not end in a sort", Nm>) : Err<"incorrect inductive index count", Nm>
+        : never
+      : never
+    : never
+  : Err<"not an inductive type", D>;
+
+// ---------------------------------------------------------------------------
+// Constructor shapes, member by member in Lean's order: the block's types, then each
+// auxiliary member as its nested occurrence was found. Pick lists, per block type, the
+// constructors to process (all of them for a recursor, one for a constructor's check).
+
+type Shape = { name: string; head: unknown; fields: unknown[]; indices: unknown[]; owner: number };
+
+type Process<S extends St, N extends Nat, F extends Fam, Pick extends unknown[], Expand extends boolean, Zero extends boolean,
+             M extends unknown[] = [], Acc extends unknown[] = []> =
+  M["length"] extends Members<F> ? { shapes: Acc; fam: F; n: N } :
+  (M["length"] extends LessThan<M["length"], F["names"]["length"]> ?
+    // a block type: its picked constructors
+    OriginalCtors<S, N, F, Pick[M["length"]], M["length"], Expand, Zero, Acc> :
+    // an auxiliary member: J's constructors at ds
+    AuxCtors<S, N, F, M["length"], Expand, Zero, Acc>) extends infer R ?
+    R extends Err ? R :
+    R extends { acc: infer A2 extends unknown[]; fam: infer F2 extends Fam; n: infer N2 extends Nat } ?
+      Process<S, N2, F2, Pick, Expand, Zero, [...M, 0], A2>
+    : never
+  : never;
+
+/** I < Len (both small numbers)? As a union-free test usable in extends: I or never. */
+type LessThan<I extends number, Len extends number> = ToNatN<Len> extends [...ToNatN<I>, 0, ...0[]] ? I : never;
+
+// A constructor is given by name (looked up) or, for the declaration being checked (which
+// cannot see itself in the environment), as the declaration itself.
+type OriginalCtors<S extends St, N extends Nat, F extends Fam, Cs, Owner extends number, Expand extends boolean, Zero extends boolean, Acc extends unknown[]> =
+  Cs extends [infer C0, ...infer Rest] ?
+    (C0 extends string ? DeclOf<S, C0> : C0) extends infer CD ?
+      CD extends { kind: "ctor"; name: infer C extends string; type: infer CT; numFields: infer NF extends number } ?
+        ConsumeParams<S, N, CT, F["params"]> extends infer R0 ?
+          R0 extends Err ? R0 :
+          (Expand extends true ? ExpandTo<S, N, F, R0> : { e: R0; fam: F; n: N }) extends infer X ?
+            X extends Err ? X :
+            X extends { e: infer R1; fam: infer F1 extends Fam; n: infer N1 extends Nat } ?
+              ShapeOf<S, N1, F1, R1, C, MkApps<Const<C, F1["levels"]>, F1["params"]>, Owner, NF, Zero> extends infer Sh ?
                 Sh extends Err ? Sh :
-                Sh extends { fields: infer Fs; n: infer N2 extends Nat } ?
-                  FieldsOk<S, N2, F, Lvl, IsZeroLevel<Lvl>, Fs>
+                Sh extends { shape: infer Shp; n: infer N2 extends Nat } ?
+                  OriginalCtors<S, N2, F1, Rest, Owner, Expand, Zero, [...Acc, Shp]>
                 : never
               : never
             : never
           : never
-        : Err<"incorrect constructor metadata", Nm>
+        : never
+      : Err<"missing constructor", C0>
+    : never :
+  { acc: Acc; fam: F; n: N };
+
+type AuxCtors<S extends St, N extends Nat, F extends Fam, Owner extends number, Expand extends boolean, Zero extends boolean, Acc extends unknown[]> =
+  NSubN<Owner, F["names"]["length"]> extends infer K extends number ?
+    F["nested"][K] extends { ind: { ctors: infer Cs; numParams: infer JNP extends number }; levels: infer Ls extends unknown[]; ds: infer Ds extends unknown[] } ?
+      AuxCtorList<S, N, F, Cs, JNP, Ls, Ds, Owner, Zero, Acc>
+    : Err<"invalid nested member", Owner>
+  : never;
+
+type NSubN<A extends number, B extends number> = ToNatN<A> extends [...ToNatN<B>, ...infer R] ? R["length"] : never;
+
+type AuxCtorList<S extends St, N extends Nat, F extends Fam, Cs, JNP extends number, Ls extends unknown[], Ds extends unknown[], Owner extends number, Zero extends boolean, Acc extends unknown[]> =
+  Cs extends [infer C extends string, ...infer Rest] ?
+    DeclOf<S, C> extends { kind: "ctor"; type: infer CT; lparams: infer CUs; numFields: infer NF extends number } ?
+      InstParams<InstLevels<CT, CUs, Ls>, ToNatN<JNP>, Ds> extends infer R0 ?
+        R0 extends Err ? R0 :
+        ExpandTo<S, N, F, R0> extends infer X ?
+          X extends Err ? X :
+          X extends { e: infer R1; fam: infer F1 extends Fam; n: infer N1 extends Nat } ?
+            ShapeOf<S, N1, F1, R1, C, MkApps<Const<C, Ls>, Ds>, Owner, NF, Zero> extends infer Sh ?
+              Sh extends Err ? Sh :
+              Sh extends { shape: infer Shp; n: infer N2 extends Nat } ? AuxCtorList<S, N2, F1, Rest, JNP, Ls, Ds, Owner, Zero, [...Acc, Shp]> : never
+            : never
+          : never
+        : never
+      : never
+    : Err<"missing nested constructor", C> :
+  { acc: Acc; fam: F; n: N };
+
+type ExpandTo<S extends St, N extends Nat, F extends Fam, E> = Expand<S, N, F, E>;
+
+/** Fields and return of a constructor's (parameter-instantiated, expanded) type, checked. */
+type ShapeOf<S extends St, N extends Nat, F extends Fam, T, C, H, Owner extends number, NF extends number, Zero extends boolean> =
+  Telescope<S, N, T> extends { xs: infer Fs extends unknown[]; rest: infer Ret; n: infer N2 extends Nat } ?
+    Fs["length"] extends NF ?
+      FieldsOk<S, N2, F, Zero, Fs> extends infer FO ?
+        FO extends Err ? FO :
+        FamApp<F, Ret> extends infer FA ?
+          FA extends { m: Owner; indices: infer Is extends unknown[] } ?
+            { shape: { name: C; head: H; fields: Fs; indices: Is; owner: Owner }; n: N2 }
+          : [FA] extends [null] ? Err<"invalid constructor return type", C> : Err<"constructor returns the wrong inductive type", C>
+        : never
+      : never
+    : Err<"incorrect constructor field count", C>
+  : never;
+
+/** Whether the block needs nested expansion (its first type's numNested > 0). */
+type NeedsExpand<S extends St, F extends Fam> = DeclOf<S, F["names"][0]> extends { numNested: infer NN } ? ([NN] extends [0] ? false : true) : false;
+
+// ---------------------------------------------------------------------------
+// Constructors
+
+export type CheckCtor<S extends St, D> =
+  D extends { kind: "ctor"; name: infer Nm extends string; lparams: infer Us; induct: infer IN; cidx: infer CI extends number; numParams: infer NP } ?
+    DeclOf<S, IN> extends infer I ?
+      I extends { kind: "induct"; ctors: infer Cs extends unknown[]; lparams: infer IUs; numParams: infer INP } ?
+        ([Cs[CI]] extends [Nm] ? ([Us] extends [IUs] ? ([IUs] extends [Us] ? ([NP] extends [INP] ? true : false) : false) : false) : false) extends false ?
+          Err<"incorrect constructor metadata", Nm> :
+        OpenBlock<S, I> extends infer B ?
+          B extends Err ? B :
+          B extends { fam: infer F extends Fam; n: infer N0 extends Nat } ?
+            IndexIn<F["names"], IN> extends infer Owner extends number ?
+              Process<S, N0, F, PickOne<F["names"], Owner, D>, NeedsExpand<S, F>, IsZeroLevel<F["level"]>> extends infer P ?
+                P extends Err ? P : true
+              : never
+            : Err<"constructor of an inductive outside its block", IN>
+          : never
+        : never
       : Err<"constructor of an unknown inductive", IN>
     : never
   : Err<"not a constructor", D>;
 
-type SameStrs<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+/** Per block type: [C] for the owner, [] for the others. */
+type PickOne<Names, Owner extends number, C> = { [K in keyof Names]: K extends `${Owner}` ? [C] : [] };
+type PickAll<S extends St, Names> = { [K in keyof Names]: DeclOf<S, Names[K]> extends { ctors: infer Cs } ? Cs : [] };
 
 // ---------------------------------------------------------------------------
 // Recursors
 
-type Shapes<S extends St, N extends Nat, F extends Fam, Lvl, Names, Acc extends unknown[] = []> =
-  Names extends [infer C, ...infer R] ?
-    Shape<S, N, F, Lvl, DeclOf<S, C>> extends infer Sh ?
-      Sh extends Err ? Sh :
-      Sh extends { n: infer N2 extends Nat } ? Shapes<S, N2, F, Lvl, R, [...Acc, Sh]> : never
-    : never :
-  { shapes: Acc; n: N };
+type RecName<F extends Fam, M extends number> =
+  M extends LessThan<M, F["names"]["length"]> ? `${F["names"][M]}.rec` :
+  `${F["names"][0]}.rec_${NAdd<NSubN<M, F["names"]["length"]>, 1>}`;
 
-/** Recursive field: x : (ys) -> I params idx. { field; locals; indices } or null. */
+type OwnerOf<F extends Fam, RN, M extends unknown[] = []> =
+  M["length"] extends Members<F> ? null :
+  [RN] extends [RecName<F, M["length"]>] ? M["length"] : OwnerOf<F, RN, [...M, 0]>;
+
+/** Recursive field: x : (ys) -> member applied to indices. { field; locals; owner; indices; n } or null. */
 type RecField<S extends St, N extends Nat, F extends Fam, X> =
-  Telescope<S, N, TyOf<X>> extends { xs: infer Ys; rest: infer R; n: infer N2 extends Nat } ?
-    FamApp<F, R> extends infer Is ? ([Is] extends [null] ? null : { field: X; locals: Ys; indices: Is; n: N2 }) : never
+  Telescope<S, N, TyOf<X>> extends { xs: infer Ys; rest: infer Rr; n: infer N2 extends Nat } ?
+    FamApp<F, Rr> extends infer FA ? (FA extends { m: infer M; indices: infer Is } ? { field: X; locals: Ys; owner: M; indices: Is; n: N2 } : null) : never
   : never;
 
-/** Large elimination (motive into any universe), Lean's elim_only_at_universe_zero. */
-type LargeElim<S extends St, N extends Nat, Lvl, Shs> =
-  IsZeroLevel<Lvl> extends false ? (NeverZero<Lvl> extends true ? true : LargeIfSubsingleton<S, N, Shs>) :
-  LargeIfSubsingleton<S, N, Shs>;
-
-/** Lvl is never zero: zero after setting every universe parameter to zero? */
 type NeverZero<L> = IsZeroLevel<ZeroParams<L>> extends true ? false : true;
 type ZeroParams<L> =
   L extends { l: "param" } ? LZero :
@@ -277,117 +533,152 @@ type ZeroParams<L> =
   L extends { l: infer K extends "max" | "imax"; a: infer A; b: infer B } ? { l: K; a: ZeroParams<A>; b: ZeroParams<B> } :
   L;
 
-type LargeIfSubsingleton<S extends St, N extends Nat, Shs> =
-  Shs extends [] ? true :
-  Shs extends [{ fields: infer Fs; indices: infer Is }] ? AllPropOrIndex<S, N, Fs, Is> :
+/** Large elimination (Lean's elim_only_at_universe_zero, nano-lean forced_elimination). */
+type LargeElim<S extends St, N extends Nat, F extends Fam, Shs extends unknown[]> =
+  NeverZero<F["level"]> extends true ? true :
+  Members<F> extends 1 ?
+    (Shs extends [] ? true : Shs extends [{ fields: infer Fs; indices: infer Is }] ? AllPropOrIndex<S, N, Fs, Is> : false) :
   false;
 
 type AllPropOrIndex<S extends St, N extends Nat, Fs, Is> =
-  Fs extends [infer X, ...infer R] ?
-    (IsZeroLevel<LevelOf<S, N, TyOf<X>>> extends true ? true : InList<X, Is>) extends true ? AllPropOrIndex<S, N, R, Is> : false :
+  Fs extends [infer X, ...infer Rest] ?
+    (IsZeroLevel<LevelOf<S, N, TyOf<X>>> extends true ? true : InList<X, Is>) extends true ? AllPropOrIndex<S, N, Rest, Is> : false :
   true;
+type InList<X, Is> = Is extends [infer I, ...infer Rest] ? (Same<X, I> extends true ? true : InList<X, Rest>) : false;
 
-type InList<X, Is> = Is extends [infer I, ...infer R] ? (Same<X, I> extends true ? true : InList<X, R>) : false;
+/** K: a proposition, one member, one constructor without fields. */
+type KLike<F extends Fam, Shs> = IsZeroLevel<F["level"]> extends true ? (Members<F> extends 1 ? (Shs extends [{ fields: [] }] ? true : false) : false) : false;
 
-type IsRecursive<F extends Fam, Shs> =
-  Shs extends [{ fields: infer Fs }, ...infer R] ? (AnyFieldOccurs<Fs, F["name"]> extends true ? true : IsRecursive<F, R>) : false;
-type AnyFieldOccurs<Fs, Name> = Fs extends [infer X, ...infer R] ? (Occurs<TyOf<X>, Name> extends true ? true : AnyFieldOccurs<R, Name>) : false;
-type IsReflexive<F extends Fam, Shs> =
-  Shs extends [{ fields: infer Fs }, ...infer R] ? (ReflexiveField<Fs, F["name"]> extends true ? true : IsReflexive<F, R>) : false;
-type ReflexiveField<Fs, Name> =
-  Fs extends [infer X, ...infer R] ? ((Occurs<TyOf<X>, Name> extends true ? (TyOf<X> extends { e: "pi" } ? true : false) : false) extends true ? true : ReflexiveField<R, Name>) : false;
+type AnyFieldOccurs<F extends Fam, Shs> =
+  Shs extends [{ fields: infer Fs }, ...infer Rest] ? (FieldOccurs<F, Fs> extends true ? true : AnyFieldOccurs<F, Rest>) : false;
+type FieldOccurs<F extends Fam, Fs> = Fs extends [infer X, ...infer Rest] ? (Occurs<TyOf<X>, F> extends true ? true : FieldOccurs<F, Rest>) : false;
+type AnyReflexive<F extends Fam, Shs> =
+  Shs extends [{ fields: infer Fs }, ...infer Rest] ? (ReflexiveField<F, Fs> extends true ? true : AnyReflexive<F, Rest>) : false;
+type ReflexiveField<F extends Fam, Fs> =
+  Fs extends [infer X, ...infer Rest] ? ((Occurs<TyOf<X>, F> extends true ? (TyOf<X> extends { e: "pi" } ? true : false) : false) extends true ? true : ReflexiveField<F, Rest>) : false;
 
-/** Minor premise types and recursive fields, one per constructor. */
-type Minors<S extends St, N extends Nat, F extends Fam, Motive, Shs, Acc extends unknown[] = []> =
-  Shs extends [infer Sh, ...infer R] ?
-    Sh extends { name: infer C extends string; fields: infer Fs extends unknown[]; indices: infer Is extends unknown[] } ?
-      Ihs<S, N, F, Motive, Fs> extends { ihs: infer Hs extends unknown[]; recs: infer Rs; n: infer N2 extends Nat } ?
-        MkApps<Motive, [...Is, MkApps<MkApps<Const<C, F["levels"]>, F["params"]>, Fs>]> extends infer Concl ?
-          Fresh<N2, Bind<[...Fs, ...Hs], Concl>> extends infer M ?
-            Minors<S, [...N2, 0], F, Motive, R, [...Acc, { minor: M; shape: Sh; recs: Rs }]>
-          : never
+/** Every block type's isRec / isReflexive / (first type's) numNested agree with the shapes. */
+type MetaOk<S extends St, F extends Fam, Shs, Names> =
+  Names extends [infer T, ...infer Rest] ?
+    DeclOf<S, T> extends infer D ?
+      (D extends { isRec: infer IR } ? [IR] extends [AnyFieldOccurs<F, Shs>] ? true : false : false) extends false ? false :
+      (D extends { isReflexive: infer IRf } ? [IRf] extends [AnyReflexive<F, Shs>] ? true : false : true) extends false ? false :
+      MetaOk<S, F, Shs, Rest>
+    : never :
+  (DeclOf<S, F["names"][0]> extends { numNested: infer NN } ? ([NN] extends [F["aux"]["length"]] ? true : false) : (F["aux"] extends [] ? true : false));
+
+/** Motive locals, one per member. */
+type Motives<F extends Fam, Indices extends unknown[], Elim, N extends Nat, M extends unknown[] = [], Acc extends unknown[] = []> =
+  M["length"] extends Members<F> ? { motives: Acc; n: N } :
+  MemberHead<F, M["length"]> extends infer Hd ?
+    MemberIndices<F, Indices, M["length"]> extends infer Is extends unknown[] ?
+      Fresh<N, MkApps<Hd, Is>> extends infer Mj ?
+        Fresh<[...N, 0], Bind<F, [...Is, Mj], Sort<Elim>>> extends infer Mo ?
+          Motives<F, Indices, Elim, [...N, 0, 0], [...M, 0], [...Acc, Mo]>
+        : never
+      : never
+    : never
+  : never;
+
+type MemberHead<F extends Fam, M extends number> =
+  M extends LessThan<M, F["names"]["length"]> ? MkApps<Const<F["names"][M], F["levels"]>, F["params"]> :
+  F["apps"][NSubN<M, F["names"]["length"]>];
+type MemberIndices<F extends Fam, Indices extends unknown[], M extends number> =
+  M extends LessThan<M, F["names"]["length"]> ? Indices[M] :
+  F["nested"][NSubN<M, F["names"]["length"]>] extends { indices: infer Is } ? Is : never;
+
+/** Minor premise locals, one per shape, with their recursive fields. */
+type Minors<S extends St, N extends Nat, F extends Fam, Mos extends unknown[], Shs, Acc extends unknown[] = []> =
+  Shs extends [infer Sh, ...infer Rest] ?
+    Sh extends { head: infer Hd; fields: infer Fs extends unknown[]; indices: infer Is extends unknown[]; owner: infer O extends number } ?
+      Ihs<S, N, F, Mos, Fs> extends { ihs: infer Hs extends unknown[]; recs: infer Rs; n: infer N2 extends Nat } ?
+        Fresh<N2, Bind<F, [...Fs, ...Hs], MkApps<Mos[O], [...Is, MkApps<Hd, Fs>]>>> extends infer Mn ?
+          Minors<S, [...N2, 0], F, Mos, Rest, [...Acc, { minor: Mn; shape: Sh; recs: Rs }]>
         : never
       : never
     : never :
   { minors: Acc; n: N };
 
-type Ihs<S extends St, N extends Nat, F extends Fam, Motive, Fs, Hs extends unknown[] = [], Rs extends unknown[] = []> =
-  Fs extends [infer X, ...infer R] ?
+type Ihs<S extends St, N extends Nat, F extends Fam, Mos extends unknown[], Fs, Hs extends unknown[] = [], Rs extends unknown[] = []> =
+  Fs extends [infer X, ...infer Rest] ?
     RecField<S, N, F, X> extends infer RF ?
-      [RF] extends [null] ? Ihs<S, N, F, Motive, R, Hs, Rs> :
-      RF extends { locals: infer Ys extends unknown[]; indices: infer Is extends unknown[]; n: infer N2 extends Nat } ?
-        Fresh<N2, Bind<Ys, MkApps<Motive, [...Is, MkApps<X, Ys>]>>> extends infer H ?
-          Ihs<S, [...N2, 0], F, Motive, R, [...Hs, H], [...Rs, RF]>
+      [RF] extends [null] ? Ihs<S, N, F, Mos, Rest, Hs, Rs> :
+      RF extends { locals: infer Ys extends unknown[]; owner: infer O extends number; indices: infer Is extends unknown[]; n: infer N2 extends Nat } ?
+        Fresh<N2, Bind<F, Ys, MkApps<Mos[O], [...Is, MkApps<X, Ys>]>>> extends infer H ?
+          Ihs<S, [...N2, 0], F, Mos, Rest, [...Hs, H], [...Rs, RF]>
         : never
       : never
     : never :
   { ihs: Hs; recs: Rs; n: N };
 
+type LengthOf<X> = X extends unknown[] ? X["length"] : never;
 type MinorLocals<Ms> = { [K in keyof Ms]: Ms[K] extends { minor: infer M } ? M : never };
+type OwnedBy<Ms, O extends number> = Ms extends [infer M, ...infer Rest] ? (M extends { shape: { owner: O } } ? [M, ...OwnedBy<Rest, O>] : OwnedBy<Rest, O>) : [];
 
-type RulesOk<S extends St, N extends Nat, F extends Fam, RecC, Pre extends unknown[], Ms, Rules> =
+type RulesOk<S extends St, N extends Nat, F extends Fam, RUs extends string[], Pre extends unknown[], Ms, Rules, RN> =
   Ms extends [infer M, ...infer MR] ?
     Rules extends [infer Rule, ...infer RR] ?
       M extends { minor: infer Mn; shape: { name: infer C; fields: infer Fs extends unknown[] }; recs: infer Rs extends unknown[] } ?
         Rule extends { ctor: C; nfields: Fs["length"]; rhs: infer Rhs } ?
-          Bind<[...Pre, ...Fs], MkApps<Mn, [...Fs, ...IhTerms<RecC, Pre, Rs>]>, true> extends infer Want ?
+          Bind<F, [...Pre, ...Fs], MkApps<Mn, [...Fs, ...IhTerms<F, RUs, Pre, Rs>]>, true> extends infer Want ?
             (Same<Rhs, Want> extends true ? true : Defeq<S, N, Rhs, Want>) extends true ?
-              RulesOk<S, N, F, RecC, Pre, MR, RR>
+              RulesOk<S, N, F, RUs, Pre, MR, RR, RN>
             : Err<"incorrect recursor computation rule", C>
           : never
         : Err<"incorrect recursor rule metadata", C>
       : never
-    : Err<"incorrect recursor rule count", F["name"]> :
-  Rules extends [] ? true : Err<"incorrect recursor rule count", F["name"]>;
+    : Err<"incorrect recursor rule count", RN> :
+  Rules extends [] ? true : Err<"incorrect recursor rule count", RN>;
 
-type IhTerms<RecC, Pre extends unknown[], Rs extends unknown[]> = {
-  [K in keyof Rs]: Rs[K] extends { field: infer X; locals: infer Ys extends unknown[]; indices: infer Is extends unknown[] } ?
-    Bind<Ys, MkApps<RecC, [...Pre, ...Is, MkApps<X, Ys>]>, true> : never
+type IhTerms<F extends Fam, RUs extends string[], Pre extends unknown[], Rs extends unknown[]> = {
+  [K in keyof Rs]: Rs[K] extends { field: infer X; locals: infer Ys extends unknown[]; owner: infer O extends number; indices: infer Is extends unknown[] } ?
+    Bind<F, Ys, MkApps<Const<RecName<F, O>, { [J in keyof RUs]: LParam<RUs[J]> }>, [...Pre, ...Is, MkApps<X, Ys>]>, true> : never
 };
 
 export type CheckRec<S0 extends St, D> =
   D extends { kind: "rec"; name: infer RN extends string; lparams: infer RUs extends string[]; type: infer RT;
               numParams: infer NP; numIndices: infer NI; numMotives: infer NMo; numMinors: infer NMi; k: infer K; rules: infer Rules } ?
-    // The block: `all` when exported (must be one inductive), else from the name I.rec.
-    (D extends { all: infer All } ? (All extends [infer A extends string] ? A : null) :
-     RN extends `${infer A}.rec` ? A : null) extends infer IN extends string ?
+    // The block: `all` when exported, else from the name T.rec.
+    (D extends { all: infer All extends string[] } ? All[0] : RN extends `${infer A}.rec` ? A : null) extends infer IN extends string ?
       DeclOf<S0, IN> extends infer I ?
-        I extends { kind: "induct"; ctors: infer Cs extends unknown[]; isRec: infer IsRec; lparams: infer IUs extends string[] } ?
-          InductInfo<S0, I> extends infer II ?
-            II extends Err ? II :
-            II extends { fam: infer F extends Fam; level: infer Lvl; indices: infer Is0 extends unknown[]; n: infer N0 extends Nat } ?
-              Shapes<S0, N0, F, Lvl, Cs> extends infer SS ?
-                SS extends Err ? SS :
-                SS extends { shapes: infer Shs extends unknown[]; n: infer N1 extends Nat } ?
-                  ([IsRec] extends [IsRecursive<F, Shs>] ?
-                    (I extends { isReflexive: infer IsRefl } ? ([IsRefl] extends [IsReflexive<F, Shs>] ? true : false) : true) : false) extends false ?
-                    Err<"incorrect inductive recursion metadata", IN> :
-                  LargeElim<S0, N1, Lvl, Shs> extends infer Large ?
-                    // Universe parameters: large elimination adds a fresh one in front.
-                    (Large extends true ?
-                      (RUs extends [infer U0 extends string, ...infer Rest] ?
-                        (SameStrs<Rest, IUs> extends true ? (U0 extends IUs[number] ? null : LParam<U0>) : null) : null) :
-                      (SameStrs<RUs, IUs> extends true ? LZero : null)) extends infer Elim ?
-                      [Elim] extends [null] ? Err<"incorrect recursor universe parameters", RN> :
-                      ([NP] extends [F["params"]["length"]] ? [NI] extends [Is0["length"]] ? [NMo] extends [1] ? [NMi] extends [Cs["length"]] ?
-                        [K] extends [KLike<Lvl, Shs>] ? true : false : false : false : false : false) extends false ?
-                        Err<"incorrect recursor metadata", RN> :
-                      // The recursor's own universe scope (it may add the motive universe).
-                      { env: S0["env"]; us: RUs; limit: S0["limit"] } extends infer S extends St ?
-                        Fresh<N1, MkApps<MkApps<Const<IN, F["levels"]>, F["params"]>, Is0>> extends infer MotiveMajor ?
-                        Fresh<[...N1, 0], Bind<[...Is0, MotiveMajor], Sort<Elim>>> extends infer Motive ?
-                          Minors<S, [...N1, 0, 0], F, Motive, Shs> extends { minors: infer Ms extends unknown[]; n: infer N2 extends Nat } ?
-                            [...F["params"], Motive, ...MinorLocals<Ms>] extends infer Pre extends unknown[] ?
-                              Fresh<N2, MkApps<MkApps<Const<IN, F["levels"]>, F["params"]>, Is0>> extends infer Major ?
-                                Bind<[...Pre, ...Is0, Major], MkApps<Motive, [...Is0, Major]>> extends infer Want ?
-                                  (Same<RT, Want> extends true ? true : Defeq<S, [...N2, 0], RT, Want>) extends true ?
-                                    RulesOk<S, [...N2, 0], F, Const<RN, { [J in keyof RUs]: LParam<RUs[J]> }>, Pre, Ms, Rules>
-                                  : Err<"incorrect recursor type", RN>
+        I extends { kind: "induct"; lparams: infer IUs extends string[] } ?
+          OpenBlock<S0, I> extends infer B ?
+            B extends Err ? B :
+            B extends { fam: infer F0 extends Fam; indices: infer Indices extends unknown[]; n: infer N0 extends Nat } ?
+              (D extends { all: infer All } ? ([All] extends [F0["names"]] ? true : false) : true) extends false ? Err<"incorrect recursor metadata", RN> :
+              Process<S0, N0, F0, PickAll<S0, F0["names"]>, NeedsExpand<S0, F0>, IsZeroLevel<F0["level"]>> extends infer P ?
+                P extends Err ? P :
+                P extends { shapes: infer Shs extends unknown[]; fam: infer F extends Fam; n: infer N1 extends Nat } ?
+                  MetaOk<S0, F, Shs, F["names"]> extends false ? Err<"incorrect inductive recursion metadata", IN> :
+                  OwnerOf<F, RN> extends infer Owner ?
+                    [Owner] extends [null] ? Err<"missing recursor", RN> :
+                    Owner extends number ?
+                      LargeElim<S0, N1, F, Shs> extends infer Large ?
+                        (Large extends true ?
+                          (RUs extends [infer U0 extends string, ...infer Rest] ?
+                            ([Rest] extends [IUs] ? ([IUs] extends [Rest] ? (U0 extends IUs[number] ? null : LParam<U0>) : null) : null) : null) :
+                          ([RUs] extends [IUs] ? ([IUs] extends [RUs] ? LZero : null) : null)) extends infer Elim ?
+                          [Elim] extends [null] ? Err<"incorrect recursor universe parameters", RN> :
+                          ([NP] extends [F["params"]["length"]] ? [NI] extends [LengthOf<MemberIndices<F, Indices, Owner>>] ?
+                            [NMo] extends [Members<F>] ? [NMi] extends [Shs["length"]] ? [K] extends [KLike<F, Shs>] ? true : false : false : false : false : false) extends false ?
+                            Err<"incorrect recursor metadata", RN> :
+                          { env: S0["env"]; us: RUs; limit: S0["limit"] } extends infer S extends St ?
+                            Motives<F, Indices, Elim, N1> extends { motives: infer Mos extends unknown[]; n: infer N2 extends Nat } ?
+                              Minors<S, N2, F, Mos, Shs> extends { minors: infer Ms extends unknown[]; n: infer N3 extends Nat } ?
+                                [...F["params"], ...Mos, ...MinorLocals<Ms>] extends infer Pre extends unknown[] ?
+                                  MemberIndices<F, Indices, Owner> extends infer Is extends unknown[] ?
+                                    Fresh<N3, MkApps<MemberHead<F, Owner>, Is>> extends infer Major ?
+                                      Bind<F, [...Pre, ...Is, Major], MkApps<Mos[Owner], [...Is, Major]>> extends infer Want ?
+                                        (Same<RT, Want> extends true ? true : Defeq<S, [...N3, 0], RT, Want>) extends true ?
+                                          RulesOk<S, [...N3, 0], F, RUs, Pre, OwnedBy<Ms, Owner>, Rules, RN>
+                                        : Err<"incorrect recursor type", RN>
+                                      : never
+                                    : never
+                                  : never
                                 : never
                               : never
                             : never
                           : never
-                        : never
                         : never
                       : never
                     : never
@@ -398,8 +689,5 @@ export type CheckRec<S0 extends St, D> =
           : never
         : Err<"recursor of an unknown inductive", IN>
       : never
-    : Err<"mutual inductive types are not supported yet", RN>
+    : Err<"recursor of an unknown inductive", RN>
   : Err<"not a recursor", D>;
-
-/** K: a proposition with one constructor and no fields. */
-type KLike<Lvl, Shs> = IsZeroLevel<Lvl> extends true ? (Shs extends [{ fields: [] }] ? true : false) : false;

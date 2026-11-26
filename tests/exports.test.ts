@@ -53,11 +53,10 @@ export type Tests = [
   Expect<RejectedAt<LooseBVarUnder, "badLooseBinderInside">>,
   Expect<RejectedAt<UniverseScope, "scopeBad">>,
   Expect<RejectedAt<UniverseSubset, "narrowBad">>,
-  // Mutual and nested inductives are not supported by the inductive checker yet: rejected
-  // (fail closed), nested ones by positivity (no auxiliary-type expansion).
-  Expect<FailsWith<Mutual, "Tree", "mutual inductive types are not supported yet">>,
-  Expect<FailsWith<Nested, "NestedFixture.Tree.branch", "invalid recursive inductive occurrence">>,
-  Expect<FailsWith<NestedMinimal, "NestedFixture.Rose.node", "invalid recursive inductive occurrence">>,
+  // Mutual and nested inductives, validated (auxiliary members for nested occurrences).
+  Expect<Equal<Mutual, true>>,
+  Expect<Equal<Nested, true>>,
+  Expect<Equal<NestedMinimal, true>>,
   Expect<Equal<Primitives, true>>,
   Expect<Equal<Reduction, true>>,
   Expect<Equal<TheoremReduction, true>>,
