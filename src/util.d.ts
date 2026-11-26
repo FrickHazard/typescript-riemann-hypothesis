@@ -35,3 +35,6 @@ export type TakeLast<T extends unknown[], N extends number> = Drop<T, NSub<T["le
 /** [0, 1, ..., N-1] */
 export type Range<N extends number, Acc extends number[] = []> =
   Acc["length"] extends N ? Acc : Range<N, [...Acc, Acc["length"]]>;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

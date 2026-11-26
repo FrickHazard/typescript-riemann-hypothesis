@@ -3,13 +3,14 @@
  "compilerOptions": {
   "strict": true,
   "noEmit": true,
-  "skipLibCheck": true,
+  "skipLibCheck": false,
   "types": [],
   "moduleResolution": "bundler",
   "module": "esnext",
   "target": "esnext"
  },
  "files": [
+  "./names.d.ts",
   "./check/Aesop/BuiltinRules.check.ts",
   "./check/Batteries/Classes/Order.check.ts",
   "./check/Batteries/Classes/RatCast.check.ts",

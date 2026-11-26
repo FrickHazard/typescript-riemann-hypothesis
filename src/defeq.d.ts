@@ -3,17 +3,20 @@
 import type { Nat } from "./nat";
 import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit, BVar } from "./expr";
 import type { LevelEq } from "./level";
+import type { IsTrue } from "./wf";
 import type { Head, Args, Drop, At, NAdd, Range } from "./util";
 import type { NatCmp, NatPred } from "./natlit";
 import type { St, DeclOf, WhnfCore, WhnfCoreN, Whnf, Unfold, ReduceNat, StructureLike } from "./whnf";
 import type { Infer, IsProp, Err } from "./infer";
 
+// Exactly true or false (IsTrue): a `never` from anywhere below counts as "not equal",
+// never as equal (tsc would let `never extends true` hold).
 export type Defeq<S extends St, N extends Nat, T, U> =
-  Same<T, U> extends true ? true : DefeqCore<S, N, T, U>;
+  IsTrue<Same<T, U>> extends true ? true : IsTrue<DefeqCore<S, N, T, U>>;
 
 // Decisive answers for identical terms, binders, sorts and literals; null when undecided.
 type Quick<S extends St, N extends Nat, T, U> =
-  Same<T, U> extends true ? true :
+  IsTrue<Same<T, U>> extends true ? true :
   T extends { e: infer K extends "lam" | "pi" } ? (U extends { e: K } ? DefeqBinding<S, N, T, U> : null) :
   T extends { e: "sort"; l: infer A } ? (U extends { e: "sort"; l: infer B } ? LevelEq<A, B> : null) :
   T extends { e: infer K extends "nat" | "str"; v: infer A } ? (U extends { e: K; v: infer B } ? LitEq<A, B> : null) :
@@ -21,7 +24,7 @@ type Quick<S extends St, N extends Nat, T, U> =
 
 type DefeqBinding<S extends St, N extends Nat, T, U> =
   T extends { t: infer TT; b: infer TB } ? U extends { t: infer UT; b: infer UB } ?
-    Defeq<S, N, TT, UT> extends true ?
+    IsTrue<Defeq<S, N, TT, UT>> extends true ?
       Local<N["length"], UT> extends infer L ? Defeq<S, [...N, 0], Inst<TB, L>, Inst<UB, L>> : never
     : false
   : never : never;
@@ -57,11 +60,11 @@ type DefeqStuck<S extends St, N extends Nat, T, U> =
    false) extends true ? true :
   WhnfCoreN<S, N, T> extends infer TN0 ? WhnfCoreN<S, N, U> extends infer UN0 ?
     EitherChanged<TN0, UN0> extends true ? DefeqCore<S, N, OrSelf<TN0, T>, OrSelf<UN0, U>> :
-    DefeqApp<S, N, T, U> extends true ? true :
-    Eta<S, N, T, U> extends true ? true :
-    Eta<S, N, U, T> extends true ? true :
-    EtaStruct<S, N, T, U> extends true ? true :
-    EtaStruct<S, N, U, T> extends true ? true :
+    IsTrue<DefeqApp<S, N, T, U>> extends true ? true :
+    IsTrue<Eta<S, N, T, U>> extends true ? true :
+    IsTrue<Eta<S, N, U, T>> extends true ? true :
+    IsTrue<EtaStruct<S, N, T, U>> extends true ? true :
+    IsTrue<EtaStruct<S, N, U, T>> extends true ? true :
     UnitLike<S, N, T, U>
   : never : never;
 
@@ -71,7 +74,7 @@ type DefeqStuck<S extends St, N extends Nat, T, U> =
 type ProofIrrel<S extends St, N extends Nat, T, U> =
   Infer<S, N, T, true> extends infer TT ?
     TT extends Err ? null :
-    IsProp<S, N, TT> extends true ?
+    IsTrue<IsProp<S, N, TT>> extends true ?
       (Infer<S, N, U, true> extends infer UT ? (UT extends Err ? false : Defeq<S, N, TT, UT>) : never) :
     null
   : never;
@@ -98,7 +101,7 @@ type LazyDeltaStep<S extends St, N extends Nat, T, U, HT, HU> =
   UnfoldOrder<HT, HU> extends "gt" ? Continue<S, N, T, UnfoldCore<S, N, U>> :
   // Same height: if both are applications of the same constant, try the arguments first.
   (T extends { e: "app" } ? U extends { e: "app" } ? HT extends number ?
-    SameConstHead<T, U> extends true ? ArgsEq<S, N, Args<T>, Args<U>> : false
+    IsTrue<SameConstHead<T, U>> extends true ? ArgsEq<S, N, Args<T>, Args<U>> : false
   : false : false : false) extends true ? true :
   Continue<S, N, UnfoldCore<S, N, T>, UnfoldCore<S, N, U>>;
 
@@ -129,7 +132,7 @@ type HeightOrder<C> = C extends "lt" ? "lt" : C extends "gt" ? "gt" : "eq";
 
 // Nat offsets: zero =?= zero, succ a =?= succ b (literals included).
 type Offset<S extends St, N extends Nat, T, U> =
-  IsNatZero<T> extends true ? (IsNatZero<U> extends true ? true : null) :
+  IsTrue<IsNatZero<T>> extends true ? (IsTrue<IsNatZero<U>> extends true ? true : null) :
   NatPredOf<T> extends infer A ? ([A] extends [null] ? null :
     NatPredOf<U> extends infer Bp ? ([Bp] extends [null] ? null : DefeqCore<S, N, A, Bp>) : never) : never;
 
@@ -150,13 +153,13 @@ type SameConstHead<T, U> =
 
 type ArgsEq<S extends St, N extends Nat, As, Bs> =
   As extends [infer A, ...infer AR] ?
-    Bs extends [infer Bx, ...infer BR] ? (Defeq<S, N, A, Bx> extends true ? ArgsEq<S, N, AR, BR> : false) : false
+    Bs extends [infer Bx, ...infer BR] ? (IsTrue<Defeq<S, N, A, Bx>> extends true ? ArgsEq<S, N, AR, BR> : false) : false
   : Bs extends [] ? true : false;
 
 type DefeqApp<S extends St, N extends Nat, T, U> =
   T extends { e: "app" } ? U extends { e: "app" } ?
     Args<T>["length"] extends Args<U>["length"] ?
-      Defeq<S, N, Head<T>, Head<U>> extends true ? ArgsEq<S, N, Args<T>, Args<U>> : false
+      IsTrue<Defeq<S, N, Head<T>, Head<U>>> extends true ? ArgsEq<S, N, Args<T>, Args<U>> : false
     : false
   : false : false;
 
@@ -177,7 +180,7 @@ type EtaStruct<S extends St, N extends Nat, T, U> =
         [StructureLike<S, Ind>] extends [null] ? false :
         Infer<S, N, T, true> extends infer TT ? Infer<S, N, U, true> extends infer UT ?
           TT extends Err ? false : UT extends Err ? false :
-          Defeq<S, N, TT, UT> extends true ? FieldsEq<S, N, Ind, T, Drop<Args<U>, NP>, Range<NF>> : false
+          IsTrue<Defeq<S, N, TT, UT>> extends true ? FieldsEq<S, N, Ind, T, Drop<Args<U>, NP>, Range<NF>> : false
         : never : never
       : false
     : false
@@ -185,7 +188,7 @@ type EtaStruct<S extends St, N extends Nat, T, U> =
 
 type FieldsEq<S extends St, N extends Nat, Ind extends string, T, Fs extends unknown[], Is> =
   Is extends [infer I extends number, ...infer R] ?
-    (Defeq<S, N, Proj<Ind, I, T>, At<Fs, I>> extends true ? FieldsEq<S, N, Ind, T, Fs, R> : false)
+    (IsTrue<Defeq<S, N, Proj<Ind, I, T>, At<Fs, I>>> extends true ? FieldsEq<S, N, Ind, T, Fs, R> : false)
   : true;
 
 // Any two inhabitants of a structure with no fields are equal.
@@ -203,5 +206,8 @@ type UnitLike<S extends St, N extends Nat, T, U> =
 
 type LevelsEq<L1, L2> =
   L1 extends [infer A, ...infer R1] ?
-    L2 extends [infer Bx, ...infer R2] ? (LevelEq<A, Bx> extends true ? LevelsEq<R1, R2> : false) : false
+    L2 extends [infer Bx, ...infer R2] ? (IsTrue<LevelEq<A, Bx>> extends true ? LevelsEq<R1, R2> : false) : false
   : L2 extends [] ? true : false;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

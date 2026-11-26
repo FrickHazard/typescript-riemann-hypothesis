@@ -39,6 +39,15 @@ type NatDecls = [
 // add m n := Nat.rec (motive := fun _ => Nat) m (fun _ ih => succ ih) n
 type AddBody = Lam<Nat, Lam<Nat, Ap<Const<"Nat.rec", [L1]>, [Lam<Nat, Nat>, B<1>, Lam<Nat, Lam<Nat, App<Succ, B<0>>>>, B<0>]>>>;
 
+// mul x y = Nat.rec x... : mul x 0 = 0, mul x (succ n) = add (mul x n) x
+type MulBody = Lam<Nat, Lam<Nat, Ap<Const<"Nat.rec", [L1]>, [Lam<Nat, Nat>, Zero, Lam<Nat, Lam<Nat, Ap<Const<"Nat.add">, [B<0>, B<3>]>>>, B<0>]>>>;
+// beq by recursion on x into Nat → Bool, then cases on y
+type BoolRec<Mot, Z, S, M> = Ap<Const<"Nat.rec", [L1]>, [Mot, Z, S, M]>;
+type BoolC = Const<"Bool">;
+type BeqZero = Lam<Nat, BoolRec<Lam<Nat, BoolC>, Const<"Bool.true">, Lam<Nat, Lam<BoolC, Const<"Bool.false">>>, B<0>>>;
+type BeqSucc = Lam<Nat, Lam<Pi<Nat, BoolC>, Lam<Nat, BoolRec<Lam<Nat, BoolC>, Const<"Bool.false">, Lam<Nat, Lam<BoolC, App<B<3>, B<1>>>>, B<0>>>>>;
+type BeqBody = Lam<Nat, Lam<Nat, Ap<Const<"Nat.rec", [L1]>, [Lam<Nat, Pi<Nat, BoolC>>, BeqZero, BeqSucc, B<1>, B<0>]>>>;
+
 // --- Bool --------------------------------------------------------------------
 type BoolDecls = [
   Induct<"Bool", [], Type, { numParams: 0; numIndices: 0; ctors: ["Bool.false", "Bool.true"]; isRec: false }>,
@@ -93,8 +102,9 @@ type UnitDecls = [
 type Prelude = [...NatDecls, ...BoolDecls, ...EqDecls, ...PairDecls, ...UnitDecls,
   Defn<"Nat.add", [], Pi<Nat, Pi<Nat, Nat>>, AddBody, 1>,
   Defn<"myadd", [], Pi<Nat, Pi<Nat, Nat>>, AddBody, 1>,   // same body, not accelerated
-  Axiom<"Nat.mul", [], Pi<Nat, Pi<Nat, Nat>>>,             // body irrelevant: literals fold by name
-  Axiom<"Nat.beq", [], Pi<Nat, Pi<Nat, Const<"Bool">>>>,
+  // Real bodies: the kernel checks their defining equations (src/prim.d.ts).
+  Defn<"Nat.mul", [], Pi<Nat, Pi<Nat, Nat>>, MulBody, 2>,
+  Defn<"Nat.beq", [], Pi<Nat, Pi<Nat, Const<"Bool">>>, BeqBody, 1>,
 ];
 type Ok<Ds extends Decl[]> = Equal<CheckEnv<[...Prelude, ...Ds]>, true>;
 type Bad<Ds extends Decl[], M extends string> = Fails<CheckEnv<[...Prelude, ...Ds]>, M>;
@@ -150,7 +160,7 @@ export type Tests = [
     Thm<"t", [], EqNat<Const<"x">, Const<"y">>, ReflNat<Const<"x">>>], "declaration type mismatch">>,
 ];
 
-// --- Inductive validation (src/inductive.ts): each declaration below is a valid one from
+// --- Inductive validation (src/inductive.d.ts): each declaration below is a valid one from
 // above with one thing broken, and must be rejected for that reason.
 type NatInd = NatDecls[0];
 type NatZero = NatDecls[1];
@@ -186,14 +196,16 @@ type TwoDecls<RecUs extends string[], MotiveSort> = [
     ] }>,
 ];
 
+type NInd = Induct<"N", [], Type, { numParams: 0; numIndices: 0; ctors: ["N.zero", "N.succ"]; isRec: true }>;
 export type InductiveValidation = [
   Expect<BadAlone<[...NatDecls, ...NegDecls], "negative inductive occurrence">>,
   Expect<BadAlone<BigDecls, "constructor field universe exceeds inductive universe">>,
   // A constructor returning another type.
-  Expect<BadAlone<[NatInd, Ctor<"Nat.zero", [], Prop, { induct: "Nat"; cidx: 0; numParams: 0; numFields: 0 }>],
+  // (a non-reserved copy of Nat: the reserved names are rejected earlier, by src/prim.d.ts)
+  Expect<BadAlone<[NInd, Ctor<"N.zero", [], Prop, { induct: "N"; cidx: 0; numParams: 0; numFields: 0 }>],
     "invalid constructor return type">>,
   // Constructor listed at a different index.
-  Expect<BadAlone<[NatInd, Ctor<"Nat.zero", [], Nat, { induct: "Nat"; cidx: 1; numParams: 0; numFields: 0 }>],
+  Expect<BadAlone<[NInd, Ctor<"N.zero", [], Const<"N">, { induct: "N"; cidx: 1; numParams: 0; numFields: 0 }>],
     "incorrect constructor metadata">>,
   // Prop with two constructors eliminating into Sort u: rejected; into Prop: accepted.
   Expect<BadAlone<TwoDecls<["u"], Sort<u>>, "incorrect recursor universe parameters">>,

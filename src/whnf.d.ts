@@ -4,6 +4,7 @@
 //   S : { env; us }  environment and the universe params in scope
 //   N : Nat tuple    fresh-local counter; every local in hand has id < N["length"]
 
+import type { IsTrue } from "./wf";
 import type { Nat } from "./nat";
 import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj } from "./expr";
 import type { Head, Args, MkApps, Take, Drop, At, NAdd, TakeLast, Range } from "./util";
@@ -23,7 +24,7 @@ export type DeclOf<S extends St, Name> =
   Name extends keyof S["env"] ?
     S["env"][Name] extends infer D ?
       D extends { idx: infer I extends number } ?
-        S["limit"] extends number ? (Earlier<I, S["limit"]> extends true ? D : null) : D
+        S["limit"] extends number ? (IsTrue<Earlier<I, S["limit"]>> extends true ? D : null) : D
       : D
     : never
   : null;
@@ -181,7 +182,7 @@ type ExposeK<S extends St, N extends Nat, R, E> =
         R extends { numParams: infer NP extends number; rules: [{ ctor: infer C extends string }, ...unknown[]] } ?
           MkApps<Const<C, L>, Take<Args<T>, NP>> extends infer NC ?
             Infer<S, N, NC, true> extends infer NT ?
-              Defeq<S, N, T, NT> extends true ? NC : E
+              IsTrue<Defeq<S, N, T, NT>> extends true ? NC : E
             : never
           : never
         : E
@@ -253,3 +254,6 @@ export type ReduceNat<S extends St, N extends Nat, E> =
       null
     : null
   : null;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

@@ -9,6 +9,7 @@
 //        - `p + k` needs some `p + j` in B with j >= k
 //        - constant `k` needs any term in B with offset >= k
 
+import type { IsTrue } from "./wf";
 import type { Nat, Geq } from "./nat";
 
 export type LZero = { l: "zero" };
@@ -68,12 +69,12 @@ type SubstParam<L, P, V> =
 // imax-free comparison
 
 // The terms of an imax-free level, deduplicated: at most one entry per param (and one
-// constant, P = ""), carrying the largest offset. Dominated terms never matter for
+// constant, P = null: not a string, so no param name can pose as it), carrying the largest offset. Dominated terms never matter for
 // coverage (a term is covered whenever the larger one with the same param is), and
 // levels are DAGs: flattening a shared max-tree without deduplication grows
 // exponentially. Terms<A, K> of a shared A is evaluated once (tsc caches by arguments).
 type Terms<L, K extends Nat = []> =
-  L extends { l: "zero" } ? [["", K]] :
+  L extends { l: "zero" } ? [[null, K]] :
   L extends { l: "param"; n: infer P } ? [[P, K]] :
   L extends { l: "succ"; a: infer A } ? Terms<A, [...K, 0]> :
   L extends { l: "max"; a: infer A; b: infer B } ? MergeTerms<Terms<A, K>, Terms<B, K>> :
@@ -85,22 +86,22 @@ type MergeTerms<Xs, Ys> =
 type InsTerm<Ts, P, K extends Nat> =
   Ts extends [[infer Q, infer J extends Nat], ...infer R] ?
     ([Q] extends [P] ? ([P] extends [Q] ? true : false) : false) extends true ?
-      [[P, Geq<J, K> extends true ? J : K], ...R] :
+      [[P, IsTrue<Geq<J, K>> extends true ? J : K], ...R] :
       [[Q, J], ...InsTerm<R, P, K>] :
   [[P, K]];
 
 type Covers<T, B> =
-  T extends ["", infer K extends Nat] ? (B extends [any, infer J extends Nat] ? Geq<J, K> : false) :
+  T extends [null, infer K extends Nat] ? (B extends [any, infer J extends Nat] ? Geq<J, K> : false) :
   T extends [infer P, infer K extends Nat] ? (B extends [P, infer J extends Nat] ? Geq<J, K> : false) :
   false;
 
 type Covered<T, Bs> =
-  T extends ["", []] ? true :
-  Bs extends [infer B, ...infer Rest] ? (Covers<T, B> extends true ? true : Covered<T, Rest>) :
+  T extends [null, []] ? true :
+  Bs extends [infer B, ...infer Rest] ? (IsTrue<Covers<T, B>> extends true ? true : Covered<T, Rest>) :
   false;
 
 type AllCovered<As, Bs> =
-  As extends [infer T, ...infer Rest] ? (Covered<T, Bs> extends true ? AllCovered<Rest, Bs> : false) :
+  As extends [infer T, ...infer Rest] ? (IsTrue<Covered<T, Bs>> extends true ? AllCovered<Rest, Bs> : false) :
   true;
 
 // ---------------------------------------------------------------------------
@@ -109,7 +110,7 @@ type AllCovered<As, Bs> =
 type LeqS<A, B> =
   Or<FindIMax<A>, FindIMax<B>> extends infer P ?
     [P] extends [never] ? AllCovered<Terms<A>, Terms<B>> :
-    LeqS<Simp<SubstParam<A, P, LZero>>, Simp<SubstParam<B, P, LZero>>> extends true ?
+    IsTrue<LeqS<Simp<SubstParam<A, P, LZero>>, Simp<SubstParam<B, P, LZero>>>> extends true ?
       LeqS<Simp<SubstParam<A, P, LSucc<LParam<P & string>>>>, Simp<SubstParam<B, P, LSucc<LParam<P & string>>>>> :
       false
   : never;
@@ -117,7 +118,7 @@ type LeqS<A, B> =
 export type LevelLeq<A, B> = LeqS<Simp<A>, Simp<B>>;
 
 export type LevelEq<A, B> =
-  LevelLeq<A, B> extends true ? LevelLeq<B, A> : false;
+  IsTrue<LevelLeq<A, B>> extends true ? LevelLeq<B, A> : false;
 
 export type IsZeroLevel<L> = LevelLeq<L, LZero>;
 
@@ -142,5 +143,8 @@ export type LevelInScope<Us extends string[], L> =
   L extends { l: "param"; n: infer N } ? (N extends Us[number] ? true : false) :
   L extends { l: "succ"; a: infer A } ? LevelInScope<Us, A> :
   L extends { l: "max" | "imax"; a: infer A; b: infer B } ?
-    (LevelInScope<Us, A> extends true ? LevelInScope<Us, B> : false) :
+    (IsTrue<LevelInScope<Us, A>> extends true ? LevelInScope<Us, B> : false) :
   true;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

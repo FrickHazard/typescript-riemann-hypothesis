@@ -8,3 +8,6 @@ export type * from "./whnf";
 export type * from "./defeq";
 export type * from "./infer";
 export type * from "./check";
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

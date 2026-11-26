@@ -5,8 +5,12 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "skipLibCheck": true,
+    "skipLibCheck": false,
     "noUnusedLocals": false
   },
-  "include": ["src", "tests"]
+  "include": [
+    "src",
+    "tests"
+  ],
+  "//": "skipLibCheck is off here: this is the check of the kernel itself (src/*.d.ts) and its tests. Proof checks load the kernel with skipLibCheck on (declaration files are not re-checked per run); checkall's @kernel unit runs this check of src/ once per run."
 }

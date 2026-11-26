@@ -1,0 +1,15 @@
+{
+  "//": "The kernel alone (src/*.d.ts), fully checked (skipLibCheck off). checkall's @kernel unit.",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "types": [],
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  },
+  "include": [
+    "src/*.d.ts"
+  ]
+}

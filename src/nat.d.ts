@@ -16,3 +16,6 @@ export type Geq<A extends Nat, B extends Nat> = A extends [...B, ...0[]] ? true 
 
 /** A > B */
 export type Gt<A extends Nat, B extends Nat> = A extends [...B, 0, ...0[]] ? true : false;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

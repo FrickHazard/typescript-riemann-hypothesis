@@ -3,6 +3,7 @@
 //   - a free variable (`local`) carries its own type, so inference needs no context
 //   - substituted values are always closed (no loose bvars), so they never need lifting
 
+import type { IsTrue } from "./wf";
 import type { Nat, ToNat, Pred } from "./nat";
 import type { LMap, SubstLevel } from "./level";
 
@@ -138,22 +139,22 @@ export type Same<A, B> =
 type SameK<K, A, B> =
   K extends "app" ?
     (A extends { f: infer F1; a: infer A1 } ? B extends { f: infer F2; a: infer A2 } ?
-      (Same<F1, F2> extends true ? Same<A1, A2> : false) : false : false) :
+      (IsTrue<Same<F1, F2>> extends true ? Same<A1, A2> : false) : false : false) :
   K extends "var" ? (A extends { i: infer I } ? B extends { i: infer J } ? NatEq<I, J> : false : false) :
   K extends "const" ?
     (A extends { n: infer N1; ls: infer L1 } ? B extends { n: infer N2; ls: infer L2 } ?
-      (LitEq<N1, N2> extends true ? LvlsSame<L1, L2> : false) : false : false) :
+      (IsTrue<LitEq<N1, N2>> extends true ? LvlsSame<L1, L2> : false) : false : false) :
   K extends "lam" | "pi" ?
     (A extends { t: infer T1; b: infer B1 } ? B extends { t: infer T2; b: infer B2 } ?
-      (Same<T1, T2> extends true ? Same<B1, B2> : false) : false : false) :
+      (IsTrue<Same<T1, T2>> extends true ? Same<B1, B2> : false) : false : false) :
   K extends "sort" ? (A extends { l: infer L1 } ? B extends { l: infer L2 } ? LvlSame<L1, L2> : false : false) :
   K extends "local" ? (A extends { id: infer I } ? B extends { id: infer J } ? LitEq<I, J> : false : false) :
   K extends "let" ?
     (A extends { t: infer T1; v: infer V1; b: infer B1 } ? B extends { t: infer T2; v: infer V2; b: infer B2 } ?
-      (Same<T1, T2> extends true ? (Same<V1, V2> extends true ? Same<B1, B2> : false) : false) : false : false) :
+      (IsTrue<Same<T1, T2>> extends true ? (IsTrue<Same<V1, V2>> extends true ? Same<B1, B2> : false) : false) : false : false) :
   K extends "proj" ?
     (A extends { s: infer S1; i: infer I1; x: infer X1 } ? B extends { s: infer S2; i: infer I2; x: infer X2 } ?
-      (LitEq<S1, S2> extends true ? (LitEq<I1, I2> extends true ? Same<X1, X2> : false) : false) : false : false) :
+      (IsTrue<LitEq<S1, S2>> extends true ? (IsTrue<LitEq<I1, I2>> extends true ? Same<X1, X2> : false) : false) : false : false) :
   K extends "nat" | "str" ? (A extends { v: infer V1 } ? B extends { v: infer V2 } ? LitEq<V1, V2> : false : false) :
   false;
 
@@ -165,9 +166,12 @@ type LvlSame<A, B> =
   A extends { l: "param"; n: infer N } ? (B extends { l: "param"; n: infer M } ? LitEq<N, M> : false) :
   A extends { l: "succ"; a: infer X } ? (B extends { l: "succ"; a: infer Y } ? LvlSame<X, Y> : false) :
   A extends { l: infer K extends "max" | "imax"; a: infer X1; b: infer Y1 } ?
-    (B extends { l: K; a: infer X2; b: infer Y2 } ? (LvlSame<X1, X2> extends true ? LvlSame<Y1, Y2> : false) : false) :
+    (B extends { l: K; a: infer X2; b: infer Y2 } ? (IsTrue<LvlSame<X1, X2>> extends true ? LvlSame<Y1, Y2> : false) : false) :
   false;
 
 export type LvlsSame<A, B> =
-  A extends [infer X, ...infer R1] ? (B extends [infer Y, ...infer R2] ? (LvlSame<X, Y> extends true ? LvlsSame<R1, R2> : false) : false) :
+  A extends [infer X, ...infer R1] ? (B extends [infer Y, ...infer R2] ? (IsTrue<LvlSame<X, Y>> extends true ? LvlsSame<R1, R2> : false) : false) :
   B extends [] ? true : false;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

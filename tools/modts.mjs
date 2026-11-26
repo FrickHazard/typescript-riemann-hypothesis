@@ -56,7 +56,7 @@ function declNames(text) {
 //  - single-use and tiny nodes are inlined (depth-capped), only shared nodes get aliases;
 //  - aliases are file-local short names ($0, $1, ...): nodes never cross modules, only the
 //    exported `Decls` table does;
-//  - kernel constructors use short re-exported names (src/short.ts: App as A, ...);
+//  - kernel constructors use short re-exported names (src/short.d.ts: App as A, ...);
 //  - `Const<"x", []>` drops the empty level list (it is the default);
 //  - string literals used more than once (constant names) go into a per-file table.
 const SHORT = { App: "A", Lam: "L", Pi: "P", Sort: "S", Const: "C", Let: "T", Proj: "J", NatLit: "N", StrLit: "R",

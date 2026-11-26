@@ -39,3 +39,6 @@ export type Decl = { kind: string; name: string; lparams: string[]; type: unknow
 export type AsAxiom<D> =
   D extends { kind: "thm"; name: infer N extends string; lparams: infer Ps extends string[]; type: infer T } ?
     Axiom<N, Ps, T> : D;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

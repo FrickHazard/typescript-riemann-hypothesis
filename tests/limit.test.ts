@@ -13,7 +13,8 @@ type T = Thm<"t", [], Const<"P">, Const<"t">>;
 // u : P := later   (forward reference to a later declaration)
 type U = Thm<"u", [], Const<"P">, Const<"later">>;
 type Later = Axiom<"later", [], Const<"P">>;
-type Env = { P: Idx<P, 0>; t: Idx<T, 1>; u: Idx<U, 2>; later: Idx<Later, 3> };
+type V = Thm<"v", [], Const<"P">, Const<"later">>;
+type Env = { P: Idx<P, 0>; t: Idx<T, 1>; u: Idx<U, 2>; later: Idx<Later, 3>; v: Idx<V, 4> };
 
 type IsErr<R, M extends string> = R extends { err: M } ? true : false;
 // Definitions may refer to earlier entries fine.
@@ -24,5 +25,11 @@ export type Tests = [
   Expect<IsErr<CheckDeclAt<Env, T, 1>, "unknown constant">>,      // self-reference
   Expect<IsErr<CheckDeclAt<Env, U, 2>, "unknown constant">>,      // forward reference
   Expect<Equal<CheckDeclAt<Env, Later, 3>, true>>,
-  Expect<IsErr<CheckDeclAt<Env, Thm<"v", [], Const<"P">, Const<"later">>, 4>, "declaration type mismatch"> extends true ? false : true>,
+  Expect<Equal<CheckDeclAt<Env, V, 4>, true>>,                    // later is earlier than v
+  // Checked at a later position than its own entry: t would see itself.
+  Expect<IsErr<CheckDeclAt<Env, T, 2>, "declaration is not the environment's entry at its position">>,
+  // Not in the environment at all.
+  Expect<IsErr<CheckDeclAt<Env, Thm<"w", [], Const<"P">, Const<"later">>, 5>, "declaration is not the environment's entry at its position">>,
+  // Also imported under the same name (an intersection entry): a redeclaration.
+  Expect<IsErr<CheckDeclAt<Env & { later: Axiom<"later", [], Prop> }, Later, 3>, "declaration is not the environment's entry at its position">>,
 ];

@@ -7,3 +7,6 @@ export type { LZero as Z, LSucc as U, LMax as M, LIMax as I, LParam as Q } from 
 export type {
   Axiom as Ax, Defn as Df, Thm as Th, Opaque as Op, QuotDecl as Qu, Induct as In, Ctor as Ct, Rec as Rc, RecRule as RR,
 } from "./decl";
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

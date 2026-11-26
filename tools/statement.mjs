@@ -37,6 +37,7 @@ function parse(src, def) {
   function term() {
     ws();
     if (src[i] === '"') { const j = src.indexOf('"', i + 1); while (src[j - 1] === "\\") throw new Error("escaped string"); const s = JSON.parse(src.slice(i, j + 1)); i = j + 1; return s; }
+    if (src[i] === "{") { i++; const o = {}; ws(); while (src[i] !== "}") { const k = /^[A-Za-z]+/.exec(src.slice(i))[0]; i += k.length; ws(); i++; o[k] = term(); ws(); if (src[i] === ";") i++; ws(); } i++; return o; }
     if (src[i] === "[") { i++; const xs = []; ws(); while (src[i] !== "]") { xs.push(term()); ws(); if (src[i] === ",") i++; ws(); } i++; return xs; }
     const m = /^[$_A-Za-z0-9]+/.exec(src.slice(i)); i += m[0].length;
     const id = m[0];
@@ -92,6 +93,7 @@ function print(name) {
   const u = ps.length ? `.{${ps.join(", ")}}` : "";
   console.log(`-- ${mod}\n${KIND[d.k] ?? d.k} ${n}${u} : ${show(ty, [])}`);
   if (d.k === "Df" && defs) console.log(`  := ${show(val, [])}`);
+  if (d.k === "In") console.log(`  constructors: ${val.ctors.join(", ")}`);
   console.log();
 }
 

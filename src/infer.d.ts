@@ -1,6 +1,7 @@
 // Type inference, after nano-lean `checker/mod.rs` (`infer`, `infer_app`, `infer_proj`)
 // and `checker/contextual.rs`. O = "infer only": skip checks, as Lean's `infer_only`.
 
+import type { IsTrue } from "./wf";
 import type { Nat } from "./nat";
 import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, Sort, Pi, Const, Proj } from "./expr";
 import type { LSucc, LIMax, IsZeroLevel, LevelInScope } from "./level";
@@ -25,7 +26,7 @@ type InferK<S extends St, N extends Nat, E, O extends boolean, K> =
   K extends "sort" ?
     (E extends { l: infer L } ?
       (O extends true ? Sort<LSucc<L>> :
-       LevelInScope<S["us"], L> extends true ? Sort<LSucc<L>> : Err<"undeclared universe parameter", L>) : never) :
+       IsTrue<LevelInScope<S["us"], L>> extends true ? Sort<LSucc<L>> : Err<"undeclared universe parameter", L>) : never) :
   K extends "var" ? Err<"unexpected bound variable", E> :
   K extends "let" ? (E extends { t: infer T; v: infer V; b: infer Bd } ? InferLet<S, N, T, V, Bd, O> : never) :
   K extends "proj" ? (E extends { s: infer SN extends string; i: infer I extends number; x: infer X } ? InferProj<S, N, SN, I, X, O> : never) :
@@ -38,13 +39,13 @@ type InferConst<S extends St, Nm, Ls extends unknown[], O extends boolean> =
     D extends { type: infer T; lparams: infer Ps extends unknown[] } ?
       Ls["length"] extends Ps["length"] ?
         (O extends true ? InstLevels<T, Ps, Ls> :
-         AllInScope<S["us"], Ls> extends true ? InstLevels<T, Ps, Ls> : Err<"undeclared universe parameter", Ls>) :
+         IsTrue<AllInScope<S["us"], Ls>> extends true ? InstLevels<T, Ps, Ls> : Err<"undeclared universe parameter", Ls>) :
         Err<"wrong number of universe levels", Nm>
     : Err<"unknown constant", Nm>
   : never;
 
 type AllInScope<Us extends string[], Ls> =
-  Ls extends [infer L, ...infer R] ? (LevelInScope<Us, L> extends true ? AllInScope<Us, R> : false) : true;
+  Ls extends [infer L, ...infer R] ? (IsTrue<LevelInScope<Us, L>> extends true ? AllInScope<Us, R> : false) : true;
 
 // Infer f a1 .. an from f's type FT. As Lean's infer_app: walk FT's Pi binders keeping the
 // arguments pending (Acc, innermost first; bvar j of the current body means Acc[j], K is
@@ -60,7 +61,7 @@ type InferAppP<S extends St, N extends Nat, As, FT, Acc extends unknown[], K ext
         Infer<S, N, A, false> extends infer AT ?
           AT extends Err ? AT :
           InstMany<Dom, Acc, K> extends infer D ?
-            Defeq<S, N, AT, D> extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
+            IsTrue<Defeq<S, N, AT, D>> extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
             Err<"application type mismatch", { expected: D; got: AT }>
           : never
         : never) :
@@ -102,7 +103,7 @@ type InferLet<S extends St, N extends Nat, T, V, Bd, O extends boolean> =
       R extends Err ? R :
       Infer<S, N, V, false> extends infer VT ?
         VT extends Err ? VT :
-        Defeq<S, N, VT, T> extends true ? null : Err<"let value type mismatch", { expected: T; got: VT }>
+        IsTrue<Defeq<S, N, VT, T>> extends true ? null : Err<"let value type mismatch", { expected: T; got: VT }>
       : never
     : never) extends infer C ?
     C extends Err ? C : Infer<S, N, Inst<Bd, V>, O>
@@ -140,11 +141,11 @@ type ProjWalk<S extends St, N extends Nat, SN extends string, X, IP, R, Is> =
   Whnf<S, N, R> extends { e: "pi"; t: infer Ty; b: infer Bd } ?
     Is extends [infer I extends number, ...infer Rest] ?
       HasVar<Bd> extends true ?
-        (IP extends true ? (IsProp<S, N, Ty> extends true ? true : false) : true) extends true ?
+        (IP extends true ? (IsTrue<IsProp<S, N, Ty>> extends true ? true : false) : true) extends true ?
           ProjWalk<S, N, SN, X, IP, Inst<Bd, Proj<SN, I, X>>, Rest>
         : Err<"invalid projection", SN>
       : ProjWalk<S, N, SN, X, IP, Bd, Rest>
-    : (IP extends true ? (IsProp<S, N, Ty> extends true ? true : false) : true) extends true ? Ty : Err<"invalid projection", SN>
+    : (IP extends true ? (IsTrue<IsProp<S, N, Ty>> extends true ? true : false) : true) extends true ? Ty : Err<"invalid projection", SN>
   : Err<"invalid projection", SN>;
 
 // ---------------------------------------------------------------------------
@@ -155,3 +156,6 @@ export type IsProp<S extends St, N extends Nat, T> =
     TT extends Err ? false :
     Whnf<S, N, TT> extends { e: "sort"; l: infer L } ? IsZeroLevel<L> : false
   : never;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

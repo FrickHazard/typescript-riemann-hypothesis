@@ -1,11 +1,12 @@
 // Quotient primitives, after nano-lean `checker/quot.rs` (Lean's `quot` module): the four
 // builtin constants are accepted only with exactly their expected types, only once Eq is
 // the expected inductive, and only after the primitives they mention. The reduction rules
-// (src/whnf.ts, ReduceQuot) rely on exactly these shapes.
+// (src/whnf.d.ts, ReduceQuot) rely on exactly these shapes.
 //
 // The expected types are compared syntactically (Same), not up to defeq: stricter than
 // Lean, and the exported types match the canonical form exactly.
 
+import type { IsTrue } from "./wf";
 import type { Pi, Sort, Const, App, B, Same } from "./expr";
 import type { LParam, LZero } from "./level";
 import type { Err } from "./infer";
@@ -23,10 +24,10 @@ type ReflType<U extends string> = Pi<Sort<LParam<U>>, Pi<B<0>, Ap3<Const<"Eq", [
 type CheckEq<S extends St> =
   DeclOf<S, "Eq"> extends infer E ?
     E extends { kind: "induct"; lparams: [infer U extends string]; ctors: [infer K extends string]; type: infer T } ?
-      (Same<T, EqType<U>> extends true ?
+      (IsTrue<Same<T, EqType<U>>> extends true ?
         (DeclOf<S, K> extends infer C ?
           C extends { kind: "ctor"; induct: "Eq"; lparams: [infer V extends string]; type: infer CT } ?
-            (Same<CT, ReflType<V>> extends true ? true : Err<"Eq.refl has an unexpected type", CT>)
+            (IsTrue<Same<CT, ReflType<V>>> extends true ? true : Err<"Eq.refl has an unexpected type", CT>)
           : Err<"Eq has an unexpected shape", K>
         : never)
       : Err<"Eq has an unexpected type", T>)
@@ -64,7 +65,10 @@ export type CheckQuot<S extends St, D extends { name: string; lparams: string[];
     W extends null ? Err<"unexpected quotient declaration", D["name"]> :
     HavePrereqs<S, Prereqs<D["name"]>> extends infer P ? P extends Err ? P :
     CheckEq<S> extends infer E ? E extends Err ? E :
-    Same<D["type"], W> extends true ? true : Err<"quotient declaration has an unexpected type", D["name"]>
+    IsTrue<Same<D["type"], W>> extends true ? true : Err<"quotient declaration has an unexpected type", D["name"]>
     : never : never
   : never;
 
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

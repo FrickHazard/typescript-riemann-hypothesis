@@ -1,4 +1,4 @@
-// Quotient primitives (src/quot.ts): accepted only with their builtin types, after Eq.
+// Quotient primitives (src/quot.d.ts): accepted only with their builtin types, after Eq.
 
 import type { Sort, Const, Pi, B, App, Ap } from "../src/expr";
 import type { LZero, LParam } from "../src/level";

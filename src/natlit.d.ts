@@ -155,3 +155,6 @@ export type NatSucc<A extends string> = NatAdd<A, "1">;
 export type NatPred<A extends string> = NatSub<A, "1">;
 /** Canonical form (strips leading zeros). */
 export type NatNorm<A extends string> = Show<Parse<A>>;
+
+// Only the declarations marked export are exported (a .d.ts module exports all otherwise).
+export {};

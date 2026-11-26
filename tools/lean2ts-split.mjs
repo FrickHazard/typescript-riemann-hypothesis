@@ -12,7 +12,7 @@
 // see only upstream .d.ts files, so no project re-checks another's declarations.
 //
 // --thm-as-axiom: theorems enter Env as axioms with the same statement (proof
-// irrelevance at module boundaries; sound, see AsAxiom in src/decl.ts).
+// irrelevance at module boundaries; sound, see AsAxiom in src/decl.d.ts).
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";

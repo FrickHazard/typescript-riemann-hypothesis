@@ -43,6 +43,11 @@ const memo = new Map();
 const clo = (x) => { if (memo.has(x)) return memo.get(x); const s = new Set(); for (const u of m[x].uses) { s.add(u); for (const v of clo(u)) s.add(v); } memo.set(x, s); return s; };
 const cost = (x) => { let b = m[x].bytes; for (const u of clo(x)) b += m[u].apiBytes ?? m[u].bytes; return b; };
 const units = [];
+// Units of their own: the kernel itself, fully type-checked (proof checks load its
+// declaration files without re-checking them, skipLibCheck), and the global name table
+// (tools/names.mjs), which must be free of duplicates.
+if (!ok.has("@kernel")) units.push({ key: "@kernel", tsconfig: join(REPO, "kernel.tsconfig.json"), decls: 0, cost: -2 });
+if (!ok.has("@names")) units.push({ key: "@names", tsconfig: join(PROOF, "names.tsconfig.json"), decls: 0, cost: -1 });
 for (const x of Object.keys(m)) {
   if (ok.has(x)) continue;
   const n = m[x].decls.length;
@@ -54,7 +59,7 @@ for (const x of Object.keys(m)) {
 }
 units.sort((a, b) => a.cost - b.cost || (a.key < b.key ? -1 : 1));
 const todo = units;
-const modsLeft = new Set(units.map((u) => u.mod)).size;
+const modsLeft = new Set(units.filter((u) => u.mod).map((u) => u.mod)).size;
 console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} verified, ${todo.length} units (chunks of <= ${CHUNK}) to check, ${JOBS} at a time`);
 
 let next = 0, done = 0, okNow = 0, bad = 0;
@@ -64,7 +69,9 @@ function run() {
   const u = todo[next++], mod = u.key;
   return new Promise((res) => {
     const t = Date.now();
-    const p = spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true });
+    const p = u.tsconfig ?
+      spawn(join(REPO, "tools/tsc.sh"), ["-p", u.tsconfig], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true }) :
+      spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true });
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     // Kill the whole process group on timeout: modcheck and the tsc it started.
@@ -72,7 +79,8 @@ function run() {
     p.on("close", (code, sig) => {
       clearTimeout(timer);
       const secs = ((Date.now() - t) / 1000).toFixed(1);
-      const status = sig ? "TIMEOUT" : out.includes("OK, all verified") ? "OK" : out.includes("FAILED") ? "FAILED" : "CRASH";
+      const status = sig ? "TIMEOUT" : u.tsconfig ? (code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH") :
+        out.includes("OK, all verified") ? "OK" : out.includes("FAILED") ? "FAILED" : "CRASH";
       const err = status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
       appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err}\n`);
       done++; if (status === "OK") okNow++; else bad++;

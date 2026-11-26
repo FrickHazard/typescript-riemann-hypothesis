@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 
-/** Constants the kernel refers to by name (src/whnf.ts, src/infer.ts). */
+/** Constants the kernel refers to by name (src/whnf.d.ts, src/infer.d.ts). */
 export const KERNEL_NAMES = ["Nat", "Nat.zero", "Nat.succ", "Nat.add", "Nat.sub", "Nat.mul", "Nat.div", "Nat.mod",
   "Nat.pow", "Nat.gcd", "Nat.beq", "Nat.ble", "String", "Bool", "Bool.true", "Bool.false",
   "Quot", "Quot.mk", "Quot.lift", "Quot.ind"];

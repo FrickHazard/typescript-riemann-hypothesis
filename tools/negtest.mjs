@@ -22,7 +22,10 @@ for (const a of ts) for (const b of ts) if ((self ? a === b : a !== b) && pairs.
 const lines = [...base, `import type { Thm as Th } from "${base[1].match(/from "(.*)"/)[1]}";`];
 pairs.forEach(([a, b], k) => {
   const A = `Own[${JSON.stringify(a)}]`, B = `Own[${JSON.stringify(b)}]`;
-  lines.push(`type N${k} = CheckDeclAt<Env, Th<${A}["name"], ${A}["lparams"], ${A}["type"], ${B}["value"]>, ${man.decls.length}>;`);
+  // A fresh name with its own environment entry, after every declaration of the module
+  // (CheckDeclAt checks a declaration only as the environment's entry at its position).
+  lines.push(`type D${k} = Th<"negtest.probe${k}", ${A}["lparams"], ${A}["type"], ${B}["value"]>;`);
+  lines.push(`type N${k} = CheckDeclAt<Env & { "negtest.probe${k}": Idx<D${k}, ${man.decls.length}> }, D${k}, ${man.decls.length}>;`);
   lines.push(`export const n${k}: N${k} extends true ? "ACCEPTED" : "rejected" = "rejected";`);
 });
 const f = `proof/check/${p}.neg.check.ts`;
