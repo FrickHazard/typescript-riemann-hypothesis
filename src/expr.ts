@@ -62,6 +62,31 @@ export type Inst<E, V, D extends Nat = []> =
   E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, Inst<X, V, D>> :
   E;
 
+/**
+ * Simultaneous instantiation (Lean's `instantiate` with an array): at depth D, bvar D+j
+ * becomes Vs[j] for j < K, and bvars above shift down by K (K is Vs's length, unary).
+ * Values are closed. One traversal instead of one per value, as in multi-argument beta.
+ */
+export type InstMany<E, Vs extends unknown[], K extends Nat, D extends Nat = []> =
+  ClosedAbove<E, D> extends true ? E :
+  E extends { e: infer Tag } ? InstManyK<E, Vs, K, D, Tag> : E;
+
+type InstManyK<E, Vs extends unknown[], K extends Nat, D extends Nat, Tag> =
+  Tag extends "var" ?
+    (E extends { i: infer I extends Nat } ?
+      I extends [...D, ...infer J extends Nat] ?
+        (J extends [...K, ...infer Rest extends Nat] ? BVar<[...D, ...Rest]> : Vs[J["length"]]) :
+      E : E) :
+  Tag extends "app" ? (E extends { f: infer F; a: infer A } ? App<InstMany<F, Vs, K, D>, InstMany<A, Vs, K, D>> : E) :
+  Tag extends "lam" ? (E extends { t: infer T; b: infer Bd } ? Lam<InstMany<T, Vs, K, D>, InstMany<Bd, Vs, K, [...D, 0]>> : E) :
+  Tag extends "pi" ? (E extends { t: infer T; b: infer Bd } ? Pi<InstMany<T, Vs, K, D>, InstMany<Bd, Vs, K, [...D, 0]>> : E) :
+  Tag extends "let" ?
+    (E extends { t: infer T; v: infer W; b: infer Bd } ?
+      Let<InstMany<T, Vs, K, D>, InstMany<W, Vs, K, D>, InstMany<Bd, Vs, K, [...D, 0]>> : E) :
+  Tag extends "proj" ?
+    (E extends { s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, InstMany<X, Vs, K, D>> : E) :
+  E;
+
 /** Abstract: replace local Id with bvar D (the inverse of Inst). */
 export type Abstract<E, Id extends number, D extends Nat = []> =
   E extends { h: false } ? E :
@@ -92,14 +117,15 @@ export type InstLevels<E, Ps, Ls> = Ps extends [] ? E : SubstLevels<E, LMap<Ps, 
 
 type SubstLevels<E, M> =
   E extends { e: "sort"; l: infer L } ? Sort<SubstLevel<L, M>> :
-  E extends { e: "const"; n: infer N; ls: infer Ls } ?
-    { e: "const"; n: N; ls: { [K in keyof Ls]: SubstLevel<Ls[K], M> }; r: []; h: false } :
+  E extends { e: "const"; n: infer N extends string; ls: infer Ls } ? Const<N, SubstLs<Ls, M>> :
   E extends { e: "app"; f: infer F; a: infer A } ? App<SubstLevels<F, M>, SubstLevels<A, M>> :
   E extends { e: "lam"; t: infer T; b: infer Bd } ? Lam<SubstLevels<T, M>, SubstLevels<Bd, M>> :
   E extends { e: "pi"; t: infer T; b: infer Bd } ? Pi<SubstLevels<T, M>, SubstLevels<Bd, M>> :
   E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ? Let<SubstLevels<T, M>, SubstLevels<W, M>, SubstLevels<Bd, M>> :
   E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, SubstLevels<X, M>> :
   E;
+
+type SubstLs<Ls, M> = Ls extends [infer L, ...infer Rest] ? [SubstLevel<L, M>, ...SubstLs<Rest, M>] : [];
 
 // ---------------------------------------------------------------------------
 // Structural equality. Never use deep `[A] extends [B]` on terms: TS's

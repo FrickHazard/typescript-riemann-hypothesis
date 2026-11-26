@@ -65,7 +65,12 @@ for (const mod of mods) {
   if (noRun) continue;
   const t = Date.now();
   const r = spawnSync(join(REPO, "tools/tsc.sh"), ["-p", tsconfig], { encoding: "utf8", env: { ...process.env, TSC_HEAP_MB: process.env.TSC_HEAP_MB ?? "16000" } });
-  const errs = (r.stdout + r.stderr).split("\n").filter((l) => l.includes("error"));
-  console.log(`  tsc: ${r.status === 0 ? "OK, all verified" : `FAILED (${errs.length} errors)`} in ${((Date.now() - t) / 1000).toFixed(1)}s`);
+  const all = (r.stdout + r.stderr).split("\n");
+  const errs = all.filter((l) => / error TS\d+:/.test(l));
+  // A non-zero exit without a type error is a crash (e.g. out of heap), not a verdict.
+  const verdict = r.status === 0 ? "OK, all verified" :
+    errs.length ? `FAILED (${errs.length} errors)` :
+    `CRASHED (exit ${r.status ?? r.signal}): ${all.filter(Boolean).slice(-2).join(" | ").slice(0, 200)}`;
+  console.log(`  tsc: ${verdict} in ${((Date.now() - t) / 1000).toFixed(1)}s`);
   for (const e of errs.slice(0, 5)) console.log("   ", e.replace(/^.*error TS\d+: /, "").slice(0, 220));
 }

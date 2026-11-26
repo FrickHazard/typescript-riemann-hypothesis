@@ -91,3 +91,21 @@ export type Tests = [
   Expect<Fails<CheckEnv<[...Base, Defn<"two", [], CNat, Const<"czero">>]>, "already declared">>,
   Expect<Fails<CheckEnv<[Defn<"x", [], Const<"Prop">, Prop>]>, "unknown constant">>,
 ];
+
+// InstMany (simultaneous substitution, used by multi-argument beta) agrees with
+// substituting one value at a time: bvar 0 := X, bvar 1 := Y, higher bvars shift by 2;
+// also under binders (where the indices are one higher) and at depth.
+import type { ExpectFalse } from "./util";
+import type { InstMany, Inst as InstOne, Same as SameT, App as AppT, Lam as LamT, Pi as PiT, Const as ConstT, B as BT } from "../src/expr";
+type IX = ConstT<"X">; type IY = ConstT<"Y">;
+type IE1 = AppT<AppT<AppT<BT<0>, BT<1>>, BT<2>>, BT<3>>;
+type IE2 = LamT<BT<1>, PiT<BT<0>, AppT<AppT<BT<2>, BT<3>>, AppT<BT<1>, BT<5>>>>>;
+export type InstManyTests = [
+  Expect<SameT<InstMany<IE1, [IX, IY], [0, 0]>, InstOne<InstOne<IE1, IX>, IY>>>,
+  Expect<SameT<InstMany<IE2, [IX, IY], [0, 0]>, InstOne<InstOne<IE2, IX>, IY>>>,
+  Expect<SameT<InstMany<IE1, [IX, IY], [0, 0]>, AppT<AppT<AppT<IX, IY>, BT<0>>, BT<1>>>>,
+  Expect<SameT<InstMany<IE2, [IX], [0]>, InstOne<IE2, IX>>>,
+];
+export type InstManyNegative = [
+  ExpectFalse<SameT<InstMany<IE1, [IX, IY], [0, 0]>, InstOne<InstOne<IE1, IY>, IX>>>,
+];

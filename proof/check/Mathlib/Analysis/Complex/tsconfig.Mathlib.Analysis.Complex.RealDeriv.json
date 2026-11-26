@@ -1,1 +1,1 @@
-{"compilerOptions":{"strict":true,"noEmit":true,"skipLibCheck":true,"types":[],"moduleResolution":"bundler","module":"esnext","target":"esnext"},"files":["./RealDeriv.check.ts"]}
+{"compilerOptions":{"strict":true,"noEmit":true,"skipLibCheck":true,"types":[],"moduleResolution":"bundler","module":"esnext","target":"esnext","preserveSymlinks":true},"files":["./RealDeriv.check.ts"]}

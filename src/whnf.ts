@@ -5,7 +5,7 @@
 //   N : Nat tuple    fresh-local counter; every local in hand has id < N["length"]
 
 import type { Nat } from "./nat";
-import type { Inst, InstLevels, Same, Const, App, NatLit, Proj } from "./expr";
+import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj } from "./expr";
 import type { Head, Args, MkApps, Take, Drop, At, NAdd, TakeLast, Range } from "./util";
 import type { NatAdd, NatSub, NatMul, NatDiv, NatMod, NatPow, NatGcd, NatCmp, NatSucc, NatPred } from "./natlit";
 import type { Infer, IsProp } from "./infer";
@@ -34,25 +34,37 @@ type Earlier<I extends number, L extends number> = NatCmp<`${I}`, `${L}`> extend
 // whnf_core: beta, zeta, iota (recursors, quotients), projections. No delta.
 
 export type WhnfCore<S extends St, N extends Nat, E> =
-  E extends { e: "app" } ? WhnfCoreApp<S, N, E, Head<E>, Args<E>> :
+  WhnfCoreN<S, N, E> extends infer R ? ([R] extends [null] ? E : R) : never;
+
+/**
+ * whnf_core, reporting "no change" as null. Callers that need to know whether reduction
+ * did anything (defeq) test for null instead of comparing the whole term with Same.
+ */
+export type WhnfCoreN<S extends St, N extends Nat, E> =
+  E extends { e: "app" } ? WhnfCoreAppN<S, N, Head<E>, Args<E>> :
   E extends { e: "let"; v: infer V; b: infer Bd } ? WhnfCore<S, N, Inst<Bd, V>> :
   E extends { e: "proj"; i: infer I extends number; x: infer X } ?
-    (ReduceProj<S, N, I, X> extends infer R ? ([R] extends [null] ? E : WhnfCore<S, N, R>) : never) :
-  E;
+    (ReduceProj<S, N, I, X> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R>) : never) :
+  null;
 
-type WhnfCoreApp<S extends St, N extends Nat, E, F0, As extends unknown[]> =
-  WhnfCore<S, N, F0> extends infer F ?
-    F extends { e: "lam" } ? WhnfCore<S, N, Beta<F, As>> :
-    Same<F, F0> extends true ?
-      (ReduceRec<S, N, F, As> extends infer R ? ([R] extends [null] ? E : WhnfCore<S, N, R>) : never) :
-    WhnfCore<S, N, MkApps<F, As>>
+type WhnfCoreAppN<S extends St, N extends Nat, F0, As extends unknown[]> =
+  WhnfCoreN<S, N, F0> extends infer F1 ?
+    [F1] extends [null] ?
+      // Head already normal.
+      (F0 extends { e: "lam" } ? WhnfCore<S, N, Beta<F0, As>> :
+        ReduceRec<S, N, F0, As> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R>) : never) :
+    // Head reduced to F1.
+    F1 extends { e: "lam" } ? WhnfCore<S, N, Beta<F1, As>> : WhnfCore<S, N, MkApps<F1, As>>
   : never;
 
-/** Apply a lambda to as many arguments as it has binders. */
-type Beta<F, As extends unknown[]> =
-  F extends { e: "lam"; b: infer Bd } ?
-    As extends [infer A, ...infer R] ? Beta<Inst<Bd, A>, R> : F
-  : MkApps<F, As>;
+/**
+ * Apply a lambda to as many arguments as it has binders: peel the binders, collecting the
+ * arguments (innermost first), then substitute them all in one traversal.
+ */
+type Beta<F, As extends unknown[], Acc extends unknown[] = [], K extends Nat = []> =
+  As extends [infer A, ...infer R] ?
+    (F extends { e: "lam"; b: infer Bd } ? Beta<Bd, R, [A, ...Acc], [...K, 0]> : MkApps<InstMany<F, Acc, K>, As>) :
+  InstMany<F, Acc, K>;
 
 // ---------------------------------------------------------------------------
 // whnf: whnf_core, then Nat literal folding, then delta, until stuck.

@@ -1,1 +1,1 @@
-{"compilerOptions":{"strict":true,"noEmit":true,"skipLibCheck":true,"types":[],"moduleResolution":"bundler","module":"esnext","target":"esnext"},"files":["./GaussianInt.check.ts"]}
+{"compilerOptions":{"strict":true,"noEmit":true,"skipLibCheck":true,"types":[],"moduleResolution":"bundler","module":"esnext","target":"esnext","preserveSymlinks":true},"files":["./GaussianInt.check.ts"]}

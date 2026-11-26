@@ -5,7 +5,7 @@ import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit, BVar } from "./e
 import type { LevelEq } from "./level";
 import type { Head, Args, Drop, At, NAdd, Range } from "./util";
 import type { NatCmp, NatPred } from "./natlit";
-import type { St, DeclOf, WhnfCore, Whnf, Unfold, ReduceNat, StructureLike } from "./whnf";
+import type { St, DeclOf, WhnfCore, WhnfCoreN, Whnf, Unfold, ReduceNat, StructureLike } from "./whnf";
 import type { Infer, IsProp, Err } from "./infer";
 
 export type Defeq<S extends St, N extends Nat, T, U> =
@@ -26,19 +26,21 @@ type DefeqBinding<S extends St, N extends Nat, T, U> =
     : false
   : never : never;
 
-/** whnf_core changed E? (it is the identity on everything but app/let/proj) */
-type Changed<Before, After> =
-  Before extends { e: "app" | "let" | "proj" } ? (Same<Before, After> extends true ? false : true) : false;
+/** Did whnf_core change either side? (WhnfCoreN reports "unchanged" as null.) */
+type EitherChanged<TN, UN> = [TN] extends [null] ? ([UN] extends [null] ? false : true) : true;
+type OrSelf<X, E> = [X] extends [null] ? E : X;
 
 type DefeqCore<S extends St, N extends Nat, T, U> =
   Quick<S, N, T, U> extends infer Q extends boolean ? Q :
   (T extends { e: "sort" | "pi" | "nat" | "str" } ? null : ProofIrrel<S, N, T, U>) extends infer P extends boolean ? P :
-  DefeqAfterCore<S, N, T, U, WhnfCore<S, N, T>, WhnfCore<S, N, U>>;
+  DefeqAfterCore<S, N, WhnfCoreN<S, N, T>, WhnfCoreN<S, N, U>, T, U>;
 
-type DefeqAfterCore<S extends St, N extends Nat, T, U, TN, UN> =
-  (Changed<T, TN> extends true ? true : Changed<U, UN>) extends true ?
-    (Quick<S, N, TN, UN> extends infer Q extends boolean ? Q : DefeqLazy<S, N, TN, UN>) :
-  DefeqLazy<S, N, TN, UN>;
+type DefeqAfterCore<S extends St, N extends Nat, TN0, UN0, T, U> =
+  OrSelf<TN0, T> extends infer TN ? OrSelf<UN0, U> extends infer UN ?
+    EitherChanged<TN0, UN0> extends true ?
+      (Quick<S, N, TN, UN> extends infer Q extends boolean ? Q : DefeqLazy<S, N, TN, UN>) :
+    DefeqLazy<S, N, TN, UN>
+  : never : never;
 
 type DefeqLazy<S extends St, N extends Nat, T, U> =
   LazyDelta<S, N, T, U> extends infer R ?
@@ -53,8 +55,8 @@ type DefeqStuck<S extends St, N extends Nat, T, U> =
    T extends { e: "proj"; s: infer SA; i: infer IA; x: infer XA } ?
     (U extends { e: "proj"; s: SA; i: IA; x: infer XB } ? Defeq<S, N, XA, XB> : false) :
    false) extends true ? true :
-  WhnfCore<S, N, T> extends infer TNN ? WhnfCore<S, N, U> extends infer UNN ?
-    (Changed<T, TNN> extends true ? true : Changed<U, UNN>) extends true ? DefeqCore<S, N, TNN, UNN> :
+  WhnfCoreN<S, N, T> extends infer TN0 ? WhnfCoreN<S, N, U> extends infer UN0 ?
+    EitherChanged<TN0, UN0> extends true ? DefeqCore<S, N, OrSelf<TN0, T>, OrSelf<UN0, U>> :
     DefeqApp<S, N, T, U> extends true ? true :
     Eta<S, N, T, U> extends true ? true :
     Eta<S, N, U, T> extends true ? true :
