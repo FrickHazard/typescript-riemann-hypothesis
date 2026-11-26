@@ -4,3 +4,6 @@ proof/results.tsv
 proof/check/**/*.only*
 proof/check/**/*.neg.*
 proof/check/**/tsconfig.*.neg.*
+proof/results-*.tsv
+proof/check/**/*.r[0-9]*
+proof/check/**/tsconfig.*.r[0-9]*

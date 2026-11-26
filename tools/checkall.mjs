@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 // Check every module of proof/ with tsc (via tools/modcheck.mjs), in parallel, resumably.
 //
-//   node tools/checkall.mjs PROOF_DIR [--jobs N] [--timeout SECONDS] [--heap MB]
+//   node tools/checkall.mjs PROOF_DIR [--jobs N] [--timeout SECONDS] [--heap MB] [--chunk K]
+//
+// Modules with more than K declarations (default 120) are checked in chunks of K
+// (modcheck --range), each its own tsc run: bounded memory, and big modules spread over
+// cores. Result keys are MODULE or MODULE#A-B; a module is verified when its whole-module
+// entry, or every one of its chunks, is OK.
 //
 // Modules run cheapest first (by the size of the interfaces their check must load). Each
 // result is appended to PROOF_DIR/results.tsv:  module, status, seconds, declarations,
@@ -16,6 +21,7 @@ const args = process.argv.slice(2);
 const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : d; };
 const PROOF = resolve(args[0]);
 const JOBS = Number(opt("--jobs", 5)), TIMEOUT = Number(opt("--timeout", 7200)), HEAP = opt("--heap", "8000");
+const CHUNK = Number(opt("--chunk", 120));
 const REPO = resolve(new URL("..", import.meta.url).pathname);
 const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
 const results = join(PROOF, "results.tsv");
@@ -26,26 +32,39 @@ if (existsSync(results)) for (const l of readFileSync(results, "utf8").split("\n
 const memo = new Map();
 const clo = (x) => { if (memo.has(x)) return memo.get(x); const s = new Set(); for (const u of m[x].uses) { s.add(u); for (const v of clo(u)) s.add(v); } memo.set(x, s); return s; };
 const cost = (x) => { let b = m[x].bytes; for (const u of clo(x)) b += m[u].apiBytes ?? m[u].bytes; return b; };
-const todo = Object.keys(m).filter((x) => !ok.has(x)).map((x) => [cost(x), x]).sort((a, b) => a[0] - b[0]).map((r) => r[1]);
-console.error(`${Object.keys(m).length} modules, ${ok.size} already OK, ${todo.length} to check, ${JOBS} at a time`);
+const units = [];
+for (const x of Object.keys(m)) {
+  if (ok.has(x)) continue;
+  const n = m[x].decls.length;
+  if (n <= CHUNK) { units.push({ key: x, mod: x, args: [], decls: n, cost: cost(x) }); continue; }
+  for (let a = 0; a < n; a += CHUNK) {
+    const b = Math.min(n, a + CHUNK), key = `${x}#${a}-${b}`;
+    if (!ok.has(key)) units.push({ key, mod: x, args: ["--range", `${a}:${b}`], decls: b - a, cost: cost(x) });
+  }
+}
+units.sort((a, b) => a.cost - b.cost || (a.key < b.key ? -1 : 1));
+const todo = units;
+const modsLeft = new Set(units.map((u) => u.mod)).size;
+console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} verified, ${todo.length} units (chunks of <= ${CHUNK}) to check, ${JOBS} at a time`);
 
 let next = 0, done = 0, okNow = 0, bad = 0;
 const t0 = Date.now();
 function run() {
   if (next >= todo.length) return Promise.resolve();
-  const mod = todo[next++];
+  const u = todo[next++], mod = u.key;
   return new Promise((res) => {
     const t = Date.now();
-    const p = spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, mod], { env: { ...process.env, TSC_HEAP_MB: HEAP } });
+    const p = spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true });
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
-    const timer = setTimeout(() => p.kill("SIGKILL"), TIMEOUT * 1000);
+    // Kill the whole process group on timeout: modcheck and the tsc it started.
+    const timer = setTimeout(() => { try { process.kill(-p.pid, "SIGKILL"); } catch {} }, TIMEOUT * 1000);
     p.on("close", (code, sig) => {
       clearTimeout(timer);
       const secs = ((Date.now() - t) / 1000).toFixed(1);
       const status = sig ? "TIMEOUT" : out.includes("OK, all verified") ? "OK" : out.includes("FAILED") ? "FAILED" : "CRASH";
       const err = status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
-      appendFileSync(results, `${mod}\t${status}\t${secs}\t${m[mod].decls.length}\t${err}\n`);
+      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err}\n`);
       done++; if (status === "OK") okNow++; else bad++;
       if (done % 50 === 0 || status !== "OK")
         console.error(`[${((Date.now() - t0) / 60000).toFixed(1)} min] ${done}/${todo.length} checked (${okNow} OK, ${bad} not): ${mod} ${status} ${secs}s ${err.slice(0, 120)}`);
