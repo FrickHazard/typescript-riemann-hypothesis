@@ -2,7 +2,7 @@
 // and `checker/contextual.rs`. O = "infer only": skip checks, as Lean's `infer_only`.
 
 import type { Nat } from "./nat";
-import type { Inst, Abstract, InstLevels, HasVar, Local, Sort, Pi, Const, Proj } from "./expr";
+import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, Sort, Pi, Const, Proj } from "./expr";
 import type { LSucc, LIMax, IsZeroLevel, LevelInScope } from "./level";
 import type { Head, Args, Range } from "./util";
 import type { St, DeclOf, Whnf } from "./whnf";
@@ -46,20 +46,29 @@ type InferConst<S extends St, Nm, Ls extends unknown[], O extends boolean> =
 type AllInScope<Us extends string[], Ls> =
   Ls extends [infer L, ...infer R] ? (LevelInScope<Us, L> extends true ? AllInScope<Us, R> : false) : true;
 
+// Infer f a1 .. an from f's type FT. As Lean's infer_app: walk FT's Pi binders keeping the
+// arguments pending (Acc, innermost first; bvar j of the current body means Acc[j], K is
+// its length), substitute them only into each domain that must be checked and, once, into
+// the result, instead of instantiating the whole remaining type after every argument.
 type InferApp<S extends St, N extends Nat, As, FT, O extends boolean> =
-  FT extends Err ? FT :
+  FT extends Err ? FT : InferAppP<S, N, As, FT, [], [], O>;
+
+type InferAppP<S extends St, N extends Nat, As, FT, Acc extends unknown[], K extends Nat, O extends boolean> =
   As extends [infer A, ...infer R] ?
-    EnsurePi<S, N, FT> extends { e: "pi"; t: infer Dom; b: infer Bd } ?
-      (O extends true ? InferApp<S, N, R, Inst<Bd, A>, O> :
+    FT extends { e: "pi"; t: infer Dom; b: infer Bd } ?
+      (O extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
         Infer<S, N, A, false> extends infer AT ?
           AT extends Err ? AT :
-          Defeq<S, N, AT, Dom> extends true ? InferApp<S, N, R, Inst<Bd, A>, O> :
-          Err<"application type mismatch", { expected: Dom; got: AT }>
-        : never)
-    : Err<"function expected", FT>
-  : FT;
-
-type EnsurePi<S extends St, N extends Nat, T> = T extends { e: "pi" } ? T : Whnf<S, N, T>;
+          InstMany<Dom, Acc, K> extends infer D ?
+            Defeq<S, N, AT, D> extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
+            Err<"application type mismatch", { expected: D; got: AT }>
+          : never
+        : never) :
+    // Not syntactically a Pi: substitute what is pending, then whnf to expose one.
+    K extends [] ?
+      (Whnf<S, N, FT> extends infer W ? (W extends { e: "pi" } ? InferAppP<S, N, As, W, [], [], O> : Err<"function expected", W>) : never) :
+      InferAppP<S, N, As, InstMany<FT, Acc, K>, [], [], O>
+  : InstMany<FT, Acc, K>;
 
 /** The level of a type's sort, or an error. */
 export type SortLevel<S extends St, N extends Nat, TT> =
