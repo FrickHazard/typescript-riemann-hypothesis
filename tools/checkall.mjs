@@ -25,6 +25,8 @@ const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] :
 const PROOF = resolve(args[0]);
 const JOBS = Number(opt("--jobs", 5)), TIMEOUT = Number(opt("--timeout", 7200)), HEAP = opt("--heap", "8000");
 const CHUNK = Number(opt("--chunk", 120));
+// --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
+const PRUNE = args.includes("--prune") ? ["--prune"] : [];
 const REPO = resolve(new URL("..", import.meta.url).pathname);
 const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
 import { execFileSync } from "node:child_process";
@@ -62,7 +64,7 @@ function run() {
   const u = todo[next++], mod = u.key;
   return new Promise((res) => {
     const t = Date.now();
-    const p = spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true });
+    const p = spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true });
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     // Kill the whole process group on timeout: modcheck and the tsc it started.
