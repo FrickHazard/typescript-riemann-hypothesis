@@ -67,12 +67,27 @@ type SubstParam<L, P, V> =
 // ---------------------------------------------------------------------------
 // imax-free comparison
 
+// The terms of an imax-free level, deduplicated: at most one entry per param (and one
+// constant, P = ""), carrying the largest offset. Dominated terms never matter for
+// coverage (a term is covered whenever the larger one with the same param is), and
+// levels are DAGs: flattening a shared max-tree without deduplication grows
+// exponentially. Terms<A, K> of a shared A is evaluated once (tsc caches by arguments).
 type Terms<L, K extends Nat = []> =
   L extends { l: "zero" } ? [["", K]] :
   L extends { l: "param"; n: infer P } ? [[P, K]] :
   L extends { l: "succ"; a: infer A } ? Terms<A, [...K, 0]> :
-  L extends { l: "max"; a: infer A; b: infer B } ? [...Terms<A, K>, ...Terms<B, K>] :
+  L extends { l: "max"; a: infer A; b: infer B } ? MergeTerms<Terms<A, K>, Terms<B, K>> :
   never;
+
+type MergeTerms<Xs, Ys> =
+  Xs extends [[infer P, infer K extends Nat], ...infer R] ? MergeTerms<R, InsTerm<Ys, P, K>> : Ys;
+
+type InsTerm<Ts, P, K extends Nat> =
+  Ts extends [[infer Q, infer J extends Nat], ...infer R] ?
+    ([Q] extends [P] ? ([P] extends [Q] ? true : false) : false) extends true ?
+      [[P, Geq<J, K> extends true ? J : K], ...R] :
+      [[Q, J], ...InsTerm<R, P, K>] :
+  [[P, K]];
 
 type Covers<T, B> =
   T extends ["", infer K extends Nat] ? (B extends [any, infer J extends Nat] ? Geq<J, K> : false) :
