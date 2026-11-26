@@ -7,3 +7,6 @@ proof/check/**/tsconfig.*.neg.*
 proof/results-*.tsv
 proof/check/**/*.r[0-9]*
 proof/check/**/tsconfig.*.r[0-9]*
+proof/check/**/*.pruned*
+proof/check/**/*.env.ts
+proof/apirefs.tsv

@@ -1,0 +1,120 @@
+// Pruned checking environments for tools/modcheck.mjs --prune.
+//
+// A module's check needs only the declarations its own terms can reach: referenced
+// constants, closed over the references of their interfaces (theorem statements,
+// definition bodies, inductive data). writeEnv() copies exactly those declarations'
+// interface terms, verbatim, from the X.api.ts files into one file, prefixing each source
+// module's file-local names so they cannot collide, and exports them as `Env`.
+//
+// Pruning can only remove knowledge: a declaration the kernel needs but cannot find is
+// an "unknown constant" (the check fails), never a reason to accept. References are every
+// string literal that names a declaration (constant nodes, but also inductive ctor lists,
+// recursor rules, ctor -> inductive), plus the constants the kernel uses by name.
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { join, dirname, relative } from "node:path";
+
+/** Constants the kernel refers to by name (src/whnf.ts, src/infer.ts). */
+export const KERNEL_NAMES = ["Nat", "Nat.zero", "Nat.succ", "Nat.add", "Nat.sub", "Nat.mul", "Nat.div", "Nat.mod",
+  "Nat.pow", "Nat.gcd", "Nat.beq", "Nat.ble", "String", "Bool", "Bool.true", "Bool.false",
+  "Quot", "Quot.mk", "Quot.lift", "Quot.ind"];
+
+const ALIAS = /^type (\$[0-9a-z]+|_[0-9a-z]+) = (.*);$/;
+const DECL = /^("(?:[^"\\]|\\.)*"): (\$[0-9a-z]+);$/;
+const IDS = /"(?:[^"\\]|\\.)*"|(\$[0-9a-z]+|\b_[0-9a-z]+\b)/g;
+const STR = /("(?:[^"\\]|\\.)*")|\b(_[0-9a-z]+)\b/g;
+
+/** Parse a generated (modts v2) file: alias definitions and the Decls table. */
+export function parseGen(text) {
+  const def = new Map(), decls = new Map(), header = [];
+  for (const line of text.split("\n")) {
+    let r = ALIAS.exec(line);
+    if (r) { def.set(r[1], r[2]); continue; }
+    r = DECL.exec(line);
+    if (r) { decls.set(JSON.parse(r[1]), r[2]); continue; }
+    if (line.startsWith("import type { A, L, P")) header.push(line);
+  }
+  return { def, decls, header };
+}
+
+/** Node ids ($...) and string aliases (_...) reachable from the given ids. */
+export function reachIds(def, roots) {
+  const seen = new Set(roots), stack = [...roots];
+  while (stack.length) {
+    const t = def.get(stack.pop());
+    if (t === undefined) continue;
+    for (const m of t.matchAll(IDS)) if (m[1] && def.has(m[1]) && !seen.has(m[1])) { seen.add(m[1]); stack.push(m[1]); }
+  }
+  return seen;
+}
+
+/** Names (string literals, resolved through the string table) occurring in the given ids. */
+export function namesIn(def, ids) {
+  const out = new Set();
+  for (const x of ids) {
+    const t = def.get(x);
+    if (t === undefined) continue;
+    for (const m of t.matchAll(STR)) {
+      if (m[1]) out.add(JSON.parse(m[1]));
+      else if (def.has(m[2])) { const v = def.get(m[2]); if (v.startsWith('"')) out.add(JSON.parse(v)); }
+    }
+  }
+  return out;
+}
+
+let INDEX = null;
+/** apirefs.tsv (tools/apirefs.mjs): name -> { mod, refs } */
+export function loadIndex(proof) {
+  if (INDEX) return INDEX;
+  INDEX = new Map();
+  for (const l of readFileSync(join(proof, "apirefs.tsv"), "utf8").split("\n")) {
+    if (!l) continue;
+    const t1 = l.indexOf("\t"), t2 = l.indexOf("\t", t1 + 1), t3 = l.indexOf("\t", t2 + 1);
+    INDEX.set(JSON.parse(l.slice(0, t1)), { mod: l.slice(t1 + 1, t2), refs: JSON.parse(l.slice(t3 + 1)) });
+  }
+  return INDEX;
+}
+
+/**
+ * Write the pruned environment of module MOD (whose full terms are ownText) to envFile,
+ * selecting only declarations of the modules in `allowed` (MOD's import closure), so the
+ * environment is always a subset of what the module imports: a name that resolves outside
+ * it (a coincidental string, a kernel name not yet declared) is left out.
+ * Returns { decls, modules, bytes }.
+ */
+export function writeEnv(proof, mod, ownText, envFile, modPath, allowed) {
+  const idx = loadIndex(proof);
+  const own = parseGen(ownText);
+  const ownNames = new Set(own.decls.keys());
+  const need = new Set(), stack = [];
+  const add = (n) => { if (!ownNames.has(n) && !need.has(n)) { const e = idx.get(n); if (e && allowed.has(e.mod)) { need.add(n); stack.push(n); } } };
+  for (const n of namesIn(own.def, reachIds(own.def, [...own.decls.values()]))) add(n);
+  for (const n of KERNEL_NAMES) add(n);
+  while (stack.length) for (const r of idx.get(stack.pop()).refs) add(r);
+  const bySrc = new Map();
+  for (const n of need) { const s = idx.get(n).mod; (bySrc.get(s) ?? bySrc.set(s, []).get(s)).push(n); }
+  const srcs = [...bySrc.keys()].sort();
+  let header = own.header[0];
+  if (!header) throw new Error(`${mod}: no kernel import line`);
+  // Re-point the kernel import at the env file's location.
+  const kernelPath = header.match(/from "(.*)";$/)[1];
+  const abs = join(dirname(join(proof, "ts", modPath(mod) + ".ts")), kernelPath);
+  let relK = relative(dirname(envFile), abs); if (!relK.startsWith(".")) relK = "./" + relK;
+  const lines = [`// Generated by tools/prune.mjs: pruned environment of ${mod} (${need.size} declarations from ${srcs.length} modules). Do not edit.`,
+    header.replace(/from ".*";$/, `from "${relK}";`)];
+  const entries = [];
+  srcs.forEach((src, k) => {
+    const g = parseGen(readFileSync(join(proof, "ts", modPath(src) + ".api.ts"), "utf8"));
+    const names = bySrc.get(src).sort();
+    const roots = names.map((n) => { const id = g.decls.get(n); if (!id) throw new Error(`${src}.api: no ${n}`); return id; });
+    const ids = reachIds(g.def, roots);
+    const ren = (x) => (x[0] === "$" ? `$${k}_${x.slice(1)}` : `_${k}_${x.slice(1)}`);
+    for (const [id, t] of g.def) if (ids.has(id))
+      lines.push(`type ${ren(id)} = ${t.replace(IDS, (m0, x) => (x && g.def.has(x) ? ren(x) : m0))};`);
+    names.forEach((n, j) => entries.push(`${JSON.stringify(n)}: ${ren(roots[j])};`));
+  });
+  lines.push("export type Env = {", ...entries, "};", "");
+  const out = lines.join("\n");
+  writeFileSync(envFile, out);
+  return { decls: need.size, modules: srcs.length, bytes: out.length };
+}

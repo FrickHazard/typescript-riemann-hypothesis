@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // Check the declarations of Lean modules in proof/ (tools/modts.mjs output) with tsc.
 //
-//   node tools/modcheck.mjs PROOF_DIR MODULE... [--limit N] [--no-run]
+//   node tools/modcheck.mjs PROOF_DIR MODULE... [--limit N] [--no-run] [--prune] [--only I] [--range A:B]
+//
+// --prune: import only the declarations the module can reach (tools/prune.mjs, using
+// PROOF_DIR/apirefs.tsv from tools/apirefs.mjs) from a generated <Module>.env.ts, instead
+// of whole-module interfaces; writes <Module>[...].pruned.check.ts. Same checks.
 //
 // For each MODULE, writes PROOF_DIR/check/<Module path>.check.ts and runs tools/tsc.sh on it:
 //  - the environment is the module's own Decls (each tagged with its position, Idx) plus
@@ -15,17 +19,19 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { writeEnv } from "./prune.mjs";
 
 const args = process.argv.slice(2);
 const flag = (f) => { const i = args.indexOf(f); return i >= 0 ? args.splice(i, 1).length > 0 : false; };
 const li = args.indexOf("--limit");
 const LIMIT = li >= 0 ? Number(args.splice(li, 2)[1]) : Infinity;
 const noRun = flag("--no-run");
+const prune = flag("--prune");
 const oi = args.indexOf("--only");
 const ONLY = oi >= 0 ? Number(args.splice(oi, 2)[1]) : null; // check just declaration #ONLY
 const ri = args.indexOf("--range");
 const RANGE = ri >= 0 ? args.splice(ri, 2)[1].split(":").map(Number) : null; // check declarations [A, B)
-const suffix = ONLY !== null ? `.only${ONLY}` : RANGE ? `.r${RANGE[0]}-${RANGE[1]}` : "";
+const suffix = (ONLY !== null ? `.only${ONLY}` : RANGE ? `.r${RANGE[0]}-${RANGE[1]}` : "") + (prune ? ".pruned" : "");
 const want = (i) => (ONLY === null || i === ONLY) && (!RANGE || (i >= RANGE[0] && i < RANGE[1]));
 const [proofArg, ...mods] = args;
 const PROOF = resolve(proofArg);
@@ -49,10 +55,19 @@ for (const mod of mods) {
     `import type { CheckDeclAt, Verified, Idx, Flat } from "${kernel}";`,
     `import type { Decls as Own } from "${rel(mod)}";`];
   const imp = [...closure].sort();
-  // Imported modules through their interfaces (theorems as statements only): their proofs
-  // are checked by their own check files.
-  for (const m of imp) lines.push(`import type { Decls as ${alias(m)} } from "${rel(m)}.api";`);
-  lines.push(`type Imported = Flat<{}${imp.map((m) => ` & ${alias(m)}`).join("")}>;`);
+  let envInfo = null;
+  if (prune) {
+    // Only the reachable declarations, copied from the interfaces into one file.
+    const envFile = join(PROOF, "check", modPath(mod) + ".env.ts");
+    envInfo = writeEnv(PROOF, mod, readFileSync(join(PROOF, "ts", modPath(mod) + ".ts"), "utf8"), envFile, modPath, closure);
+    let r = relative(dirname(file), envFile).replace(/\.ts$/, ""); if (!r.startsWith(".")) r = "./" + r;
+    lines.push(`import type { Env as Imported } from "${r}";`);
+  } else {
+    // Imported modules through their interfaces (theorems as statements only): their proofs
+    // are checked by their own check files.
+    for (const m of imp) lines.push(`import type { Decls as ${alias(m)} } from "${rel(m)}.api";`);
+    lines.push(`type Imported = Flat<{}${imp.map((m) => ` & ${alias(m)}`).join("")}>;`);
+  }
   lines.push("type OwnIdx = {");
   info.decls.forEach((n, i) => lines.push(`  ${JSON.stringify(n)}: Idx<Own[${JSON.stringify(n)}], ${i}>;`));
   lines.push("};", "type Env = Imported & OwnIdx;", "");
@@ -61,7 +76,9 @@ for (const mod of mods) {
   const tsconfig = join(dirname(file), "tsconfig." + mod + suffix + ".json");
   writeFileSync(tsconfig, JSON.stringify({ compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, types: [],
     moduleResolution: "bundler", module: "esnext", target: "esnext", preserveSymlinks: true }, files: ["./" + file.split("/").pop()] }));
-  console.log(`${mod}: ${decls.length}/${info.decls.length} declarations, ${imp.length} imported modules`);
+  console.log(`${mod}: ${decls.length}/${info.decls.length} declarations, ` +
+    (envInfo ? `pruned environment: ${envInfo.decls} declarations from ${envInfo.modules} modules (${(envInfo.bytes / 1e6).toFixed(1)} MB) instead of ${imp.length} modules`
+             : `${imp.length} imported modules`));
   if (noRun) continue;
   const t = Date.now();
   const r = spawnSync(join(REPO, "tools/tsc.sh"), ["-p", tsconfig], { encoding: "utf8", env: { ...process.env, TSC_HEAP_MB: process.env.TSC_HEAP_MB ?? "16000" } });
