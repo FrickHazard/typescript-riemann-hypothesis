@@ -1,6 +1,7 @@
 // Tuple and application-spine helpers.
 
 import type { ToNat } from "./nat";
+import type { App } from "./expr";
 
 export type Head<E> = E extends { e: "app"; f: infer F } ? Head<F> : E;
 
@@ -8,7 +9,7 @@ export type Head<E> = E extends { e: "app"; f: infer F } ? Head<F> : E;
 export type Args<E, Acc extends unknown[] = []> =
   E extends { e: "app"; f: infer F; a: infer A } ? Args<F, [A, ...Acc]> : Acc;
 
-export type MkApps<F, As> = As extends [infer A, ...infer R] ? MkApps<{ e: "app"; f: F; a: A }, R> : F;
+export type MkApps<F, As> = As extends [infer A, ...infer R] ? MkApps<App<F, A>, R> : F;
 
 export type Take<T extends unknown[], N extends number, Acc extends unknown[] = []> =
   Acc["length"] extends N ? Acc : T extends [infer H, ...infer R] ? Take<R, N, [...Acc, H]> : Acc;

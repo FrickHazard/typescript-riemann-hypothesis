@@ -1,7 +1,7 @@
 // Definitional equality, after nano-lean `checker/defeq.rs` (`def_eq_core`).
 
 import type { Nat } from "./nat";
-import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit } from "./expr";
+import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit, BVar } from "./expr";
 import type { LevelEq } from "./level";
 import type { Head, Args, Drop, At, NAdd, Range } from "./util";
 import type { NatCmp, NatPred } from "./natlit";
@@ -163,7 +163,7 @@ type Eta<S extends St, N extends Nat, T, U> =
   T extends { e: "lam" } ? U extends { e: "lam" } ? false :
     Infer<S, N, U, true> extends infer UT ?
       UT extends Err ? false :
-      Whnf<S, N, UT> extends { e: "pi"; t: infer Dom } ? Defeq<S, N, T, Lam<Dom, App<U, { e: "var"; i: [] }>>> : false
+      Whnf<S, N, UT> extends { e: "pi"; t: infer Dom } ? Defeq<S, N, T, Lam<Dom, App<U, BVar<[]>>>> : false
     : never
   : false;
 

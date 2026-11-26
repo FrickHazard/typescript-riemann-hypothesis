@@ -6,19 +6,35 @@
 import type { Nat, ToNat, Pred } from "./nat";
 import type { LMap, SubstLevel } from "./level";
 
-export type BVar<I extends Nat> = { e: "var"; i: I };
-export type Local<Id extends number, T> = { e: "local"; id: Id; t: T };
-export type Sort<L> = { e: "sort"; l: L };
-export type Const<N extends string, Ls extends unknown[] = []> = { e: "const"; n: N; ls: Ls };
-export type App<F, A> = { e: "app"; f: F; a: A };
-export type Lam<T, B> = { e: "lam"; t: T; b: B };
-export type Pi<T, B> = { e: "pi"; t: T; b: B };
-export type Let<T, V, B> = { e: "let"; t: T; v: V; b: B };
+// Every node carries two cached facts, computed lazily by these constructors (so by the
+// kernel's own types, never by the generator), as Lean's kernel caches them in `Expr.data`:
+//   r: loose bound-variable range, as a unary Nat: every loose bvar index is < r
+//   h: does the term contain a free local?
+// Substitution, abstraction and occurrence checks return a subterm untouched when these
+// show nothing in it can change. A node without them is treated as "anything may occur".
+export type BVar<I extends Nat> = { e: "var"; i: I; r: [...I, 0]; h: false };
+export type Local<Id extends number, T> = { e: "local"; id: Id; t: T; r: []; h: true };
+export type Sort<L> = { e: "sort"; l: L; r: []; h: false };
+export type Const<N extends string, Ls extends unknown[] = []> = { e: "const"; n: N; ls: Ls; r: []; h: false };
+export type App<F, A> = { e: "app"; f: F; a: A; r: Max<R<F>, R<A>>; h: Or<H<F>, H<A>> };
+export type Lam<T, B> = { e: "lam"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; h: Or<H<T>, H<B>> };
+export type Pi<T, B> = { e: "pi"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; h: Or<H<T>, H<B>> };
+export type Let<T, V, B> = { e: "let"; t: T; v: V; b: B; r: Max<Max<R<T>, R<V>>, Pred<R<B>>>; h: Or<Or<H<T>, H<V>>, H<B>> };
 /** Projection of field I out of X, whose type is the structure S. */
-export type Proj<S extends string, I extends number, X> = { e: "proj"; s: S; i: I; x: X };
+export type Proj<S extends string, I extends number, X> = { e: "proj"; s: S; i: I; x: X; r: R<X>; h: H<X> };
 /** Nat literal, canonical decimal string. */
-export type NatLit<V extends string> = { e: "nat"; v: V };
-export type StrLit<V extends string> = { e: "str"; v: V };
+export type NatLit<V extends string> = { e: "nat"; v: V; r: []; h: false };
+export type StrLit<V extends string> = { e: "str"; v: V; r: []; h: false };
+
+/** Cached loose-bvar range of a node; unknown nodes get a range no depth reaches. */
+export type R<X> = X extends { r: infer Q extends Nat } ? Q : Unbounded;
+type H<X> = X extends { h: false } ? false : true;
+type Or<A, B> = A extends true ? true : B;
+type Max<X extends Nat, Y extends Nat> = X extends [...Y, ...0[]] ? X : Y;
+type Unbounded = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+/** No loose bvar >= D in E (so instantiating at depth D changes nothing). */
+type ClosedAbove<E, D extends Nat> = D extends [...R<E>, ...0[]] ? true : false;
 
 // ---------------------------------------------------------------------------
 // Authoring helpers
@@ -34,31 +50,32 @@ export type Ap<F, Args extends unknown[]> =
 // Instantiate: replace bvar D with V (closed), decrement bvars above D.
 
 export type Inst<E, V, D extends Nat = []> =
+  ClosedAbove<E, D> extends true ? E :
   E extends { e: "var"; i: infer I extends Nat } ?
     I extends D ? V :
-    I extends [...D, 0, ...0[]] ? { e: "var"; i: Pred<I> } :
+    I extends [...D, 0, ...0[]] ? BVar<Pred<I>> :
     E :
-  E extends { e: "app"; f: infer F; a: infer A } ? { e: "app"; f: Inst<F, V, D>; a: Inst<A, V, D> } :
-  E extends { e: infer K extends "lam" | "pi"; t: infer T; b: infer Bd } ?
-    { e: K; t: Inst<T, V, D>; b: Inst<Bd, V, [...D, 0]> } :
-  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ?
-    { e: "let"; t: Inst<T, V, D>; v: Inst<W, V, D>; b: Inst<Bd, V, [...D, 0]> } :
-  E extends { e: "proj"; s: infer S; i: infer I; x: infer X } ? { e: "proj"; s: S; i: I; x: Inst<X, V, D> } :
+  E extends { e: "app"; f: infer F; a: infer A } ? App<Inst<F, V, D>, Inst<A, V, D>> :
+  E extends { e: "lam"; t: infer T; b: infer Bd } ? Lam<Inst<T, V, D>, Inst<Bd, V, [...D, 0]>> :
+  E extends { e: "pi"; t: infer T; b: infer Bd } ? Pi<Inst<T, V, D>, Inst<Bd, V, [...D, 0]>> :
+  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ? Let<Inst<T, V, D>, Inst<W, V, D>, Inst<Bd, V, [...D, 0]>> :
+  E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, Inst<X, V, D>> :
   E;
 
 /** Abstract: replace local Id with bvar D (the inverse of Inst). */
 export type Abstract<E, Id extends number, D extends Nat = []> =
-  E extends { e: "local"; id: Id } ? { e: "var"; i: D } :
-  E extends { e: "app"; f: infer G; a: infer A } ? { e: "app"; f: Abstract<G, Id, D>; a: Abstract<A, Id, D> } :
-  E extends { e: infer K extends "lam" | "pi"; t: infer T; b: infer Bd } ?
-    { e: K; t: Abstract<T, Id, D>; b: Abstract<Bd, Id, [...D, 0]> } :
-  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ?
-    { e: "let"; t: Abstract<T, Id, D>; v: Abstract<W, Id, D>; b: Abstract<Bd, Id, [...D, 0]> } :
-  E extends { e: "proj"; s: infer S; i: infer I; x: infer X } ? { e: "proj"; s: S; i: I; x: Abstract<X, Id, D> } :
+  E extends { h: false } ? E :
+  E extends { e: "local"; id: Id } ? BVar<D> :
+  E extends { e: "app"; f: infer G; a: infer A } ? App<Abstract<G, Id, D>, Abstract<A, Id, D>> :
+  E extends { e: "lam"; t: infer T; b: infer Bd } ? Lam<Abstract<T, Id, D>, Abstract<Bd, Id, [...D, 0]>> :
+  E extends { e: "pi"; t: infer T; b: infer Bd } ? Pi<Abstract<T, Id, D>, Abstract<Bd, Id, [...D, 0]>> :
+  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ? Let<Abstract<T, Id, D>, Abstract<W, Id, D>, Abstract<Bd, Id, [...D, 0]>> :
+  E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, Abstract<X, Id, D>> :
   E;
 
 /** Does bvar D occur loose in E? */
 export type HasVar<E, D extends Nat = []> =
+  ClosedAbove<E, D> extends true ? false :
   E extends { e: "var"; i: infer I extends Nat } ? (I["length"] extends D["length"] ? true : false) :
   E extends { e: "app"; f: infer F; a: infer A } ? (HasVar<F, D> extends true ? true : HasVar<A, D>) :
   E extends { e: "lam" | "pi"; t: infer T; b: infer Bd } ? (HasVar<T, D> extends true ? true : HasVar<Bd, [...D, 0]>) :
@@ -70,18 +87,18 @@ export type HasVar<E, D extends Nat = []> =
 // ---------------------------------------------------------------------------
 // Instantiate universe level params.
 
-export type InstLevels<E, Ps, Ls> = SubstLevels<E, LMap<Ps, Ls>>;
+/** Instantiate universe params Ps := Ls. With no params it is the identity (no traversal). */
+export type InstLevels<E, Ps, Ls> = Ps extends [] ? E : SubstLevels<E, LMap<Ps, Ls>>;
 
 type SubstLevels<E, M> =
-  E extends { e: "sort"; l: infer L } ? { e: "sort"; l: SubstLevel<L, M> } :
+  E extends { e: "sort"; l: infer L } ? Sort<SubstLevel<L, M>> :
   E extends { e: "const"; n: infer N; ls: infer Ls } ?
-    { e: "const"; n: N; ls: { [K in keyof Ls]: SubstLevel<Ls[K], M> } } :
-  E extends { e: "app"; f: infer F; a: infer A } ? { e: "app"; f: SubstLevels<F, M>; a: SubstLevels<A, M> } :
-  E extends { e: infer K extends "lam" | "pi"; t: infer T; b: infer Bd } ?
-    { e: K; t: SubstLevels<T, M>; b: SubstLevels<Bd, M> } :
-  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ?
-    { e: "let"; t: SubstLevels<T, M>; v: SubstLevels<W, M>; b: SubstLevels<Bd, M> } :
-  E extends { e: "proj"; s: infer S; i: infer I; x: infer X } ? { e: "proj"; s: S; i: I; x: SubstLevels<X, M> } :
+    { e: "const"; n: N; ls: { [K in keyof Ls]: SubstLevel<Ls[K], M> }; r: []; h: false } :
+  E extends { e: "app"; f: infer F; a: infer A } ? App<SubstLevels<F, M>, SubstLevels<A, M>> :
+  E extends { e: "lam"; t: infer T; b: infer Bd } ? Lam<SubstLevels<T, M>, SubstLevels<Bd, M>> :
+  E extends { e: "pi"; t: infer T; b: infer Bd } ? Pi<SubstLevels<T, M>, SubstLevels<Bd, M>> :
+  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ? Let<SubstLevels<T, M>, SubstLevels<W, M>, SubstLevels<Bd, M>> :
+  E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, SubstLevels<X, M>> :
   E;
 
 // ---------------------------------------------------------------------------
