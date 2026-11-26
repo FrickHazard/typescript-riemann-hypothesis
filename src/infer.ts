@@ -10,20 +10,27 @@ import type { Defeq } from "./defeq";
 
 export type Err<Msg extends string = string, Data = unknown> = { err: Msg; data: Data };
 
+// Dispatch on the node's tag first: one small match, then literal comparisons (cheap in
+// tsc), then a single structural match in the taken branch. A chain of full structural
+// matches costs an inference and an assignability check per failed branch.
 export type Infer<S extends St, N extends Nat, E, O extends boolean> =
-  E extends { e: "var" } ? Err<"unexpected bound variable", E> :
-  E extends { e: "local"; t: infer T } ? T :
-  E extends { e: "sort"; l: infer L } ?
-    (O extends true ? Sort<LSucc<L>> :
-     LevelInScope<S["us"], L> extends true ? Sort<LSucc<L>> : Err<"undeclared universe parameter", L>) :
-  E extends { e: "const"; n: infer Nm; ls: infer Ls extends unknown[] } ? InferConst<S, Nm, Ls, O> :
-  E extends { e: "app" } ? InferApp<S, N, Args<E>, Infer<S, N, Head<E>, O>, O> :
-  E extends { e: "lam"; t: infer T; b: infer Bd } ? InferLam<S, N, T, Bd, O> :
-  E extends { e: "pi"; t: infer T; b: infer Bd } ? InferPi<S, N, T, Bd, O> :
-  E extends { e: "let"; t: infer T; v: infer V; b: infer Bd } ? InferLet<S, N, T, V, Bd, O> :
-  E extends { e: "proj"; s: infer SN extends string; i: infer I extends number; x: infer X } ? InferProj<S, N, SN, I, X, O> :
-  E extends { e: "nat" } ? LiteralType<S, "Nat"> :
-  E extends { e: "str" } ? LiteralType<S, "String"> :
+  E extends { e: infer K } ? InferK<S, N, E, O, K> : Err<"malformed expression", E>;
+
+type InferK<S extends St, N extends Nat, E, O extends boolean, K> =
+  K extends "app" ? InferApp<S, N, Args<E>, Infer<S, N, Head<E>, O>, O> :
+  K extends "const" ? (E extends { n: infer Nm; ls: infer Ls extends unknown[] } ? InferConst<S, Nm, Ls, O> : never) :
+  K extends "local" ? (E extends { t: infer T } ? T : never) :
+  K extends "lam" ? (E extends { t: infer T; b: infer Bd } ? InferLam<S, N, T, Bd, O> : never) :
+  K extends "pi" ? (E extends { t: infer T; b: infer Bd } ? InferPi<S, N, T, Bd, O> : never) :
+  K extends "sort" ?
+    (E extends { l: infer L } ?
+      (O extends true ? Sort<LSucc<L>> :
+       LevelInScope<S["us"], L> extends true ? Sort<LSucc<L>> : Err<"undeclared universe parameter", L>) : never) :
+  K extends "var" ? Err<"unexpected bound variable", E> :
+  K extends "let" ? (E extends { t: infer T; v: infer V; b: infer Bd } ? InferLet<S, N, T, V, Bd, O> : never) :
+  K extends "proj" ? (E extends { s: infer SN extends string; i: infer I extends number; x: infer X } ? InferProj<S, N, SN, I, X, O> : never) :
+  K extends "nat" ? LiteralType<S, "Nat"> :
+  K extends "str" ? LiteralType<S, "String"> :
   Err<"malformed expression", E>;
 
 type InferConst<S extends St, Nm, Ls extends unknown[], O extends boolean> =

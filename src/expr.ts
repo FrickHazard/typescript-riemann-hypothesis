@@ -106,22 +106,29 @@ type SubstLevels<E, M> =
 // assignability check gives up on deeply nested types and may answer "related".
 
 export type Same<A, B> =
-  A extends { e: "var"; i: infer I } ? (B extends { e: "var"; i: infer J } ? NatEq<I, J> : false) :
-  A extends { e: "local"; id: infer I } ? (B extends { e: "local"; id: infer J } ? LitEq<I, J> : false) :
-  A extends { e: "sort"; l: infer L1 } ? (B extends { e: "sort"; l: infer L2 } ? LvlSame<L1, L2> : false) :
-  A extends { e: "const"; n: infer N1; ls: infer L1 } ?
-    (B extends { e: "const"; n: infer N2; ls: infer L2 } ? (LitEq<N1, N2> extends true ? LvlsSame<L1, L2> : false) : false) :
-  A extends { e: "app"; f: infer F1; a: infer A1 } ?
-    (B extends { e: "app"; f: infer F2; a: infer A2 } ? (Same<F1, F2> extends true ? Same<A1, A2> : false) : false) :
-  A extends { e: infer K extends "lam" | "pi"; t: infer T1; b: infer B1 } ?
-    (B extends { e: K; t: infer T2; b: infer B2 } ? (Same<T1, T2> extends true ? Same<B1, B2> : false) : false) :
-  A extends { e: "let"; t: infer T1; v: infer V1; b: infer B1 } ?
-    (B extends { e: "let"; t: infer T2; v: infer V2; b: infer B2 } ?
-      (Same<T1, T2> extends true ? (Same<V1, V2> extends true ? Same<B1, B2> : false) : false) : false) :
-  A extends { e: "proj"; s: infer S1; i: infer I1; x: infer X1 } ?
-    (B extends { e: "proj"; s: infer S2; i: infer I2; x: infer X2 } ?
-      (LitEq<S1, S2> extends true ? (LitEq<I1, I2> extends true ? Same<X1, X2> : false) : false) : false) :
-  A extends { e: infer K extends "nat" | "str"; v: infer V1 } ? (B extends { e: K; v: infer V2 } ? LitEq<V1, V2> : false) :
+  A extends { e: infer K } ? (B extends { e: K } ? SameK<K, A, B> : false) : false;
+
+// Tags agree; compare fields (dispatch on the tag literal, one structural match per side).
+type SameK<K, A, B> =
+  K extends "app" ?
+    (A extends { f: infer F1; a: infer A1 } ? B extends { f: infer F2; a: infer A2 } ?
+      (Same<F1, F2> extends true ? Same<A1, A2> : false) : false : false) :
+  K extends "var" ? (A extends { i: infer I } ? B extends { i: infer J } ? NatEq<I, J> : false : false) :
+  K extends "const" ?
+    (A extends { n: infer N1; ls: infer L1 } ? B extends { n: infer N2; ls: infer L2 } ?
+      (LitEq<N1, N2> extends true ? LvlsSame<L1, L2> : false) : false : false) :
+  K extends "lam" | "pi" ?
+    (A extends { t: infer T1; b: infer B1 } ? B extends { t: infer T2; b: infer B2 } ?
+      (Same<T1, T2> extends true ? Same<B1, B2> : false) : false : false) :
+  K extends "sort" ? (A extends { l: infer L1 } ? B extends { l: infer L2 } ? LvlSame<L1, L2> : false : false) :
+  K extends "local" ? (A extends { id: infer I } ? B extends { id: infer J } ? LitEq<I, J> : false : false) :
+  K extends "let" ?
+    (A extends { t: infer T1; v: infer V1; b: infer B1 } ? B extends { t: infer T2; v: infer V2; b: infer B2 } ?
+      (Same<T1, T2> extends true ? (Same<V1, V2> extends true ? Same<B1, B2> : false) : false) : false : false) :
+  K extends "proj" ?
+    (A extends { s: infer S1; i: infer I1; x: infer X1 } ? B extends { s: infer S2; i: infer I2; x: infer X2 } ?
+      (LitEq<S1, S2> extends true ? (LitEq<I1, I2> extends true ? Same<X1, X2> : false) : false) : false : false) :
+  K extends "nat" | "str" ? (A extends { v: infer V1 } ? B extends { v: infer V2 } ? LitEq<V1, V2> : false : false) :
   false;
 
 export type LitEq<X, Y> = [X] extends [Y] ? ([Y] extends [X] ? true : false) : false;
