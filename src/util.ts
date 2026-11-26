@@ -6,8 +6,10 @@ import type { App } from "./expr";
 export type Head<E> = E extends { e: "app"; f: infer F } ? Head<F> : E;
 
 /** Arguments of an application spine, in order. */
-export type Args<E, Acc extends unknown[] = []> =
-  E extends { e: "app"; f: infer F; a: infer A } ? Args<F, [A, ...Acc]> : Acc;
+export type Args<E> =
+  E extends { e: "app"; f: infer F; a: infer A } ? [...Args<F>, A] : [];
+// No accumulator: Args of a spine's prefix (its function part) is cached per node and
+// reused, so the arguments of f a1 .. an and of f a1 .. a(n-1) share the work.
 
 export type MkApps<F, As> = As extends [infer A, ...infer R] ? MkApps<App<F, A>, R> : F;
 
