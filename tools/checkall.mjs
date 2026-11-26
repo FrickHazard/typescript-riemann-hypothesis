@@ -2,14 +2,17 @@
 // Check every module of proof/ with tsc (via tools/modcheck.mjs), in parallel, resumably.
 //
 //   node tools/checkall.mjs PROOF_DIR [--jobs N] [--timeout SECONDS] [--heap MB] [--chunk K] [--results FILE]
+//                                     [--single-timeout SECONDS] [--retry-singles]
 //
 // Results go to PROOF_DIR/results.<kernel commit>.tsv by default: verdicts belong to one
 // kernel version, so run from a clean checkout (a worktree) of that commit.
 //
 // Modules with more than K declarations (default 120) are checked in chunks of K
 // (modcheck --range), each its own tsc run: bounded memory, and big modules spread over
-// cores. Result keys are MODULE or MODULE#A-B; a module is verified when its whole-module
-// entry, or every one of its chunks, is OK.
+// cores. A unit that times out or crashes (out of memory) is bisected and its halves are
+// checked next, down to single declarations (which get --single-timeout). Result keys are
+// MODULE or MODULE#A-B; a module is verified when its OK ranges cover all its declarations
+// (tools/ranges.mjs).
 //
 // Modules run cheapest first (by the size of the interfaces their check must load). Each
 // result is appended to PROOF_DIR/results.tsv:  module, status, seconds, declarations,
@@ -19,12 +22,16 @@
 import { readFileSync, appendFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
+import { readResults, gaps } from "./ranges.mjs";
 
 const args = process.argv.slice(2);
 const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : d; };
 const PROOF = resolve(args[0]);
 const JOBS = Number(opt("--jobs", 5)), TIMEOUT = Number(opt("--timeout", 7200)), HEAP = opt("--heap", "8000");
 const CHUNK = Number(opt("--chunk", 120));
+// Single declarations get a longer timeout (they cannot be split further).
+const SINGLE_TIMEOUT = Number(opt("--single-timeout", 4 * Number(opt("--timeout", 7200))));
+const RETRY_SINGLES = args.includes("--retry-singles");
 // --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
 const PRUNE = args.includes("--prune") ? ["--prune"] : [];
 const REPO = resolve(new URL("..", import.meta.url).pathname);
@@ -35,8 +42,9 @@ const dirty = execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", "s
 if (dirty) { console.error(`kernel (src/) has uncommitted changes; refusing to record verdicts:\n${dirty}`); process.exit(2); }
 const results = resolve(opt("--results", join(PROOF, `results.${commit}.tsv`)));
 console.error(`kernel ${commit}; results -> ${results}`);
-const ok = new Set();
-if (existsSync(results)) for (const l of readFileSync(results, "utf8").split("\n")) { const [mod, st] = l.split("\t"); if (st === "OK") ok.add(mod); }
+const count = (x) => m[x]?.decls.length ?? 0;
+const R = existsSync(results) ? readResults(readFileSync(results, "utf8"), count) : { okR: new Map(), failR: new Map(), last: new Map() };
+const ok = new Set([...R.last].filter(([, r]) => r.st === "OK").map(([k]) => k));
 
 // Cost: bytes of the interfaces in the transitive closure plus the module itself.
 const memo = new Map();
@@ -48,19 +56,38 @@ const units = [];
 // (tools/names.mjs), which must be free of duplicates.
 if (!ok.has("@kernel")) units.push({ key: "@kernel", tsconfig: join(REPO, "kernel.tsconfig.json"), decls: 0, cost: -2 });
 if (!ok.has("@names")) units.push({ key: "@names", tsconfig: join(PROOF, "names.tsconfig.json"), decls: 0, cost: -1 });
+// Per module: the declarations not yet covered by OK results, in ranges of at most CHUNK
+// declarations, or smaller where a range already timed out or crashed (it is bisected:
+// half its size). A single declaration that already failed that way is retried only with
+// --retry-singles (it is a kernel worklist item, not a scheduling problem).
+const unitFor = (x, a, b) => {
+  const n = count(x), whole = a === 0 && b === n;
+  return { key: whole ? x : `${x}#${a}-${b}`, mod: x, a, b, args: whole ? [] : ["--range", `${a}:${b}`], decls: b - a, cost: cost(x) };
+};
+let skippedSingles = 0;
 for (const x of Object.keys(m)) {
-  if (ok.has(x)) continue;
-  const n = m[x].decls.length;
-  if (n <= CHUNK) { units.push({ key: x, mod: x, args: [], decls: n, cost: cost(x) }); continue; }
-  for (let a = 0; a < n; a += CHUNK) {
-    const b = Math.min(n, a + CHUNK), key = `${x}#${a}-${b}`;
-    if (!ok.has(key)) units.push({ key, mod: x, args: ["--range", `${a}:${b}`], decls: b - a, cost: cost(x) });
+  const n = count(x);
+  if (n === 0) continue;
+  const fails = (R.failR.get(x) ?? []).filter((f) => f.st === "TIMEOUT" || f.st === "CRASH");
+  for (const g of gaps(n, R.okR.get(x) ?? [])) {
+    for (let a = g.a; a < g.b;) {
+      // largest allowed size here: CHUNK, halved below any failed range containing a
+      let size = CHUNK;
+      for (const f of fails) if (f.a <= a && a < f.b) size = Math.min(size, Math.max(1, Math.floor((f.b - f.a) / 2)));
+      const b = Math.min(g.b, a + size);
+      if (b - a === 1 && fails.some((f) => f.a === a && f.b === a + 1) && !RETRY_SINGLES) { skippedSingles++; a = b; continue; }
+      units.push(unitFor(x, a, b));
+      a = b;
+    }
   }
 }
+// --plan MODULE: print that module's units and exit.
+if (opt("--plan")) { for (const u of units.filter((u) => u.mod === opt("--plan"))) console.log(u.key); process.exit(0); }
 units.sort((a, b) => a.cost - b.cost || (a.key < b.key ? -1 : 1));
 const todo = units;
 const modsLeft = new Set(units.filter((u) => u.mod).map((u) => u.mod)).size;
-console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} verified, ${todo.length} units (chunks of <= ${CHUNK}) to check, ${JOBS} at a time`);
+console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} without unchecked ranges, ${todo.length} units (<= ${CHUNK} declarations) to check, ${JOBS} at a time` +
+  (skippedSingles ? `; ${skippedSingles} single declarations that failed before skipped (--retry-singles)` : ""));
 
 let next = 0, done = 0, okNow = 0, bad = 0;
 const t0 = Date.now();
@@ -75,7 +102,7 @@ function run() {
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     // Kill the whole process group on timeout: modcheck and the tsc it started.
-    const timer = setTimeout(() => { try { process.kill(-p.pid, "SIGKILL"); } catch {} }, TIMEOUT * 1000);
+    const timer = setTimeout(() => { try { process.kill(-p.pid, "SIGKILL"); } catch {} }, (u.decls === 1 ? SINGLE_TIMEOUT : TIMEOUT) * 1000);
     p.on("close", (code, sig) => {
       clearTimeout(timer);
       const secs = ((Date.now() - t) / 1000).toFixed(1);
@@ -84,6 +111,13 @@ function run() {
       const err = status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
       appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err}\n`);
       done++; if (status === "OK") okNow++; else bad++;
+      // Too heavy as one unit: bisect, and check the halves next (piecewise down to
+      // single declarations).
+      if ((status === "TIMEOUT" || status === "CRASH") && u.mod && u.decls > 1) {
+        const mid = u.a + Math.floor(u.decls / 2);
+        todo.splice(next, 0, unitFor(u.mod, u.a, mid), unitFor(u.mod, mid, u.b));
+        console.error(`  split ${mod} into ${u.a}-${mid} and ${mid}-${u.b}`);
+      }
       if (done % 50 === 0 || status !== "OK")
         console.error(`[${((Date.now() - t0) / 60000).toFixed(1)} min] ${done}/${todo.length} checked (${okNow} OK, ${bad} not): ${mod} ${status} ${secs}s ${err.slice(0, 120)}`);
       res(run());

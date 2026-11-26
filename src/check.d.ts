@@ -11,6 +11,7 @@ import type { Err, Infer, CheckType, IsProp } from "./infer";
 import type { Defeq } from "./defeq";
 import type { CheckInduct, CheckCtor, CheckRec } from "./inductive";
 import type { CheckQuot } from "./quot";
+import type { Same } from "./expr";
 import type { CheckPrim } from "./prim";
 import type { WFDecl, Ident, IsTrue } from "./wf";
 
@@ -81,7 +82,28 @@ export type Verified<R extends true> = R;
  * Checked in the module's own check, so importers trust no generator for it.
  */
 export type ApiMatches<A, D> =
-  IsTrue<Ident<A, AsAxiom<D>>> extends true ? true : { err: "interface entry differs from the declaration"; data: D extends { name: infer N } ? N : D };
+  IsTrue<WFDecl<A>> extends true ?
+    (IsTrue<DeclSame<A, AsAxiom<D>>> extends true ? true : { err: "interface entry differs from the declaration"; data: D extends { name: infer N } ? N : D })
+  : { err: "interface entry is not well formed"; data: D extends { name: infer N } ? N : D };
+
+// Field by field: terms (type, value, recursor rule right-hand sides) with the kernel's
+// structural Same (tsc's own identity check recurses through the whole term, and overflows
+// on deep ones: the interface and module files declare their nodes separately), everything
+// else (literals, tuples of literals) with type identity. A is well formed (WFDecl), so its
+// cached facts are the constructors' own and Same need not compare them.
+type DeclSame<A, D> =
+  IsTrue<Ident<keyof A, keyof D>> extends true ?
+    IsTrue<{ [K in keyof D]: K extends keyof A ? FieldSame<K, A[K], D[K]> : false }[keyof D]> : false;
+type FieldSame<K, X, Y> =
+  K extends "type" | "value" ? Same<X, Y> :
+  K extends "rules" ? RulesSame<X, Y> :
+  Ident<X, Y>;
+type RulesSame<X, Y> =
+  X extends [infer RX, ...infer TX] ? Y extends [infer RY, ...infer TY] ?
+    (RX extends { ctor: infer C1; nfields: infer F1; rhs: infer H1 } ? RY extends { ctor: infer C2; nfields: infer F2; rhs: infer H2 } ?
+      (IsTrue<Ident<[C1, F1], [C2, F2]>> extends true ? (IsTrue<Same<H1, H2>> extends true ? RulesSame<TX, TY> : false) : false)
+    : false : false)
+  : false : (Y extends [] ? true : false);
 /** The interface declares exactly the module's declarations. */
 export type ApiNames<Api, Own> =
   IsTrue<Ident<keyof Api, keyof Own>> extends true ? true : { err: "interface names differ from the module's"; data: Exclude<keyof Api, keyof Own> | Exclude<keyof Own, keyof Api> };
