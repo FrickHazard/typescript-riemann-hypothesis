@@ -81,10 +81,10 @@ type E65 = Lam<E52, E64>;
 type E66 = Lam<E0, E65>;
 
 export type Decls = [
-  Induct<"Subtype", ["u"], E6, { numParams: 2; numIndices: 0; ctors: ["Subtype.mk"]; isRec: false; all: ["Subtype"] }>,
+  Induct<"Subtype", ["u"], E6, { numParams: 2; numIndices: 0; ctors: ["Subtype.mk"]; isRec: false; isReflexive: false; numNested: 0; all: ["Subtype"] }>,
   Ctor<"Subtype.mk", ["u"], E17, { induct: "Subtype"; cidx: 0; numParams: 2; numFields: 2 }>,
   Rec<"Subtype.rec", ["u_1", "u"], E36, { numParams: 2; numIndices: 0; numMotives: 1; numMinors: 1; k: false; all: ["Subtype"]; rules: [RecRule<"Subtype.mk", 2, E45>] }>,
-  Induct<"Nonempty", ["u"], E46, { numParams: 1; numIndices: 0; ctors: ["Nonempty.intro"]; isRec: false; all: ["Nonempty"] }>,
+  Induct<"Nonempty", ["u"], E46, { numParams: 1; numIndices: 0; ctors: ["Nonempty.intro"]; isRec: false; isReflexive: false; numNested: 0; all: ["Nonempty"] }>,
   Ctor<"Nonempty.intro", ["u"], E50, { induct: "Nonempty"; cidx: 0; numParams: 1; numFields: 1 }>,
   Rec<"Nonempty.rec", ["u"], E62, { numParams: 1; numIndices: 0; numMotives: 1; numMinors: 1; k: false; all: ["Nonempty"]; rules: [RecRule<"Nonempty.intro", 1, E66>] }>,
 ];

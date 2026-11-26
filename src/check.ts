@@ -1,14 +1,14 @@
 // Declaration checking, after nano-lean `checker/mod.rs` (`check_in`).
 //
-// NOT YET SOUND for inductive blocks: Induct/Ctor/Rec declarations are only checked
-// to have well-formed types; their recursor rules are trusted as given. Validating
-// a block (positivity, universe constraints, regenerating the recursor and comparing,
-// as in nano-lean `checker/native_inductive.rs`) is the next step. Quot declarations
-// are likewise not yet compared against their expected shapes (`checker/quot.rs`).
+// Inductive declarations are validated in src/inductive.ts (positivity, universes, the
+// recursor regenerated and compared, rules included); mutual and nested inductives are
+// rejected. Quot declarations are not yet compared against their expected shapes
+// (`checker/quot.rs`).
 
 import type { Decl } from "./decl";
 import type { Err, Infer, CheckType, IsProp } from "./infer";
 import type { Defeq } from "./defeq";
+import type { CheckInduct, CheckCtor, CheckRec } from "./inductive";
 
 type Distinct<Ps> =
   Ps extends [infer P, ...infer R] ? (P extends R[number] ? false : Distinct<R>) : true;
@@ -19,7 +19,10 @@ export type CheckDecl<Env, D extends Decl> =
   { env: Env; us: D["lparams"] } extends infer S extends { env: Env; us: string[] } ?
     CheckType<S, [], D["type"]> extends infer R ?
       R extends Err ? R :
-      D extends { kind: "axiom" | "quot" | "induct" | "ctor" | "rec" } ? true :
+      D extends { kind: "axiom" | "quot" } ? true :
+      D extends { kind: "induct" } ? CheckInduct<S, D> :
+      D extends { kind: "ctor" } ? CheckCtor<S, D> :
+      D extends { kind: "rec" } ? CheckRec<S, D> :
       D extends { kind: "defn" | "opaque"; value: infer V } ? CheckValue<S, V, D["type"]> :
       D extends { kind: "thm"; value: infer V } ?
         (IsProp<S, [], D["type"]> extends true ? CheckValue<S, V, D["type"]> :
@@ -67,7 +70,10 @@ export type CheckDeclAt<Env, D extends Decl, I extends number> =
   { env: Env; us: D["lparams"]; limit: I } extends infer S extends { env: Env; us: string[]; limit: I } ?
     CheckType<S, [], D["type"]> extends infer R ?
       R extends Err ? R :
-      D extends { kind: "axiom" | "quot" | "induct" | "ctor" | "rec" } ? true :
+      D extends { kind: "axiom" | "quot" } ? true :
+      D extends { kind: "induct" } ? CheckInduct<S, D> :
+      D extends { kind: "ctor" } ? CheckCtor<S, D> :
+      D extends { kind: "rec" } ? CheckRec<S, D> :
       D extends { kind: "defn" | "opaque"; value: infer V } ? CheckValue<S, V, D["type"]> :
       D extends { kind: "thm"; value: infer V } ?
         (IsProp<S, [], D["type"]> extends true ? CheckValue<S, V, D["type"]> :

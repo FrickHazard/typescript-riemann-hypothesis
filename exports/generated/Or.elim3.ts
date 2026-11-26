@@ -175,7 +175,7 @@ type E163 = Lam<E0, E162>;
 type E164 = Lam<E0, E163>;
 
 export type Decls = [
-  Induct<"Or", [], E2, { numParams: 2; numIndices: 0; ctors: ["Or.inl", "Or.inr"]; isRec: false; all: ["Or"] }>,
+  Induct<"Or", [], E2, { numParams: 2; numIndices: 0; ctors: ["Or.inl", "Or.inr"]; isRec: false; isReflexive: false; numNested: 0; all: ["Or"] }>,
   Ctor<"Or.inl", [], E10, { induct: "Or"; cidx: 0; numParams: 2; numFields: 1 }>,
   Ctor<"Or.inr", [], E14, { induct: "Or"; cidx: 1; numParams: 2; numFields: 1 }>,
   Rec<"Or.rec", [], E40, { numParams: 2; numIndices: 0; numMotives: 1; numMinors: 2; k: false; all: ["Or"]; rules: [RecRule<"Or.inl", 1, E47>, RecRule<"Or.inr", 1, E54>] }>,

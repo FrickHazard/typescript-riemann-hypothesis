@@ -153,11 +153,11 @@ type E137 = Lam<E63, E136>;
 type E138 = Lam<E62, E137>;
 
 export type Decls = [
-  Induct<"List", ["u"], E1, { numParams: 1; numIndices: 0; ctors: ["List.nil", "List.cons"]; isRec: true; all: ["List"] }>,
+  Induct<"List", ["u"], E1, { numParams: 1; numIndices: 0; ctors: ["List.nil", "List.cons"]; isRec: true; isReflexive: false; numNested: 0; all: ["List"] }>,
   Ctor<"List.nil", ["u"], E5, { induct: "List"; cidx: 0; numParams: 1; numFields: 0 }>,
   Ctor<"List.cons", ["u"], E12, { induct: "List"; cidx: 1; numParams: 1; numFields: 2 }>,
   Rec<"List.rec", ["u_1", "u"], E35, { numParams: 1; numIndices: 0; numMotives: 1; numMinors: 2; k: false; all: ["List"]; rules: [RecRule<"List.nil", 0, E39>, RecRule<"List.cons", 2, E55>] }>,
-  Induct<"NestedFixture.Rose", [], E56, { numParams: 0; numIndices: 0; ctors: ["NestedFixture.Rose.node"]; isRec: true; all: ["NestedFixture.Rose"] }>,
+  Induct<"NestedFixture.Rose", [], E56, { numParams: 0; numIndices: 0; ctors: ["NestedFixture.Rose.node"]; isRec: true; isReflexive: false; numNested: 1; all: ["NestedFixture.Rose"] }>,
   Ctor<"NestedFixture.Rose.node", [], E60, { induct: "NestedFixture.Rose"; cidx: 0; numParams: 0; numFields: 1 }>,
   Rec<"NestedFixture.Rose.rec", ["u"], E90, { numParams: 0; numIndices: 0; numMotives: 2; numMinors: 3; k: false; all: ["NestedFixture.Rose"]; rules: [RecRule<"NestedFixture.Rose.node", 1, E104>] }>,
   Rec<"NestedFixture.Rose.rec_1", ["u"], E111, { numParams: 0; numIndices: 0; numMotives: 2; numMinors: 3; k: false; all: ["NestedFixture.Rose"]; rules: [RecRule<"List.nil", 0, E116>, RecRule<"List.cons", 2, E138>] }>,

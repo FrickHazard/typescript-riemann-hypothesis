@@ -85,7 +85,7 @@ type E70 = Lam<E49, E69>;
 type E71 = Lam<E48, E70>;
 
 export type Decls = [
-  Induct<"Iff", [], E2, { numParams: 2; numIndices: 0; ctors: ["Iff.intro"]; isRec: false; all: ["Iff"] }>,
+  Induct<"Iff", [], E2, { numParams: 2; numIndices: 0; ctors: ["Iff.intro"]; isRec: false; isReflexive: false; numNested: 0; all: ["Iff"] }>,
   Ctor<"Iff.intro", [], E14, { induct: "Iff"; cidx: 0; numParams: 2; numFields: 2 }>,
   Rec<"Iff.rec", ["u"], E36, { numParams: 2; numIndices: 0; numMotives: 1; numMinors: 1; k: false; all: ["Iff"]; rules: [RecRule<"Iff.intro", 2, E47>] }>,
   Thm<"Imp.swap", ["u_1", "u_2"], E57, E71>,

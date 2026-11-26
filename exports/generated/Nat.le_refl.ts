@@ -164,15 +164,15 @@ type E148 = App<E87, E5>;
 type E149 = Lam<E1, E148>;
 
 export type Decls = [
-  Induct<"Nat", [], E0, { numParams: 0; numIndices: 0; ctors: ["Nat.zero", "Nat.succ"]; isRec: true; all: ["Nat"] }>,
+  Induct<"Nat", [], E0, { numParams: 0; numIndices: 0; ctors: ["Nat.zero", "Nat.succ"]; isRec: true; isReflexive: false; numNested: 0; all: ["Nat"] }>,
   Ctor<"Nat.zero", [], E1, { induct: "Nat"; cidx: 0; numParams: 0; numFields: 0 }>,
   Ctor<"Nat.succ", [], E2, { induct: "Nat"; cidx: 1; numParams: 0; numFields: 1 }>,
   Rec<"Nat.rec", ["u"], E21, { numParams: 0; numIndices: 0; numMotives: 1; numMinors: 2; k: false; all: ["Nat"]; rules: [RecRule<"Nat.zero", 0, E24>, RecRule<"Nat.succ", 1, E35>] }>,
-  Induct<"LE", ["u"], E37, { numParams: 1; numIndices: 0; ctors: ["LE.mk"]; isRec: false; all: ["LE"] }>,
+  Induct<"LE", ["u"], E37, { numParams: 1; numIndices: 0; ctors: ["LE.mk"]; isRec: false; isReflexive: false; numNested: 0; all: ["LE"] }>,
   Ctor<"LE.mk", ["u"], E44, { induct: "LE"; cidx: 0; numParams: 1; numFields: 1 }>,
   Rec<"LE.rec", ["u_1", "u"], E59, { numParams: 1; numIndices: 0; numMotives: 1; numMinors: 1; k: false; all: ["LE"]; rules: [RecRule<"LE.mk", 1, E65>] }>,
   Defn<"LE.le", ["u"], E67, E70, "abbrev">,
-  Induct<"Nat.le", [], E72, { numParams: 1; numIndices: 1; ctors: ["Nat.le.refl", "Nat.le.step"]; isRec: true; all: ["Nat.le"] }>,
+  Induct<"Nat.le", [], E72, { numParams: 1; numIndices: 1; ctors: ["Nat.le.refl", "Nat.le.step"]; isRec: true; isReflexive: false; numNested: 0; all: ["Nat.le"] }>,
   Ctor<"Nat.le.refl", [], E76, { induct: "Nat.le"; cidx: 0; numParams: 1; numFields: 0 }>,
   Ctor<"Nat.le.step", [], E83, { induct: "Nat.le"; cidx: 1; numParams: 1; numFields: 2 }>,
   Rec<"Nat.le.rec", [], E115, { numParams: 1; numIndices: 1; numMotives: 1; numMinors: 2; k: false; all: ["Nat.le"]; rules: [RecRule<"Nat.le.refl", 0, E119>, RecRule<"Nat.le.step", 2, E135>] }>,

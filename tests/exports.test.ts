@@ -43,6 +43,7 @@ import type { Result as frame_missing_binder_70 } from "../exports/generated/fra
 import type { Result as invalid_nested_parameter } from "../exports/generated/invalid-nested-parameter";
 
 type RejectedAt<R, Name extends string> = R extends { failedAt: Name } ? true : false;
+type FailsWith<R, Name extends string, Msg extends string> = R extends { failedAt: Name; error: { err: Msg } } ? true : false;
 
 export type Tests = [
   Expect<Equal<Ordinary, true>>,
@@ -52,9 +53,11 @@ export type Tests = [
   Expect<RejectedAt<LooseBVarUnder, "badLooseBinderInside">>,
   Expect<RejectedAt<UniverseScope, "scopeBad">>,
   Expect<RejectedAt<UniverseSubset, "narrowBad">>,
-  Expect<Equal<Mutual, true>>,
-  Expect<Equal<Nested, true>>,
-  Expect<Equal<NestedMinimal, true>>,
+  // Mutual and nested inductives are not supported by the inductive checker yet: rejected
+  // (fail closed), nested ones by positivity (no auxiliary-type expansion).
+  Expect<FailsWith<Mutual, "Tree", "mutual inductive types are not supported yet">>,
+  Expect<FailsWith<Nested, "NestedFixture.Tree.branch", "invalid recursive inductive occurrence">>,
+  Expect<FailsWith<NestedMinimal, "NestedFixture.Rose.node", "invalid recursive inductive occurrence">>,
   Expect<Equal<Primitives, true>>,
   Expect<Equal<Reduction, true>>,
   Expect<Equal<TheoremReduction, true>>,

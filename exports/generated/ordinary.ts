@@ -48,7 +48,7 @@ type E34 = Lam<E7, E33>;
 type E35 = Lam<E4, E34>;
 
 export type Decls = [
-  Induct<"Counter", [], E0, { numParams: 0; numIndices: 0; ctors: ["Counter.zero", "Counter.succ"]; isRec: true; all: ["Counter"] }>,
+  Induct<"Counter", [], E0, { numParams: 0; numIndices: 0; ctors: ["Counter.zero", "Counter.succ"]; isRec: true; isReflexive: false; numNested: 0; all: ["Counter"] }>,
   Ctor<"Counter.zero", [], E1, { induct: "Counter"; cidx: 0; numParams: 0; numFields: 0 }>,
   Ctor<"Counter.succ", [], E2, { induct: "Counter"; cidx: 1; numParams: 0; numFields: 1 }>,
   Rec<"Counter.rec", ["u"], E21, { numParams: 0; numIndices: 0; numMotives: 1; numMinors: 2; k: false; all: ["Counter"]; rules: [RecRule<"Counter.zero", 0, E24>, RecRule<"Counter.succ", 1, E35>] }>,

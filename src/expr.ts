@@ -168,6 +168,6 @@ type LvlSame<A, B> =
     (B extends { l: K; a: infer X2; b: infer Y2 } ? (LvlSame<X1, X2> extends true ? LvlSame<Y1, Y2> : false) : false) :
   false;
 
-type LvlsSame<A, B> =
+export type LvlsSame<A, B> =
   A extends [infer X, ...infer R1] ? (B extends [infer Y, ...infer R2] ? (LvlSame<X, Y> extends true ? LvlsSame<R1, R2> : false) : false) :
   B extends [] ? true : false;

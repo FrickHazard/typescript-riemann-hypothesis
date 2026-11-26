@@ -14,7 +14,7 @@ export type Opaque<N extends string, Ps extends string[], T, V> = { kind: "opaqu
 export type QuotDecl<N extends string, Ps extends string[], T> = { kind: "quot" } & Info<N, Ps, T>;
 
 export type Induct<N extends string, Ps extends string[], T, I extends {
-  numParams: number; numIndices: number; ctors: string[]; isRec: boolean; all?: string[];
+  numParams: number; numIndices: number; ctors: string[]; isRec: boolean; isReflexive?: boolean; numNested?: number; all?: string[];
 }> = { kind: "induct" } & I & Info<N, Ps, T>;
 
 export type Ctor<N extends string, Ps extends string[], T, I extends {

@@ -106,7 +106,7 @@ function declarationInner(kind, d) {
         if (t.isUnsafe) fail(`unsafe inductive ${name(t.name)}`);
         decls.push(`Induct<${lit(name(t.name))}, ${strs(t.levelParams)}, ${expr(t.type)}, ` +
           `{ numParams: ${t.numParams}; numIndices: ${t.numIndices}; ctors: ${strs(t.ctors)}; ` +
-          `isRec: ${t.isRec}; all: ${strs(t.all)} }>`);
+          `isRec: ${t.isRec}; isReflexive: ${!!t.isReflexive}; numNested: ${t.numNested ?? 0}; all: ${strs(t.all)} }>`);
       }
       for (const c of d.ctors) {
         if (c.isUnsafe) fail(`unsafe constructor ${name(c.name)}`);

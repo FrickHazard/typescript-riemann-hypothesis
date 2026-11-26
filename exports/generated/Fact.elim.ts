@@ -49,7 +49,7 @@ type E36 = Lam<E8, E35>;
 type E37 = Lam<E0, E36>;
 
 export type Decls = [
-  Induct<"Fact", [], E1, { numParams: 1; numIndices: 0; ctors: ["Fact.mk"]; isRec: false; all: ["Fact"] }>,
+  Induct<"Fact", [], E1, { numParams: 1; numIndices: 0; ctors: ["Fact.mk"]; isRec: false; isReflexive: false; numNested: 0; all: ["Fact"] }>,
   Ctor<"Fact.mk", [], E7, { induct: "Fact"; cidx: 0; numParams: 1; numFields: 1 }>,
   Rec<"Fact.rec", ["u"], E22, { numParams: 1; numIndices: 0; numMotives: 1; numMinors: 1; k: false; all: ["Fact"]; rules: [RecRule<"Fact.mk", 1, E27>] }>,
   Thm<"Fact.out", [], E29, E32>,

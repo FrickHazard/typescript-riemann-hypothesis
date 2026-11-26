@@ -290,7 +290,7 @@ type E273 = Lam<E1, E272>;
 type E274 = Lam<E0, E273>;
 
 export type Decls = [
-  Induct<"Eq", ["u_1"], E6, { numParams: 2; numIndices: 1; ctors: ["Eq.refl"]; isRec: false; all: ["Eq"] }>,
+  Induct<"Eq", ["u_1"], E6, { numParams: 2; numIndices: 1; ctors: ["Eq.refl"]; isRec: false; isReflexive: false; numNested: 0; all: ["Eq"] }>,
   Ctor<"Eq.refl", ["u_1"], E12, { induct: "Eq"; cidx: 0; numParams: 2; numFields: 0 }>,
   Rec<"Eq.rec", ["u", "u_1"], E37, { numParams: 2; numIndices: 1; numMotives: 1; numMinors: 1; k: true; all: ["Eq"]; rules: [RecRule<"Eq.refl", 0, E41>] }>,
   Defn<"rfl", ["u"], E47, E52, 1>,
@@ -298,7 +298,7 @@ export type Decls = [
   Defn<"Eq.mpr", ["u"], E93, E113, 1>,
   Defn<"id", ["u"], E115, E117, 1>,
   Thm<"congrArg", ["u", "v"], E133, E158>,
-  Induct<"Iff", [], E160, { numParams: 2; numIndices: 0; ctors: ["Iff.intro"]; isRec: false; all: ["Iff"] }>,
+  Induct<"Iff", [], E160, { numParams: 2; numIndices: 0; ctors: ["Iff.intro"]; isRec: false; isReflexive: false; numNested: 0; all: ["Iff"] }>,
   Ctor<"Iff.intro", [], E168, { induct: "Iff"; cidx: 0; numParams: 2; numFields: 2 }>,
   Rec<"Iff.rec", ["u"], E187, { numParams: 2; numIndices: 0; numMotives: 1; numMinors: 1; k: false; all: ["Iff"]; rules: [RecRule<"Iff.intro", 2, E196>] }>,
   Axiom<"propext", [], E203>,

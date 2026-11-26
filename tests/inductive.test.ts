@@ -53,9 +53,11 @@ type EqMotive = Pi<B<1>, Pi<EqC<v, B<2>, B<1>, B<0>>, Sort<u>>>;
 // refl : motive a (Eq.refl a), under [α, a, motive]
 type EqReflMinor = Ap<B<0>, [B<1>, Ap<Const<"Eq.refl", [v]>, [B<2>, B<1>]>]>;
 type EqDecls = [
-  Induct<"Eq", ["u"], Pi<Sort<u>, Pi<B<0>, Pi<B<1>, Prop>>>,
+  // Lean's convention: the recursor keeps the inductive's universe parameter names (v here)
+  // and puts the motive's universe (u) in front: Eq.rec.{u, v}.
+  Induct<"Eq", ["v"], Pi<Sort<v>, Pi<B<0>, Pi<B<1>, Prop>>>,
     { numParams: 2; numIndices: 1; ctors: ["Eq.refl"]; isRec: false }>,
-  Ctor<"Eq.refl", ["u"], Pi<Sort<u>, Pi<B<0>, EqC<u, B<1>, B<0>, B<0>>>>,
+  Ctor<"Eq.refl", ["v"], Pi<Sort<v>, Pi<B<0>, EqC<v, B<1>, B<0>, B<0>>>>,
     { induct: "Eq"; cidx: 0; numParams: 2; numFields: 0 }>,
   // Eq.rec.{u, v} : {α : Sort v} → {a : α} → {motive} → motive a rfl → {b : α} → (t : a = b) → motive b t
   Rec<"Eq.rec", ["u", "v"],
@@ -146,4 +148,69 @@ export type Tests = [
   // ...but not for Nat
   Expect<Bad<[Axiom<"x", [], Nat>, Axiom<"y", [], Nat>,
     Thm<"t", [], EqNat<Const<"x">, Const<"y">>, ReflNat<Const<"x">>>], "declaration type mismatch">>,
+];
+
+// --- Inductive validation (src/inductive.ts): each declaration below is a valid one from
+// above with one thing broken, and must be rejected for that reason.
+type NatInd = NatDecls[0];
+type NatZero = NatDecls[1];
+type NatSuccC = NatDecls[2];
+type NatRecOk = NatDecls[3];
+type RecWith<T, Rules extends RecRule<string, number, unknown>[], K extends boolean = false, Us extends string[] = ["u"]> =
+  Rec<"Nat.rec", Us, T, { numParams: 0; numIndices: 0; numMotives: 1; numMinors: 2; k: K; rules: Rules }>;
+type NatRecT = NatRecOk["type"];
+type NatRules = NatRecOk["rules"];
+/** Rejected with message M, checked on its own (without the Prelude, which declares Nat). */
+type BadAlone<Ds extends Decl[], M extends string> = Fails<CheckEnv<Ds>, M>;
+
+// Bad : Type with mk : (Bad -> Nat) -> Bad (negative occurrence)
+type NegDecls = [
+  Induct<"Bad", [], Type, { numParams: 0; numIndices: 0; ctors: ["Bad.mk"]; isRec: true }>,
+  Ctor<"Bad.mk", [], Pi<Pi<Const<"Bad">, Nat>, Const<"Bad">>, { induct: "Bad"; cidx: 0; numParams: 0; numFields: 1 }>,
+];
+// Big : Type with mk : Type -> Big (field universe 2 > 1)
+type BigDecls = [
+  Induct<"Big", [], Type, { numParams: 0; numIndices: 0; ctors: ["Big.mk"]; isRec: false }>,
+  Ctor<"Big.mk", [], Pi<Type, Const<"Big">>, { induct: "Big"; cidx: 0; numParams: 0; numFields: 1 }>,
+];
+// Two : Prop with two constructors: its recursor may only eliminate into Prop
+type TwoDecls<RecUs extends string[], MotiveSort> = [
+  Induct<"Two", [], Prop, { numParams: 0; numIndices: 0; ctors: ["Two.a", "Two.b"]; isRec: false }>,
+  Ctor<"Two.a", [], Const<"Two">, { induct: "Two"; cidx: 0; numParams: 0; numFields: 0 }>,
+  Ctor<"Two.b", [], Const<"Two">, { induct: "Two"; cidx: 1; numParams: 0; numFields: 0 }>,
+  Rec<"Two.rec", RecUs,
+    Pi<Pi<Const<"Two">, MotiveSort>, Pi<App<B<0>, Const<"Two.a">>, Pi<App<B<1>, Const<"Two.b">>, Pi<Const<"Two">, App<B<3>, B<0>>>>>>,
+    { numParams: 0; numIndices: 0; numMotives: 1; numMinors: 2; k: false; rules: [
+      RecRule<"Two.a", 0, Lam<Pi<Const<"Two">, MotiveSort>, Lam<App<B<0>, Const<"Two.a">>, Lam<App<B<1>, Const<"Two.b">>, B<1>>>>>,
+      RecRule<"Two.b", 0, Lam<Pi<Const<"Two">, MotiveSort>, Lam<App<B<0>, Const<"Two.a">>, Lam<App<B<1>, Const<"Two.b">>, B<0>>>>>,
+    ] }>,
+];
+
+export type InductiveValidation = [
+  Expect<BadAlone<[...NatDecls, ...NegDecls], "negative inductive occurrence">>,
+  Expect<BadAlone<BigDecls, "constructor field universe exceeds inductive universe">>,
+  // A constructor returning another type.
+  Expect<BadAlone<[NatInd, Ctor<"Nat.zero", [], Prop, { induct: "Nat"; cidx: 0; numParams: 0; numFields: 0 }>],
+    "invalid constructor return type">>,
+  // Constructor listed at a different index.
+  Expect<BadAlone<[NatInd, Ctor<"Nat.zero", [], Nat, { induct: "Nat"; cidx: 1; numParams: 0; numFields: 0 }>],
+    "incorrect constructor metadata">>,
+  // Prop with two constructors eliminating into Sort u: rejected; into Prop: accepted.
+  Expect<BadAlone<TwoDecls<["u"], Sort<u>>, "incorrect recursor universe parameters">>,
+  Expect<Equal<CheckEnv<TwoDecls<[], Prop>>, true>>,
+  // Nat.rec with the succ rule's induction hypothesis dropped (minor applied to n, n).
+  Expect<BadAlone<[NatInd, NatZero, NatSuccC, RecWith<NatRecT, [NatRules[0],
+    RecRule<"Nat.succ", 1, Lam<NatMotive, Lam<App<B<0>, Zero>, Lam<NatSuccMinor, Lam<Nat, Ap<B<1>, [B<0>, B<0>]>>>>>>]>],
+    "incorrect recursor computation rule">>,
+  // Rules in the wrong order.
+  Expect<BadAlone<[NatInd, NatZero, NatSuccC, RecWith<NatRecT, [NatRules[1], NatRules[0]]>], "incorrect recursor rule metadata">>,
+  // Wrong K flag.
+  Expect<BadAlone<[NatInd, NatZero, NatSuccC, RecWith<NatRecT, NatRules, true>], "incorrect recursor metadata">>,
+  // A well-formed but wrong recursor type: motive into Prop instead of Sort u.
+  Expect<BadAlone<[NatInd, NatZero, NatSuccC,
+    RecWith<Pi<Pi<Nat, Prop>, Pi<App<B<0>, Zero>, Pi<NatSuccMinor, Pi<Nat, App<B<3>, B<0>>>>>>, NatRules>],
+    "incorrect recursor type">>,
+  // Wrong recursion metadata on the inductive.
+  Expect<BadAlone<[Induct<"Nat", [], Type, { numParams: 0; numIndices: 0; ctors: ["Nat.zero", "Nat.succ"]; isRec: false }>,
+    NatZero, NatSuccC, NatRecOk], "incorrect inductive recursion metadata">>,
 ];

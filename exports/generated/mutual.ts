@@ -103,8 +103,8 @@ type E89 = Lam<E8, E88>;
 type E90 = Lam<E7, E89>;
 
 export type Decls = [
-  Induct<"Tree", [], E0, { numParams: 0; numIndices: 0; ctors: ["Tree.node"]; isRec: true; all: ["Tree", "Forest"] }>,
-  Induct<"Forest", [], E0, { numParams: 0; numIndices: 0; ctors: ["Forest.nil", "Forest.cons"]; isRec: true; all: ["Tree", "Forest"] }>,
+  Induct<"Tree", [], E0, { numParams: 0; numIndices: 0; ctors: ["Tree.node"]; isRec: true; isReflexive: false; numNested: 0; all: ["Tree", "Forest"] }>,
+  Induct<"Forest", [], E0, { numParams: 0; numIndices: 0; ctors: ["Forest.nil", "Forest.cons"]; isRec: true; isReflexive: false; numNested: 0; all: ["Tree", "Forest"] }>,
   Ctor<"Tree.node", [], E3, { induct: "Tree"; cidx: 0; numParams: 0; numFields: 1 }>,
   Ctor<"Forest.nil", [], E1, { induct: "Forest"; cidx: 0; numParams: 0; numFields: 0 }>,
   Ctor<"Forest.cons", [], E5, { induct: "Forest"; cidx: 1; numParams: 0; numFields: 2 }>,
