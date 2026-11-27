@@ -22,6 +22,17 @@ for (const [x, info] of Object.entries(m)) {
 const total = Object.values(m).reduce((a, x) => a + x.decls.length, 0);
 console.log(`verified modules: ${mods}/${Object.keys(m).length}; declarations: ${decls + part}/${total} (${(100 * (decls + part) / total).toFixed(1)}%), ${part} of them in partly checked modules`);
 console.log(`check time so far: ${(secs / 3600).toFixed(1)} core-hours`);
+// Exploration view: declarations some kernel version (this one or an earlier one) verified.
+// It guides the work (tools/checkall.mjs checks what no kernel has checked before what an
+// earlier one verified); it is not a verdict: that is one kernel's results over the proof.
+const anyOk = new Map();
+for (const f of readdirSync(PROOF).filter((f) => /^results\.k[0-9a-f]+\.tsv$/.test(f))) {
+  const P = f === RES.split("/").pop() ? { okR } : readResults(readFileSync(join(PROOF, f), "utf8"), count);
+  for (const [x, iv] of P.okR) (anyOk.get(x) ?? anyOk.set(x, []).get(x)).push(...iv);
+}
+let anyDecls = 0;
+for (const [x, iv] of anyOk) anyDecls += Math.min(count(x), covered(count(x), iv));
+console.log(`checked by some kernel version: ${anyDecls}/${total} (${(100 * anyDecls / total).toFixed(1)}%)`);
 // Open failures: failed ranges not covered by OK ones. Single declarations are the kernel worklist.
 const open = [];
 for (const [x, fs] of failR) for (const f of fs) { const n = count(x); if (covered(n, [...(okR.get(x) ?? []), ...[]]) < n && gaps(n, okR.get(x) ?? []).some((g) => g.a < f.b && f.a < g.b)) open.push({ x, ...f }); }
@@ -76,11 +87,13 @@ if (mi >= 0) {
     "",
     `**${pct}% of the proof's ${total.toLocaleString("en")} declarations verified** (${mods.toLocaleString("en")} of ${Object.keys(m).length.toLocaleString("en")} modules complete); ${(secs / 3600).toFixed(1)} core-hours of checking so far.`,
     "",
+    `Checked by some kernel version so far (this one or an earlier one): ${(100 * anyDecls / total).toFixed(1)}% (${anyDecls.toLocaleString("en")} declarations). A new kernel checks first what failed with earlier ones, then what no kernel has checked, then what earlier ones verified; only this kernel's own results above count as verified.`,
+    "",
     "| Part | Modules complete | Declarations verified | Time per declaration so far |",
     "|---|---|---|---|",
     ...rows,
     "",
-    `Rough remaining check time at those rates: ${(remCore / 3600).toFixed(0)} core-hours (${(remCore / 3600 / jobs).toFixed(0)} h at ${jobs} jobs). It is an underestimate while the heaviest declarations (Riemann Hypothesis development) are mostly unchecked: units are checked cheapest first.`,
+    `Rough remaining check time at those rates: ${(remCore / 3600).toFixed(0)} core-hours (${(remCore / 3600 / jobs).toFixed(0)} h at ${jobs} jobs). It is an underestimate while the heaviest declarations (Riemann Hypothesis development) are mostly unchecked.`,
     "",
     memLine(),
     "",
