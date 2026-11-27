@@ -26,13 +26,14 @@ export type Verdict<R> =
   0 extends 1 & R ? Err<"kernel computed any"> :
   R extends Err ? R : Err<"not exactly true", R>;
 
-/** Reject input that is not built from the kernel's constructors (src/wf.d.ts) first. */
-type IfWF<D, Then> =
-  WFDecl<D> extends infer W ? (IsTrue<W> extends true ? Then : Err<"ill-formed declaration", W>) : never;
-
-export type CheckDecl<Env, D extends Decl> = Verdict<IfWF<D,
+// Input that is not built from the kernel's constructors (src/wf.d.ts) is rejected first,
+// in a conditional's branch, so the checks below never even run on it (a type argument
+// would be evaluated eagerly).
+export type CheckDecl<Env, D extends Decl> = Verdict<
+  WFDecl<D> extends infer W ? IsTrue<W> extends false ? Err<"ill-formed declaration", W> :
   D["name"] extends keyof Env ? Err<"already declared", D["name"]> :
-  { env: Env; us: D["lparams"] } extends infer S extends { env: Env; us: string[] } ? CheckBody<S, D> : never>>;
+  { env: Env; us: D["lparams"] } extends infer S extends { env: Env; us: string[] } ? CheckBody<S, D> : never
+  : never>;
 
 // The declaration's type is a type, then the kind's own checks.
 type CheckBody<S extends { env: any; us: string[]; limit?: number }, D extends Decl> =
@@ -128,14 +129,16 @@ export type Idx<D, I extends number> = D & { idx: I };
  * D itself and later declarations: lookups only see entries with a smaller `idx`.
  * The environment is built by the batch generator from distinct names.
  */
-export type CheckDeclAt<Env, D extends Decl, I extends number> = Verdict<IfWF<D,
+export type CheckDeclAt<Env, D extends Decl, I extends number> = Verdict<
+  WFDecl<D> extends infer W ? IsTrue<W> extends false ? Err<"ill-formed declaration", W> :
   // D is the environment's entry for its name, at position I: not also an imported
   // declaration of the same name (the intersection would differ), and not checked at a
   // later position than its own (which would let it see itself).
   (D["name"] extends keyof Env ? Ident<Env[D["name"]], Idx<D, I>> : false) extends infer Own ?
     IsTrue<Own> extends false ? Err<"declaration is not the environment's entry at its position", D["name"]> :
     { env: Env; us: D["lparams"]; limit: I } extends infer S extends { env: Env; us: string[]; limit: I } ? CheckBody<S, D> : never
-  : never>>;
+  : never
+  : never>;
 
 // Only the declarations marked export are exported (a .d.ts module exports all otherwise).
 export {};

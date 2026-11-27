@@ -1,13 +1,13 @@
 // Tuple and application-spine helpers.
 
 import type { ToNat } from "./nat";
-import type { App } from "./expr";
+import type { App, G } from "./expr";
 
-export type Head<E> = E extends { e: "app"; f: infer F } ? Head<F> : E;
+export type Head<E> = G<E, "e"> extends "app" ? Head<G<E, "f">> : E;
 
 /** Arguments of an application spine, in order. */
 export type Args<E> =
-  E extends { e: "app"; f: infer F; a: infer A } ? [...Args<F>, A] : [];
+  G<E, "e"> extends "app" ? [...Args<G<E, "f">>, G<E, "a">] : [];
 // No accumulator: Args of a spine's prefix (its function part) is cached per node and
 // reused, so the arguments of f a1 .. an and of f a1 .. a(n-1) share the work.
 

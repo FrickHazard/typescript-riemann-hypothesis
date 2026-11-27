@@ -44,6 +44,8 @@ In the new closure, the riemann-hypothesis modules are 64% of the NDJSON (803 mo
 
 ## Verification status (2026-11-26)
 
+Live progress of the full run: **[PROGRESS.md](PROGRESS.md)** (verified declarations per part of the proof, remaining time estimate, kernel worklist), regenerated with `node tools/status.mjs proof --md PROGRESS.md`.
+
 **The Riemann Hypothesis is not yet verified by `tsc`.** What exists today:
 
 - `proof/` holds the whole proof closure as TypeScript (all 222,119 constants, 5,394 module files plus interface files `X.api.ts`, where theorems appear as statements only so each proof is checked once, in its own module).

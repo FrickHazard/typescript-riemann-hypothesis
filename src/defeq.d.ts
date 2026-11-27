@@ -1,7 +1,7 @@
 // Definitional equality, after nano-lean `checker/defeq.rs` (`def_eq_core`).
 
 import type { Nat } from "./nat";
-import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit, BVar } from "./expr";
+import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit, BVar, G } from "./expr";
 import type { LevelEq } from "./level";
 import type { IsTrue } from "./wf";
 import type { Head, Args, Drop, At, NAdd, Range } from "./util";
@@ -16,18 +16,17 @@ export type Defeq<S extends St, N extends Nat, T, U> =
 
 // Decisive answers for identical terms, binders, sorts and literals; null when undecided.
 type Quick<S extends St, N extends Nat, T, U> =
-  IsTrue<Same<T, U>> extends true ? true :
-  T extends { e: infer K extends "lam" | "pi" } ? (U extends { e: K } ? DefeqBinding<S, N, T, U> : null) :
-  T extends { e: "sort"; l: infer A } ? (U extends { e: "sort"; l: infer B } ? LevelEq<A, B> : null) :
-  T extends { e: infer K extends "nat" | "str"; v: infer A } ? (U extends { e: K; v: infer B } ? LitEq<A, B> : null) :
+  IsTrue<Same<T, U>> extends true ? true : QuickK<S, N, T, U, G<T, "e">, G<U, "e">>;
+type QuickK<S extends St, N extends Nat, T, U, KT, KU> =
+  KT extends "lam" | "pi" ? (IsTrue<LitEq<KT, KU>> extends true ? DefeqBinding<S, N, T, U> : null) :
+  KT extends "sort" ? (KU extends "sort" ? LevelEq<G<T, "l">, G<U, "l">> : null) :
+  KT extends "nat" | "str" ? (IsTrue<LitEq<KT, KU>> extends true ? LitEq<G<T, "v">, G<U, "v">> : null) :
   null;
 
 type DefeqBinding<S extends St, N extends Nat, T, U> =
-  T extends { t: infer TT; b: infer TB } ? U extends { t: infer UT; b: infer UB } ?
-    IsTrue<Defeq<S, N, TT, UT>> extends true ?
-      Local<N["length"], UT> extends infer L ? Defeq<S, [...N, 0], Inst<TB, L>, Inst<UB, L>> : never
-    : false
-  : never : never;
+  IsTrue<Defeq<S, N, G<T, "t">, G<U, "t">>> extends true ?
+    Local<N["length"], G<U, "t">> extends infer L ? Defeq<S, [...N, 0], Inst<G<T, "b">, L>, Inst<G<U, "b">, L>> : never
+  : false;
 
 /** Did whnf_core change either side? (WhnfCoreN reports "unchanged" as null.) */
 type EitherChanged<TN, UN> = [TN] extends [null] ? ([UN] extends [null] ? false : true) : true;
@@ -52,12 +51,15 @@ type DefeqLazy<S extends St, N extends Nat, T, U> =
   : never;
 
 // Both sides are delta-stuck.
+// Same constant (levels equal), or the same projection of defeq structures.
+type StuckEq<S extends St, N extends Nat, T, U, KT, KU> =
+  KT extends "const" ? (KU extends "const" ? (IsTrue<LitEq<G<T, "n">, G<U, "n">>> extends true ? LevelsEq<G<T, "ls">, G<U, "ls">> : false) : false) :
+  KT extends "proj" ? (KU extends "proj" ?
+    (IsTrue<LitEq<G<T, "s">, G<U, "s">>> extends true ? IsTrue<LitEq<G<T, "i">, G<U, "i">>> extends true ? Defeq<S, N, G<T, "x">, G<U, "x">> : false : false) : false) :
+  false;
+
 type DefeqStuck<S extends St, N extends Nat, T, U> =
-  (T extends { e: "const"; n: infer A; ls: infer LA } ?
-    (U extends { e: "const"; n: A; ls: infer LB } ? LevelsEq<LA, LB> : false) :
-   T extends { e: "proj"; s: infer SA; i: infer IA; x: infer XA } ?
-    (U extends { e: "proj"; s: SA; i: IA; x: infer XB } ? Defeq<S, N, XA, XB> : false) :
-   false) extends true ? true :
+  IsTrue<StuckEq<S, N, T, U, G<T, "e">, G<U, "e">>> extends true ? true :
   WhnfCoreN<S, N, T> extends infer TN0 ? WhnfCoreN<S, N, U> extends infer UN0 ?
     EitherChanged<TN0, UN0> extends true ? DefeqCore<S, N, OrSelf<TN0, T>, OrSelf<UN0, U>> :
     IsTrue<DefeqApp<S, N, T, U>> extends true ? true :
@@ -100,7 +102,7 @@ type LazyDeltaStep<S extends St, N extends Nat, T, U, HT, HU> =
   UnfoldOrder<HT, HU> extends "lt" ? Continue<S, N, UnfoldCore<S, N, T>, U> :
   UnfoldOrder<HT, HU> extends "gt" ? Continue<S, N, T, UnfoldCore<S, N, U>> :
   // Same height: if both are applications of the same constant, try the arguments first.
-  (T extends { e: "app" } ? U extends { e: "app" } ? HT extends number ?
+  (G<T, "e"> extends "app" ? G<U, "e"> extends "app" ? HT extends number ?
     IsTrue<SameConstHead<T, U>> extends true ? ArgsEq<S, N, Args<T>, Args<U>> : false
   : false : false : false) extends true ? true :
   Continue<S, N, UnfoldCore<S, N, T>, UnfoldCore<S, N, U>>;
@@ -111,15 +113,15 @@ type Continue<S extends St, N extends Nat, T, U> =
 type UnfoldCore<S extends St, N extends Nat, E> = WhnfCore<S, N, Unfold<S, E>>;
 
 type DeltaHint<S extends St, E> =
-  Head<E> extends { e: "const"; n: infer Nm; ls: infer Ls extends unknown[] } ?
-    DeclOf<S, Nm> extends infer D ?
+  Head<E> extends infer HE ? G<HE, "e"> extends "const" ? G<HE, "ls"> extends infer Ls extends unknown[] ?
+    DeclOf<S, G<HE, "n">> extends infer D ?
       D extends { kind: "defn"; hint: infer H; lparams: infer Ps extends unknown[] } ?
         (Ls["length"] extends Ps["length"] ? H : null) :
       D extends { kind: "thm"; lparams: infer Ps extends unknown[] } ?
         (Ls["length"] extends Ps["length"] ? "opaque" : null) :
       null
     : never
-  : null;
+  : null : null : never;
 
 /** Which side to unfold: "lt" unfolds the left. Mirrors nano-lean `unfold_order`. */
 type UnfoldOrder<HT, HU> =
@@ -137,19 +139,22 @@ type Offset<S extends St, N extends Nat, T, U> =
     NatPredOf<U> extends infer Bp ? ([Bp] extends [null] ? null : DefeqCore<S, N, A, Bp>) : never) : never;
 
 type IsNatZero<E> =
-  E extends { e: "nat"; v: "0" } ? true : E extends { e: "const"; n: "Nat.zero" } ? true : false;
+  G<E, "e"> extends "nat" ? (G<E, "v"> extends "0" ? true : false) :
+  G<E, "e"> extends "const" ? (G<E, "n"> extends "Nat.zero" ? true : false) : false;
 
 type NatPredOf<E> =
-  E extends { e: "nat"; v: infer V extends string } ? (V extends "0" ? null : NatLit<NatPred<V>>) :
-  E extends { e: "app"; f: { e: "const"; n: "Nat.succ" }; a: infer X } ? X :
+  G<E, "e"> extends "nat" ? (G<E, "v"> extends infer V extends string ? (V extends "0" ? null : NatLit<NatPred<V>>) : null) :
+  G<E, "e"> extends "app" ? (G<G<E, "f">, "e"> extends "const" ? (G<G<E, "f">, "n"> extends "Nat.succ" ? G<E, "a"> : null) : null) :
   null;
 
 // ---------------------------------------------------------------------------
 // Applications, eta, structure eta, unit-like types
 
 type SameConstHead<T, U> =
-  Head<T> extends { e: "const"; n: infer A; ls: infer LA } ?
-    (Head<U> extends { e: "const"; n: A; ls: infer LB } ? LevelsEq<LA, LB> : false) : false;
+  Head<T> extends infer HT ? Head<U> extends infer HU ?
+    (G<HT, "e"> extends "const" ? (G<HU, "e"> extends "const" ?
+      (IsTrue<LitEq<G<HT, "n">, G<HU, "n">>> extends true ? LevelsEq<G<HT, "ls">, G<HU, "ls">> : false) : false) : false)
+  : never : never;
 
 type ArgsEq<S extends St, N extends Nat, As, Bs> =
   As extends [infer A, ...infer AR] ?
@@ -157,7 +162,7 @@ type ArgsEq<S extends St, N extends Nat, As, Bs> =
   : Bs extends [] ? true : false;
 
 type DefeqApp<S extends St, N extends Nat, T, U> =
-  T extends { e: "app" } ? U extends { e: "app" } ?
+  G<T, "e"> extends "app" ? G<U, "e"> extends "app" ?
     Args<T>["length"] extends Args<U>["length"] ?
       IsTrue<Defeq<S, N, Head<T>, Head<U>>> extends true ? ArgsEq<S, N, Args<T>, Args<U>> : false
     : false

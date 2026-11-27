@@ -28,8 +28,17 @@ export type NatLit<V extends string> = { e: "nat"; v: V; r: []; h: false };
 export type StrLit<V extends string> = { e: "str"; v: V; r: []; h: false };
 
 /** Cached loose-bvar range of a node; unknown nodes get a range no depth reaches. */
-export type R<X> = X extends { r: infer Q extends Nat } ? Q : Unbounded;
-type H<X> = X extends { h: false } ? false : true;
+export type R<X> = "r" extends keyof X ? (G<X, "r"> extends infer Q extends Nat ? Q : Unbounded) : Unbounded;
+type H<X> = "h" extends keyof X ? (G<X, "h"> extends false ? false : true) : true;
+/**
+ * Field K of node E, by indexed access. Matching an object pattern instead
+ * (E extends { f: infer F }) makes tsc build a new object type per match, infer into it and
+ * check assignability: most of the kernel's time (getObjectTypeInstantiation, GC).
+ */
+// Only for terms (nodes always have their fields; well-formed input, kernel-built terms).
+// For values that may be null or a declaration (DeclOf results), match a pattern instead:
+// G<null, K> is never, which would pass any `extends` test.
+export type G<E, K extends string> = E[K & keyof E];
 type Or<A, B> = A extends true ? true : B;
 type Max<X extends Nat, Y extends Nat> = X extends [...Y, ...0[]] ? X : Y;
 type Unbounded = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -51,16 +60,14 @@ export type Ap<F, Args extends unknown[]> =
 // Instantiate: replace bvar D with V (closed), decrement bvars above D.
 
 export type Inst<E, V, D extends Nat = []> =
-  ClosedAbove<E, D> extends true ? E :
-  E extends { e: "var"; i: infer I extends Nat } ?
-    I extends D ? V :
-    I extends [...D, 0, ...0[]] ? BVar<Pred<I>> :
-    E :
-  E extends { e: "app"; f: infer F; a: infer A } ? App<Inst<F, V, D>, Inst<A, V, D>> :
-  E extends { e: "lam"; t: infer T; b: infer Bd } ? Lam<Inst<T, V, D>, Inst<Bd, V, [...D, 0]>> :
-  E extends { e: "pi"; t: infer T; b: infer Bd } ? Pi<Inst<T, V, D>, Inst<Bd, V, [...D, 0]>> :
-  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ? Let<Inst<T, V, D>, Inst<W, V, D>, Inst<Bd, V, [...D, 0]>> :
-  E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, Inst<X, V, D>> :
+  IsTrue<ClosedAbove<E, D>> extends true ? E : InstK<G<E, "e">, E, V, D>;
+type InstK<K, E, V, D extends Nat> =
+  K extends "var" ? (G<E, "i"> extends infer I extends Nat ? (I extends D ? V : I extends [...D, 0, ...0[]] ? BVar<Pred<I>> : E) : E) :
+  K extends "app" ? App<Inst<G<E, "f">, V, D>, Inst<G<E, "a">, V, D>> :
+  K extends "lam" ? Lam<Inst<G<E, "t">, V, D>, Inst<G<E, "b">, V, [...D, 0]>> :
+  K extends "pi" ? Pi<Inst<G<E, "t">, V, D>, Inst<G<E, "b">, V, [...D, 0]>> :
+  K extends "let" ? Let<Inst<G<E, "t">, V, D>, Inst<G<E, "v">, V, D>, Inst<G<E, "b">, V, [...D, 0]>> :
+  K extends "proj" ? (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ? Proj<S, I, Inst<G<E, "x">, V, D>> : E : E) :
   E;
 
 /**
@@ -69,45 +76,43 @@ export type Inst<E, V, D extends Nat = []> =
  * Values are closed. One traversal instead of one per value, as in multi-argument beta.
  */
 export type InstMany<E, Vs extends unknown[], K extends Nat, D extends Nat = []> =
-  ClosedAbove<E, D> extends true ? E :
-  E extends { e: infer Tag } ? InstManyK<E, Vs, K, D, Tag> : E;
+  IsTrue<ClosedAbove<E, D>> extends true ? E : InstManyK<E, Vs, K, D, G<E, "e">>;
 
 type InstManyK<E, Vs extends unknown[], K extends Nat, D extends Nat, Tag> =
   Tag extends "var" ?
-    (E extends { i: infer I extends Nat } ?
+    (G<E, "i"> extends infer I extends Nat ?
       I extends [...D, ...infer J extends Nat] ?
         (J extends [...K, ...infer Rest extends Nat] ? BVar<[...D, ...Rest]> : Vs[J["length"]]) :
       E : E) :
-  Tag extends "app" ? (E extends { f: infer F; a: infer A } ? App<InstMany<F, Vs, K, D>, InstMany<A, Vs, K, D>> : E) :
-  Tag extends "lam" ? (E extends { t: infer T; b: infer Bd } ? Lam<InstMany<T, Vs, K, D>, InstMany<Bd, Vs, K, [...D, 0]>> : E) :
-  Tag extends "pi" ? (E extends { t: infer T; b: infer Bd } ? Pi<InstMany<T, Vs, K, D>, InstMany<Bd, Vs, K, [...D, 0]>> : E) :
-  Tag extends "let" ?
-    (E extends { t: infer T; v: infer W; b: infer Bd } ?
-      Let<InstMany<T, Vs, K, D>, InstMany<W, Vs, K, D>, InstMany<Bd, Vs, K, [...D, 0]>> : E) :
+  Tag extends "app" ? App<InstMany<G<E, "f">, Vs, K, D>, InstMany<G<E, "a">, Vs, K, D>> :
+  Tag extends "lam" ? Lam<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
+  Tag extends "pi" ? Pi<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
+  Tag extends "let" ? Let<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "v">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
   Tag extends "proj" ?
-    (E extends { s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, InstMany<X, Vs, K, D>> : E) :
+    (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ? Proj<S, I, InstMany<G<E, "x">, Vs, K, D>> : E : E) :
   E;
 
 /** Abstract: replace local Id with bvar D (the inverse of Inst). */
 export type Abstract<E, Id extends number, D extends Nat = []> =
-  E extends { h: false } ? E :
-  E extends { e: "local"; id: Id } ? BVar<D> :
-  E extends { e: "app"; f: infer G; a: infer A } ? App<Abstract<G, Id, D>, Abstract<A, Id, D>> :
-  E extends { e: "lam"; t: infer T; b: infer Bd } ? Lam<Abstract<T, Id, D>, Abstract<Bd, Id, [...D, 0]>> :
-  E extends { e: "pi"; t: infer T; b: infer Bd } ? Pi<Abstract<T, Id, D>, Abstract<Bd, Id, [...D, 0]>> :
-  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ? Let<Abstract<T, Id, D>, Abstract<W, Id, D>, Abstract<Bd, Id, [...D, 0]>> :
-  E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, Abstract<X, Id, D>> :
+  G<E, "h"> extends false ? E : AbstractK<G<E, "e">, E, Id, D>;
+type AbstractK<K, E, Id extends number, D extends Nat> =
+  K extends "local" ? (G<E, "id"> extends Id ? BVar<D> : E) :
+  K extends "app" ? App<Abstract<G<E, "f">, Id, D>, Abstract<G<E, "a">, Id, D>> :
+  K extends "lam" ? Lam<Abstract<G<E, "t">, Id, D>, Abstract<G<E, "b">, Id, [...D, 0]>> :
+  K extends "pi" ? Pi<Abstract<G<E, "t">, Id, D>, Abstract<G<E, "b">, Id, [...D, 0]>> :
+  K extends "let" ? Let<Abstract<G<E, "t">, Id, D>, Abstract<G<E, "v">, Id, D>, Abstract<G<E, "b">, Id, [...D, 0]>> :
+  K extends "proj" ? (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ? Proj<S, I, Abstract<G<E, "x">, Id, D>> : E : E) :
   E;
 
 /** Does bvar D occur loose in E? */
 export type HasVar<E, D extends Nat = []> =
-  ClosedAbove<E, D> extends true ? false :
-  E extends { e: "var"; i: infer I extends Nat } ? (I["length"] extends D["length"] ? true : false) :
-  E extends { e: "app"; f: infer F; a: infer A } ? (HasVar<F, D> extends true ? true : HasVar<A, D>) :
-  E extends { e: "lam" | "pi"; t: infer T; b: infer Bd } ? (HasVar<T, D> extends true ? true : HasVar<Bd, [...D, 0]>) :
-  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ?
-    (HasVar<T, D> extends true ? true : HasVar<W, D> extends true ? true : HasVar<Bd, [...D, 0]>) :
-  E extends { e: "proj"; x: infer X } ? HasVar<X, D> :
+  ClosedAbove<E, D> extends true ? false : HasVarK<G<E, "e">, E, D>;
+type HasVarK<K, E, D extends Nat> =
+  K extends "var" ? (G<E, "i"> extends infer I extends Nat ? (I["length"] extends D["length"] ? true : false) : true) :
+  K extends "app" ? (HasVar<G<E, "f">, D> extends true ? true : HasVar<G<E, "a">, D>) :
+  K extends "lam" | "pi" ? (HasVar<G<E, "t">, D> extends true ? true : HasVar<G<E, "b">, [...D, 0]>) :
+  K extends "let" ? (HasVar<G<E, "t">, D> extends true ? true : HasVar<G<E, "v">, D> extends true ? true : HasVar<G<E, "b">, [...D, 0]>) :
+  K extends "proj" ? HasVar<G<E, "x">, D> :
   false;
 
 // ---------------------------------------------------------------------------
@@ -116,14 +121,15 @@ export type HasVar<E, D extends Nat = []> =
 /** Instantiate universe params Ps := Ls. With no params it is the identity (no traversal). */
 export type InstLevels<E, Ps, Ls> = Ps extends [] ? E : SubstLevels<E, LMap<Ps, Ls>>;
 
-type SubstLevels<E, M> =
-  E extends { e: "sort"; l: infer L } ? Sort<SubstLevel<L, M>> :
-  E extends { e: "const"; n: infer N extends string; ls: infer Ls } ? Const<N, SubstLs<Ls, M>> :
-  E extends { e: "app"; f: infer F; a: infer A } ? App<SubstLevels<F, M>, SubstLevels<A, M>> :
-  E extends { e: "lam"; t: infer T; b: infer Bd } ? Lam<SubstLevels<T, M>, SubstLevels<Bd, M>> :
-  E extends { e: "pi"; t: infer T; b: infer Bd } ? Pi<SubstLevels<T, M>, SubstLevels<Bd, M>> :
-  E extends { e: "let"; t: infer T; v: infer W; b: infer Bd } ? Let<SubstLevels<T, M>, SubstLevels<W, M>, SubstLevels<Bd, M>> :
-  E extends { e: "proj"; s: infer S extends string; i: infer I extends number; x: infer X } ? Proj<S, I, SubstLevels<X, M>> :
+type SubstLevels<E, M> = SubstLevelsK<G<E, "e">, E, M>;
+type SubstLevelsK<K, E, M> =
+  K extends "sort" ? Sort<SubstLevel<G<E, "l">, M>> :
+  K extends "const" ? (G<E, "n"> extends infer N extends string ? Const<N, SubstLs<G<E, "ls">, M>> : E) :
+  K extends "app" ? App<SubstLevels<G<E, "f">, M>, SubstLevels<G<E, "a">, M>> :
+  K extends "lam" ? Lam<SubstLevels<G<E, "t">, M>, SubstLevels<G<E, "b">, M>> :
+  K extends "pi" ? Pi<SubstLevels<G<E, "t">, M>, SubstLevels<G<E, "b">, M>> :
+  K extends "let" ? Let<SubstLevels<G<E, "t">, M>, SubstLevels<G<E, "v">, M>, SubstLevels<G<E, "b">, M>> :
+  K extends "proj" ? (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ? Proj<S, I, SubstLevels<G<E, "x">, M>> : E : E) :
   E;
 
 type SubstLs<Ls, M> = Ls extends [infer L, ...infer Rest] ? [SubstLevel<L, M>, ...SubstLs<Rest, M>] : [];
@@ -133,29 +139,22 @@ type SubstLs<Ls, M> = Ls extends [infer L, ...infer Rest] ? [SubstLevel<L, M>, .
 // assignability check gives up on deeply nested types and may answer "related".
 
 export type Same<A, B> =
-  A extends { e: infer K } ? (B extends { e: K } ? SameK<K, A, B> : false) : false;
+  G<A, "e"> extends infer K ? (Single<K> extends true ? (LitEq<K, G<B, "e">> extends true ? SameK<K, A, B> : false) : false) : false;
+type Single<K> = [K] extends [never] ? false : [K] extends [string] ? (string extends K ? false : true) : false;
 
-// Tags agree; compare fields (dispatch on the tag literal, one structural match per side).
+// Tags agree; compare fields (dispatch on the tag literal; fields by indexed access).
 type SameK<K, A, B> =
-  K extends "app" ?
-    (A extends { f: infer F1; a: infer A1 } ? B extends { f: infer F2; a: infer A2 } ?
-      (IsTrue<Same<F1, F2>> extends true ? Same<A1, A2> : false) : false : false) :
-  K extends "var" ? (A extends { i: infer I } ? B extends { i: infer J } ? NatEq<I, J> : false : false) :
-  K extends "const" ?
-    (A extends { n: infer N1; ls: infer L1 } ? B extends { n: infer N2; ls: infer L2 } ?
-      (IsTrue<LitEq<N1, N2>> extends true ? LvlsSame<L1, L2> : false) : false : false) :
-  K extends "lam" | "pi" ?
-    (A extends { t: infer T1; b: infer B1 } ? B extends { t: infer T2; b: infer B2 } ?
-      (IsTrue<Same<T1, T2>> extends true ? Same<B1, B2> : false) : false : false) :
-  K extends "sort" ? (A extends { l: infer L1 } ? B extends { l: infer L2 } ? LvlSame<L1, L2> : false : false) :
-  K extends "local" ? (A extends { id: infer I } ? B extends { id: infer J } ? LitEq<I, J> : false : false) :
+  K extends "app" ? (IsTrue<Same<G<A, "f">, G<B, "f">>> extends true ? Same<G<A, "a">, G<B, "a">> : false) :
+  K extends "var" ? NatEq<G<A, "i">, G<B, "i">> :
+  K extends "const" ? (IsTrue<LitEq<G<A, "n">, G<B, "n">>> extends true ? LvlsSame<G<A, "ls">, G<B, "ls">> : false) :
+  K extends "lam" | "pi" ? (IsTrue<Same<G<A, "t">, G<B, "t">>> extends true ? Same<G<A, "b">, G<B, "b">> : false) :
+  K extends "sort" ? LvlSame<G<A, "l">, G<B, "l">> :
+  K extends "local" ? LitEq<G<A, "id">, G<B, "id">> :
   K extends "let" ?
-    (A extends { t: infer T1; v: infer V1; b: infer B1 } ? B extends { t: infer T2; v: infer V2; b: infer B2 } ?
-      (IsTrue<Same<T1, T2>> extends true ? (IsTrue<Same<V1, V2>> extends true ? Same<B1, B2> : false) : false) : false : false) :
+    (IsTrue<Same<G<A, "t">, G<B, "t">>> extends true ? (IsTrue<Same<G<A, "v">, G<B, "v">>> extends true ? Same<G<A, "b">, G<B, "b">> : false) : false) :
   K extends "proj" ?
-    (A extends { s: infer S1; i: infer I1; x: infer X1 } ? B extends { s: infer S2; i: infer I2; x: infer X2 } ?
-      (IsTrue<LitEq<S1, S2>> extends true ? (IsTrue<LitEq<I1, I2>> extends true ? Same<X1, X2> : false) : false) : false : false) :
-  K extends "nat" | "str" ? (A extends { v: infer V1 } ? B extends { v: infer V2 } ? LitEq<V1, V2> : false : false) :
+    (IsTrue<LitEq<G<A, "s">, G<B, "s">>> extends true ? (IsTrue<LitEq<G<A, "i">, G<B, "i">>> extends true ? Same<G<A, "x">, G<B, "x">> : false) : false) :
+  K extends "nat" | "str" ? LitEq<G<A, "v">, G<B, "v">> :
   false;
 
 export type LitEq<X, Y> = [X] extends [Y] ? ([Y] extends [X] ? true : false) : false;

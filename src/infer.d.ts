@@ -3,7 +3,7 @@
 
 import type { IsTrue } from "./wf";
 import type { Nat } from "./nat";
-import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, Sort, Pi, Const, Proj } from "./expr";
+import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, Sort, Pi, Const, Proj, G } from "./expr";
 import type { LSucc, LIMax, IsZeroLevel, LevelInScope } from "./level";
 import type { Head, Args, Range } from "./util";
 import type { St, DeclOf, Whnf } from "./whnf";
@@ -15,21 +15,21 @@ export type Err<Msg extends string = string, Data = unknown> = { err: Msg; data:
 // tsc), then a single structural match in the taken branch. A chain of full structural
 // matches costs an inference and an assignability check per failed branch.
 export type Infer<S extends St, N extends Nat, E, O extends boolean> =
-  E extends { e: infer K } ? InferK<S, N, E, O, K> : Err<"malformed expression", E>;
+  InferK<S, N, E, O, G<E, "e">>;
 
 type InferK<S extends St, N extends Nat, E, O extends boolean, K> =
   K extends "app" ? InferApp<S, N, Args<E>, Infer<S, N, Head<E>, O>, O> :
-  K extends "const" ? (E extends { n: infer Nm; ls: infer Ls extends unknown[] } ? InferConst<S, Nm, Ls, O> : never) :
-  K extends "local" ? (E extends { t: infer T } ? T : never) :
-  K extends "lam" ? (E extends { t: infer T; b: infer Bd } ? InferLam<S, N, T, Bd, O> : never) :
-  K extends "pi" ? (E extends { t: infer T; b: infer Bd } ? InferPi<S, N, T, Bd, O> : never) :
+  K extends "const" ? (G<E, "ls"> extends infer Ls extends unknown[] ? InferConst<S, G<E, "n">, Ls, O> : never) :
+  K extends "local" ? G<E, "t"> :
+  K extends "lam" ? InferLam<S, N, G<E, "t">, G<E, "b">, O> :
+  K extends "pi" ? InferPi<S, N, G<E, "t">, G<E, "b">, O> :
   K extends "sort" ?
-    (E extends { l: infer L } ?
+    (G<E, "l"> extends infer L ?
       (O extends true ? Sort<LSucc<L>> :
        IsTrue<LevelInScope<S["us"], L>> extends true ? Sort<LSucc<L>> : Err<"undeclared universe parameter", L>) : never) :
   K extends "var" ? Err<"unexpected bound variable", E> :
-  K extends "let" ? (E extends { t: infer T; v: infer V; b: infer Bd } ? InferLet<S, N, T, V, Bd, O> : never) :
-  K extends "proj" ? (E extends { s: infer SN extends string; i: infer I extends number; x: infer X } ? InferProj<S, N, SN, I, X, O> : never) :
+  K extends "let" ? InferLet<S, N, G<E, "t">, G<E, "v">, G<E, "b">, O> :
+  K extends "proj" ? (G<E, "s"> extends infer SN extends string ? G<E, "i"> extends infer I extends number ? InferProj<S, N, SN, I, G<E, "x">, O> : never : never) :
   K extends "nat" ? LiteralType<S, "Nat"> :
   K extends "str" ? LiteralType<S, "String"> :
   Err<"malformed expression", E>;
@@ -56,7 +56,7 @@ type InferApp<S extends St, N extends Nat, As, FT, O extends boolean> =
 
 type InferAppP<S extends St, N extends Nat, As, FT, Acc extends unknown[], K extends Nat, O extends boolean> =
   As extends [infer A, ...infer R] ?
-    FT extends { e: "pi"; t: infer Dom; b: infer Bd } ?
+    G<FT, "e"> extends "pi" ? G<FT, "t"> extends infer Dom ? G<FT, "b"> extends infer Bd ?
       (O extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
         Infer<S, N, A, false> extends infer AT ?
           AT extends Err ? AT :
@@ -64,7 +64,7 @@ type InferAppP<S extends St, N extends Nat, As, FT, Acc extends unknown[], K ext
             IsTrue<Defeq<S, N, AT, D>> extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
             Err<"application type mismatch", { expected: D; got: AT }>
           : never
-        : never) :
+        : never) : never : never :
     // Not syntactically a Pi: substitute what is pending, then whnf to expose one.
     K extends [] ?
       (Whnf<S, N, FT> extends infer W ? (W extends { e: "pi" } ? InferAppP<S, N, As, W, [], [], O> : Err<"function expected", W>) : never) :

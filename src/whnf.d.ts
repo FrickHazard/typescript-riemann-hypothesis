@@ -6,7 +6,7 @@
 
 import type { IsTrue } from "./wf";
 import type { Nat } from "./nat";
-import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj } from "./expr";
+import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj, G } from "./expr";
 import type { Head, Args, MkApps, Take, Drop, At, NAdd, TakeLast, Range } from "./util";
 import type { NatAdd, NatSub, NatMul, NatDiv, NatMod, NatPow, NatGcd, NatCmp, NatSucc, NatPred } from "./natlit";
 import type { Infer, IsProp } from "./infer";
@@ -41,21 +41,23 @@ export type WhnfCore<S extends St, N extends Nat, E> =
  * whnf_core, reporting "no change" as null. Callers that need to know whether reduction
  * did anything (defeq) test for null instead of comparing the whole term with Same.
  */
-export type WhnfCoreN<S extends St, N extends Nat, E> =
-  E extends { e: "app" } ? WhnfCoreAppN<S, N, Head<E>, Args<E>> :
-  E extends { e: "let"; v: infer V; b: infer Bd } ? WhnfCore<S, N, Inst<Bd, V>> :
-  E extends { e: "proj"; i: infer I extends number; x: infer X } ?
-    (ReduceProj<S, N, I, X> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R>) : never) :
+export type WhnfCoreN<S extends St, N extends Nat, E> = WhnfCoreK<S, N, E, G<E, "e">>;
+type WhnfCoreK<S extends St, N extends Nat, E, K> =
+  K extends "app" ? WhnfCoreAppN<S, N, Head<E>, Args<E>> :
+  K extends "let" ? WhnfCore<S, N, Inst<G<E, "b">, G<E, "v">>> :
+  K extends "proj" ?
+    (G<E, "i"> extends infer I extends number ?
+      (ReduceProj<S, N, I, G<E, "x">> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R>) : never) : null) :
   null;
 
 type WhnfCoreAppN<S extends St, N extends Nat, F0, As extends unknown[]> =
   WhnfCoreN<S, N, F0> extends infer F1 ?
     [F1] extends [null] ?
       // Head already normal.
-      (F0 extends { e: "lam" } ? WhnfCore<S, N, Beta<F0, As>> :
+      (G<F0, "e"> extends "lam" ? WhnfCore<S, N, Beta<F0, As>> :
         ReduceRec<S, N, F0, As> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R>) : never) :
     // Head reduced to F1.
-    F1 extends { e: "lam" } ? WhnfCore<S, N, Beta<F1, As>> : WhnfCore<S, N, MkApps<F1, As>>
+    G<F1, "e"> extends "lam" ? WhnfCore<S, N, Beta<F1, As>> : WhnfCore<S, N, MkApps<F1, As>>
   : never;
 
 /**
@@ -64,14 +66,14 @@ type WhnfCoreAppN<S extends St, N extends Nat, F0, As extends unknown[]> =
  */
 type Beta<F, As extends unknown[], Acc extends unknown[] = [], K extends Nat = []> =
   As extends [infer A, ...infer R] ?
-    (F extends { e: "lam"; b: infer Bd } ? Beta<Bd, R, [A, ...Acc], [...K, 0]> : MkApps<InstMany<F, Acc, K>, As>) :
+    (G<F, "e"> extends "lam" ? Beta<G<F, "b">, R, [A, ...Acc], [...K, 0]> : MkApps<InstMany<F, Acc, K>, As>) :
   InstMany<F, Acc, K>;
 
 // ---------------------------------------------------------------------------
 // whnf: whnf_core, then Nat literal folding, then delta, until stuck.
 
 export type Whnf<S extends St, N extends Nat, E> =
-  E extends { e: "sort" | "pi" | "lam" | "nat" | "str" | "local" } ? E :
+  G<E, "e"> extends "sort" | "pi" | "lam" | "nat" | "str" | "local" ? E :
   WhnfCore<S, N, E> extends infer T1 ?
     ReduceNat<S, N, T1> extends infer V ?
       [V] extends [null] ?
@@ -82,13 +84,13 @@ export type Whnf<S extends St, N extends Nat, E> =
 
 /** Delta: unfold the head constant (definitions and theorems, not opaques). */
 export type Unfold<S extends St, E> =
-  Head<E> extends { e: "const"; n: infer Nm; ls: infer Ls extends unknown[] } ?
-    DeclOf<S, Nm> extends infer D ?
+  Head<E> extends infer H ? G<H, "e"> extends "const" ? G<H, "ls"> extends infer Ls extends unknown[] ?
+    DeclOf<S, G<H, "n">> extends infer D ?
       D extends { kind: "defn" | "thm"; value: infer V; lparams: infer Ps extends unknown[] } ?
         Ls["length"] extends Ps["length"] ? MkApps<InstLevels<V, Ps, Ls>, Args<E>> : null
       : null
     : never
-  : null;
+  : null : null : never;
 
 // ---------------------------------------------------------------------------
 // Projections
@@ -106,14 +108,14 @@ type ReduceProj<S extends St, N extends Nat, I extends number, X> =
 // Recursors (iota) and quotients
 
 type ReduceRec<S extends St, N extends Nat, F, As extends unknown[]> =
-  F extends { e: "const"; n: infer Nm; ls: infer Ls extends unknown[] } ?
+  G<F, "e"> extends "const" ? G<F, "n"> extends infer Nm ? G<F, "ls"> extends infer Ls extends unknown[] ?
     DeclOf<S, Nm> extends infer D ?
       D extends { kind: "quot" } ?
         (Nm extends "Quot.lift" ? ReduceQuot<S, N, As, 5> : Nm extends "Quot.ind" ? ReduceQuot<S, N, As, 4> : null) :
       D extends { kind: "rec" } ? ReduceIndRec<S, N, D, Ls, As> :
       null
     : never
-  : null;
+  : null : null : null;
 
 // Quot.lift f h (Quot.mk r a) ~> f a ; Quot.ind likewise. The function is argument 3.
 type ReduceQuot<S extends St, N extends Nat, As extends unknown[], Mk extends number> =
@@ -239,21 +241,21 @@ type BinOp<Op, X extends string, Y extends string> =
 type BinOps = "Nat.add" | "Nat.sub" | "Nat.mul" | "Nat.div" | "Nat.mod" | "Nat.pow" | "Nat.gcd" | "Nat.beq" | "Nat.ble";
 
 export type ReduceNat<S extends St, N extends Nat, E> =
-  E extends { e: "app"; f: infer F; a: infer Y } ?
-    Head<E> extends { e: "const"; n: infer Op } ?
+  G<E, "e"> extends "app" ? G<E, "f"> extends infer F ? G<E, "a"> extends infer Y ?
+    Head<E> extends infer HE ? G<HE, "e"> extends "const" ? G<HE, "n"> extends infer Op ?
       Args<E>["length"] extends 1 ?
         (Op extends "Nat.succ" ? (NatVal<S, N, Y> extends infer V extends string ? NatLit<NatSucc<V>> : null) : null) :
       Args<E>["length"] extends 2 ?
         (Op extends BinOps ?
-          F extends { e: "app"; a: infer X } ?
+          G<F, "a"> extends infer X ?
             NatVal<S, N, X> extends infer VX extends string ?
               NatVal<S, N, Y> extends infer VY extends string ? BinOp<Op, VX, VY> : null
             : null
           : null
         : null) :
       null
-    : null
-  : null;
+    : null : null : null
+  : null : null : null;
 
 // Only the declarations marked export are exported (a .d.ts module exports all otherwise).
 export {};
