@@ -10,4 +10,8 @@ if ! head -1 "$tsc" | grep -q "limits lifted"; then
 fi
 ulimit -s unlimited
 # A larger young generation: fewer scavenges for the kernel's allocation-heavy work (~4%).
+# TSC_PEAK=1: report the peak resident memory at exit ("tsc peak RSS: N KB", stderr).
+if [ "${TSC_PEAK:-}" = 1 ]; then
+  exec /usr/bin/time -f "tsc peak RSS: %M KB" node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size="${TSC_HEAP_MB:-8192}" "$tsc" "$@"
+fi
 exec node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size="${TSC_HEAP_MB:-8192}" "$tsc" "$@"

@@ -64,6 +64,8 @@ Live progress of the full run: **[PROGRESS.md](PROGRESS.md)** (verified declarat
 
 Reproduce a module check: `node tools/modcheck.mjs proof Init.Core` (needs `npm install`).
 
+**On a 16 GB PC** (the memory goal: every check unit fits one job with a 12 GB heap; it takes longer than with more cores): `node tools/checkall.mjs proof --prune --jobs 1 --heap 12000 --big-heap 12000 --timeout 7200`. Units that time out or run out of memory are bisected down to single declarations; on bigger machines run more `--jobs` with a smaller `--heap` and let the `--big-heap` slot (one at a time) retry the single declarations that need more. Peak memory per unit is recorded in the results (column 6, MB) and summarized in PROGRESS.md.
+
 **The complete, unverified proof source is in git**: `proof/ts` (terms), `proof/ts/*.api.ts` (interfaces) and `proof/check` (one check file per module, asserting `Verified<...>` for every one of the 222,119 declarations). `proof/tsconfig.json` includes all 5,394 check files, so `tools/tsc.sh -p proof` is the single `tsc` call that would verify the whole proof; at today's kernel speed that is hypothetical (days of CPU, more memory than one process has), so the same checks are run module by module.
 
 ## Pipeline artifacts: NDJSON vs TypeScript

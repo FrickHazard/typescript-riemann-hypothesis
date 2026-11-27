@@ -13,14 +13,14 @@ export function parseKey(key, count) {
 export function readResults(text, count) {
   const okR = new Map(), failR = new Map(), last = new Map();
   for (const l of text.split("\n")) {
-    const [k, st, t, , err] = l.split("\t"); if (!k) continue;
-    last.set(k, { st, t: Number(t), err });
+    const [k, st, t, , err, peak, heap] = l.split("\t"); if (!k) continue;
+    last.set(k, { st, t: Number(t), err, peak: peak ? Number(peak) : undefined, heap: heap ? Number(heap) : undefined });
   }
   for (const [k, r] of last) {
     if (k.startsWith("@")) continue;
     const { mod, a, b } = parseKey(k, count);
     const tgt = r.st === "OK" ? okR : failR;
-    (tgt.get(mod) ?? tgt.set(mod, []).get(mod)).push({ a, b, st: r.st, err: r.err, t: r.t });
+    (tgt.get(mod) ?? tgt.set(mod, []).get(mod)).push({ a, b, st: r.st, err: r.err, t: r.t, peak: r.peak, heap: r.heap });
   }
   return { okR, failR, last };
 }

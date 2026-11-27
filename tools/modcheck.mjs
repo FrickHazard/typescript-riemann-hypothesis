@@ -104,5 +104,7 @@ for (const mod of mods) {
     errs.length ? `FAILED (${errs.length} errors)` :
     `CRASHED (exit ${r.status ?? r.signal}): ${all.filter(Boolean).slice(-2).join(" | ").slice(0, 200)}`;
   console.log(`  tsc: ${verdict} in ${((Date.now() - t) / 1000).toFixed(1)}s`);
+  const peak = all.find((l) => l.startsWith("tsc peak RSS:"));
+  if (peak) console.log(`  ${peak}`);
   for (const e of errs.slice(0, 5)) console.log("   ", e.replace(/^.*error TS\d+: /, "").slice(0, 220));
 }

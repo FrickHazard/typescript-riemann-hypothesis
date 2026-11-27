@@ -32,6 +32,16 @@ console.log(`open failures: ${open.length} ranges, ${singles.length} of them sin
 for (const f of singles.slice(0, 15)) console.log(`  ${f.x}#${f.a} ${m[f.x].decls[f.a]}: ${f.st} ${f.t}s ${(f.err ?? "").slice(0, 120)}`);
 for (const f of open.filter((f) => f.b - f.a > 1).slice(0, 10)) console.log(`  ${f.x}#${f.a}-${f.b}: ${f.st} ${f.t}s ${(f.err ?? "").slice(0, 120)}`);
 
+// Memory: the goal is that every unit fits a 16 GB PC (one job with a 12 GB heap).
+function memLine() {
+  let max = 0, maxK = "", over6 = 0, n = 0;
+  for (const l of text.split("\n")) {
+    const c = l.split("\t"); if (c[1] !== "OK" || !c[5]) continue;
+    const p = Number(c[5]); n++; if (p > max) { max = p; maxK = c[0]; } if (p > 6144) over6++;
+  }
+  return n ? `Memory (goal: every unit within a 16 GB PC, i.e. one job with a 12 GB heap): largest verified unit so far ${(max / 1024).toFixed(1)} GB peak (\`${maxK}\`); ${over6} of ${n} measured units above 6 GB.` : "Memory: no peak measurements yet.";
+}
+
 // --md FILE: write the progress statement (PROGRESS.md): overall and per part of the proof
 // (Lean core, Mathlib and its dependencies, the Riemann Hypothesis development), with an
 // estimate of the remaining check time from the time per declaration so far.
@@ -49,7 +59,7 @@ if (mi >= 0) {
     const [k, st, t] = l.split("\t"); if (!k || k.startsWith("@") || st !== "OK") continue;
     const mod = k.includes("#") ? k.slice(0, k.lastIndexOf("#")) : k; const e = g.get(group(mod)); if (e) e.secs += Number(t);
   }
-  const commit = (RES.match(/results\.([0-9a-f]+)\.tsv$/) ?? [])[1] ?? "?";
+  const commit = (RES.match(/results\.(k?[0-9a-f]+)\.tsv$/) ?? [])[1] ?? "?";
   const jobs = Number(process.env.JOBS ?? 4);
   let remCore = 0;
   const rows = [...g].map(([name, e]) => {
@@ -71,6 +81,8 @@ if (mi >= 0) {
     ...rows,
     "",
     `Rough remaining check time at those rates: ${(remCore / 3600).toFixed(0)} core-hours (${(remCore / 3600 / jobs).toFixed(0)} h at ${jobs} jobs). It is an underestimate while the heaviest declarations (Riemann Hypothesis development) are mostly unchecked: units are checked cheapest first.`,
+    "",
+    memLine(),
     "",
     `Open failures: ${open.length} ranges, ${singles.length} single declarations that time out or run out of memory on their own (the kernel worklist). Heavy ranges are bisected automatically.`,
     ...singles.slice(0, 20).map((f) => `- \`${m[f.x].decls[f.a]}\` (${f.x}#${f.a}): ${f.st} after ${f.t}s`),

@@ -32,12 +32,19 @@ const CHUNK = Number(opt("--chunk", 120));
 // Single declarations get a longer timeout (they cannot be split further).
 const SINGLE_TIMEOUT = Number(opt("--single-timeout", 4 * Number(opt("--timeout", 7200))));
 const RETRY_SINGLES = args.includes("--retry-singles");
+// Memory budget. Units run with --heap; a single declaration that crashes (out of memory)
+// with it is retried once with --big-heap (default 12000 MB: what one job gets on a 16 GB
+// PC), one at a time, in a slot of its own next to the --jobs normal ones. Peak memory of
+// every unit is recorded (results column 6, MB; column 7: the heap it ran with).
+const BIG_HEAP = Number(opt("--big-heap", 12000));
 // --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
 const PRUNE = args.includes("--prune") ? ["--prune"] : [];
 const REPO = resolve(new URL("..", import.meta.url).pathname);
 const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
 import { execFileSync } from "node:child_process";
-const commit = execFileSync("git", ["-C", REPO, "rev-parse", "--short=12", "HEAD"], { encoding: "utf8" }).trim();
+// Verdicts belong to the kernel: results are named by the git hash of src/ (the kernel's
+// tree), so commits that change only tools or docs continue the same run.
+const commit = "k" + execFileSync("git", ["-C", REPO, "rev-parse", "--short=12", "HEAD:src"], { encoding: "utf8" }).trim();
 const dirty = execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", "src"], { encoding: "utf8" }).trim();
 if (dirty) { console.error(`kernel (src/) has uncommitted changes; refusing to record verdicts:\n${dirty}`); process.exit(2); }
 const results = resolve(opt("--results", join(PROOF, `results.${commit}.tsv`)));
@@ -65,6 +72,7 @@ const unitFor = (x, a, b) => {
   return { key: whole ? x : `${x}#${a}-${b}`, mod: x, a, b, args: whole ? [] : ["--range", `${a}:${b}`], decls: b - a, cost: cost(x) };
 };
 let skippedSingles = 0;
+const bigQ = [];
 for (const x of Object.keys(m)) {
   const n = count(x);
   if (n === 0) continue;
@@ -75,7 +83,13 @@ for (const x of Object.keys(m)) {
       let size = CHUNK;
       for (const f of fails) if (f.a <= a && a < f.b) size = Math.min(size, Math.max(1, Math.floor((f.b - f.a) / 2)));
       const b = Math.min(g.b, a + size);
-      if (b - a === 1 && fails.some((f) => f.a === a && f.b === a + 1) && !RETRY_SINGLES) { skippedSingles++; a = b; continue; }
+      const f1 = fails.find((f) => f.a === a && f.b === a + 1);
+      if (b - a === 1 && f1 && !RETRY_SINGLES) {
+        // Crashed (out of memory) with the normal heap only: give it the big heap.
+        if (f1.st === "CRASH" && (f1.heap ?? 0) < BIG_HEAP) bigQ.push({ ...unitFor(x, a, b), heap: BIG_HEAP });
+        else skippedSingles++;
+        a = b; continue;
+      }
       units.push(unitFor(x, a, b));
       a = b;
     }
@@ -91,14 +105,26 @@ console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsL
 
 let next = 0, done = 0, okNow = 0, bad = 0;
 const t0 = Date.now();
+let normalLeft = JOBS;
 function run() {
-  if (next >= todo.length) return Promise.resolve();
-  const u = todo[next++], mod = u.key;
+  if (next >= todo.length) { normalLeft--; return Promise.resolve(); }
+  return check(todo[next++]).then(run);
+}
+// The big-heap slot: single declarations that ran out of memory with the normal heap.
+async function runBig() {
+  for (;;) {
+    if (bigQ.length) { await check(bigQ.shift()); continue; }
+    if (normalLeft <= 0) return;
+    await new Promise((r) => setTimeout(r, 20000));
+  }
+}
+function check(u) {
+  const mod = u.key, heap = String(u.heap ?? HEAP);
   return new Promise((res) => {
     const t = Date.now();
     const p = u.tsconfig ?
-      spawn(join(REPO, "tools/tsc.sh"), ["-p", u.tsconfig], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true }) :
-      spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE], { env: { ...process.env, TSC_HEAP_MB: HEAP }, detached: true });
+      spawn(join(REPO, "tools/tsc.sh"), ["-p", u.tsconfig], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true }) :
+      spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true });
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     // Kill the whole process group on timeout: modcheck and the tsc it started.
@@ -109,10 +135,16 @@ function run() {
       const status = sig ? "TIMEOUT" : u.tsconfig ? (code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH") :
         out.includes("OK, all verified") ? "OK" : out.includes("FAILED") ? "FAILED" : "CRASH";
       const err = status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
-      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err}\n`);
+      const pk = out.match(/tsc peak RSS: (\d+) KB/);
+      const peakMB = pk ? Math.round(Number(pk[1]) / 1024) : "";
+      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\n`);
       done++; if (status === "OK") okNow++; else bad++;
       // Too heavy as one unit: bisect, and check the halves next (piecewise down to
       // single declarations).
+      if (status === "CRASH" && u.mod && u.decls === 1 && Number(heap) < BIG_HEAP) {
+        bigQ.push({ ...u, heap: BIG_HEAP });
+        console.error(`  ${mod}: retry with ${BIG_HEAP} MB heap`);
+      }
       if ((status === "TIMEOUT" || status === "CRASH") && u.mod && u.decls > 1) {
         const mid = u.a + Math.floor(u.decls / 2);
         todo.splice(next, 0, unitFor(u.mod, u.a, mid), unitFor(u.mod, mid, u.b));
@@ -120,9 +152,9 @@ function run() {
       }
       if (done % 50 === 0 || status !== "OK")
         console.error(`[${((Date.now() - t0) / 60000).toFixed(1)} min] ${done}/${todo.length} checked (${okNow} OK, ${bad} not): ${mod} ${status} ${secs}s ${err.slice(0, 120)}`);
-      res(run());
+      res();
     });
   });
 }
-await Promise.all(Array.from({ length: JOBS }, run));
+await Promise.all([...Array.from({ length: JOBS }, run), runBig()]);
 console.error(`done: ${okNow} OK, ${bad} not OK of ${todo.length} in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
