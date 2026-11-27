@@ -240,22 +240,21 @@ type BinOp<Op, X extends string, Y extends string> =
 
 type BinOps = "Nat.add" | "Nat.sub" | "Nat.mul" | "Nat.div" | "Nat.mod" | "Nat.pow" | "Nat.gcd" | "Nat.beq" | "Nat.ble";
 
+// By shape, without building the argument list: Nat.succ y, or op x y (a constant head
+// applied to exactly one or two arguments). Called on every application in whnf.
 export type ReduceNat<S extends St, N extends Nat, E> =
-  G<E, "e"> extends "app" ? G<E, "f"> extends infer F ? G<E, "a"> extends infer Y ?
-    Head<E> extends infer HE ? G<HE, "e"> extends "const" ? G<HE, "n"> extends infer Op ?
-      Args<E>["length"] extends 1 ?
-        (Op extends "Nat.succ" ? (NatVal<S, N, Y> extends infer V extends string ? NatLit<NatSucc<V>> : null) : null) :
-      Args<E>["length"] extends 2 ?
+  G<E, "e"> extends "app" ? G<E, "f"> extends infer F ?
+    G<F, "e"> extends "const" ?
+      (G<F, "n"> extends "Nat.succ" ? (NatVal<S, N, G<E, "a">> extends infer V extends string ? NatLit<NatSucc<V>> : null) : null) :
+    G<F, "e"> extends "app" ? G<F, "f"> extends infer H ?
+      (G<H, "e"> extends "const" ? G<H, "n"> extends infer Op ?
         (Op extends BinOps ?
-          G<F, "a"> extends infer X ?
-            NatVal<S, N, X> extends infer VX extends string ?
-              NatVal<S, N, Y> extends infer VY extends string ? BinOp<Op, VX, VY> : null
-            : null
+          NatVal<S, N, G<F, "a">> extends infer VX extends string ?
+            NatVal<S, N, G<E, "a">> extends infer VY extends string ? BinOp<Op, VX, VY> : null
           : null
-        : null) :
-      null
-    : null : null : null
-  : null : null : null;
+        : null) : null : null) : null :
+    null : null
+  : null;
 
 // Only the declarations marked export are exported (a .d.ts module exports all otherwise).
 export {};
