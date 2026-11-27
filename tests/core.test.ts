@@ -61,6 +61,23 @@ export type Tests = [
   // let
   Expect<Equal<CheckEnv<[...Base, Defn<"l", [], CNat, Let<CNat, Const<"two">, Add<B<0>, B<0>>>>,
     Thm<"l4", [], Eq<L2, CNat, Const<"l">, Const<"four">>, Refl<L2, CNat, Const<"four">>>]>, true>>,
+  // the body's type mentions the let variable: the value is substituted back into it
+  Expect<Equal<CheckEnv<[...Base, Defn<"lt", [], Pi<CNat, CNat>, Let<Sort<L2>, CNat, Lam<B<0>, B<0>>>>]>, true>>,
+  Expect<Equal<CheckEnv<[...Base, Thm<"lr", [], Eq<L2, CNat, Const<"two">, Const<"two">>, Let<CNat, Const<"two">, Refl<L2, CNat, B<0>>>>]>, true>>,
+  // checking the body needs the let variable unfolded inside an argument (zeta-delta in defeq)
+  Expect<Equal<CheckEnv<[...Base, Thm<"lz", [], Eq<L2, CNat, Const<"two">, Const<"two">>,
+    Let<Pi<CNat, CNat>, Lam<CNat, B<0>>,
+      App<Lam<Eq<L2, CNat, App<B<0>, Const<"two">>, Const<"two">>, B<0>>, Refl<L2, CNat, Const<"two">>>>>]>, true>>,
+  // nested lets, the inner value mentioning the outer variable
+  Expect<Equal<CheckEnv<[...Base, Thm<"ln", [], Eq<L2, CNat, Const<"two">, Const<"two">>,
+    Let<CNat, Const<"two">, Let<CNat, B<0>, Refl<L2, CNat, B<0>>>>>]>, true>>,
+  // a let does not make different values equal
+  Expect<Fails<CheckEnv<[...Base, Thm<"lbad", [], Eq<L2, CNat, Const<"two">, Const<"four">>, Let<CNat, Const<"two">, Refl<L2, CNat, B<0>>>>]>, "declaration type mismatch">>,
+  Expect<Fails<CheckEnv<[...Base, Thm<"lbad2", [], Eq<L2, CNat, Const<"two">, Const<"two">>,
+    Let<Pi<CNat, CNat>, Lam<CNat, Const<"four">>,
+      App<Lam<Eq<L2, CNat, App<B<0>, Const<"two">>, Const<"two">>, B<0>>, Refl<L2, CNat, Const<"two">>>>>]>, "application type mismatch">>,
+  // the let value is checked against its declared type
+  Expect<Fails<CheckEnv<[...Base, Defn<"lv", [], CNat, Let<CNat, Const<"CNat">, Const<"two">>>]>, "let value type mismatch">>,
 
   // proof irrelevance: p = q for p q : P : Prop
   Expect<Equal<CheckEnv<[...Base, ...PropAx,

@@ -39,6 +39,28 @@ export type WFTests = [
   Expect<Equal<WF<Const<"P" | "Q">>, false>>,
   Expect<Equal<WF<Const<string>>, false>>,
   Expect<Equal<WF<Const<`P${string}`>>, false>>,
+  // unions of nodes are caught where their members differ, however deep
+  Expect<Equal<WF<App<Const<"P">, Const<"P">> | App<Const<"P">, Const<"Q">>>, false>>,
+  Expect<Equal<WF<Lam<Prop, App<Const<"P">, B<0>>> | Lam<Prop, App<Const<"P">, Const<"P">>>>, false>>,
+  Expect<Equal<WF<Lam<Prop, B<0>> | Lam<Prop, B<1>>>, false>>,
+  Expect<Equal<WF<B<0> | B<1>>, false>>,
+  Expect<Equal<WF<Const<"P"> | Sort<LZero>>, false>>,
+  Expect<Equal<WF<App<Const<"P">, Const<"P">> | Lam<Prop, B<0>>>, false>>,
+  Expect<Equal<WF<Sort<LZero> | Sort<LNum<1>>>, false>>,
+  // intersections of different nodes
+  Expect<Equal<WF<App<Const<"P">, Const<"P">> & App<Const<"P">, Const<"Q">>>, false>>,
+  Expect<Equal<WF<App<Const<"P">, Const<"P">> & { f: any }>, false>>,
+  // any, never or a non-term below an honest-looking node
+  Expect<Equal<WF<App<Const<"P">, any>>, false>>,
+  Expect<Equal<WF<App<never, Const<"P">>>, false>>,
+  Expect<Equal<WF<App<Const<"P">, "P">>, false>>,
+  Expect<Equal<WF<Lam<Prop, unknown>>, false>>,
+  // optional or index-signature fields
+  Expect<Equal<WF<{ e: "app"; f?: Const<"P">; a: Const<"P">; r: []; h: false }>, false>>,
+  Expect<Equal<WF<App<Const<"P">, Const<"P">> & { [k: string]: unknown }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: any; h: false }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: boolean }>, false>>,
+  Expect<Equal<WF<App<App<Const<"P">, Const<"P">>, Lam<Prop, B<0>>>>, true>>,
   // a universe parameter named "" (the empty name)
   Expect<Bad<CheckEnv<[Axiom<"a", [""], Sort<LParam<"">>>]>>>,
   // Nat literals: canonical decimal only

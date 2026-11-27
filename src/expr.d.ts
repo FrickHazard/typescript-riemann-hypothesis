@@ -15,6 +15,14 @@ import type { LMap, SubstLevel } from "./level";
 // show nothing in it can change. A node without them is treated as "anything may occur".
 export type BVar<I extends Nat> = { e: "var"; i: I; r: [...I, 0]; h: false };
 export type Local<Id extends number, T> = { e: "local"; id: Id; t: T; r: []; h: true };
+/**
+ * A let-bound local: a local that also carries its value, as Lean 4's kernel opens `let`
+ * (a let-declaration in the local context). Weak-head reduction unfolds it (zeta-delta,
+ * whnf_core's whnf_fvar); everything else treats it as the local it is, so a let body is
+ * checked with the small local in place of the value instead of a copy of the value at
+ * every occurrence.
+ */
+export type LetLocal<Id extends number, T, V> = { e: "local"; id: Id; t: T; v: V; r: []; h: true };
 export type Sort<L> = { e: "sort"; l: L; r: []; h: false };
 export type Const<N extends string, Ls extends unknown[] = []> = { e: "const"; n: N; ls: Ls; r: []; h: false };
 export type App<F, A> = { e: "app"; f: F; a: A; r: Max<R<F>, R<A>>; h: Or<H<F>, H<A>> };

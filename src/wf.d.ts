@@ -11,9 +11,10 @@
 //     distribute over unions, so such inputs would not be terms at all;
 //   - name a universe parameter with something that is not a non-empty literal string;
 //   - write a Nat literal other than in canonical decimal.
-// Each check is memoized by tsc per node, so this is linear in the size of the term DAG.
+// Each check is memoized by tsc per node and compares only small types, so this is linear
+// in the size of the term DAG.
 
-import type { BVar, Sort, Const, App, Lam, Pi, Let, Proj, NatLit, StrLit } from "./expr";
+import type { BVar, Sort, Const, App, Lam, Pi, Let, Proj, NatLit, StrLit, G } from "./expr";
 import type { LZero, LSucc, LMax, LIMax, LParam } from "./level";
 import type { NatNorm } from "./natlit";
 
@@ -67,26 +68,42 @@ export type WFLevels<Ls> =
 // ---------------------------------------------------------------------------
 // Terms
 
-export type WF<E> =
-  IsTrue<Single<E>> extends true ? (E extends { e: infer K } ? (IsTrue<Single<K>> extends true ? WFK<K, E> : false) : false) : false;
+// Field by field, never comparing a whole term: tsc's identity and assignability checks
+// walk a term's whole sub-DAG on each call, so comparing every node with its constructor
+// instance (or testing it for a union) was quadratic in the term size. A node E of kind K
+// is the constructor instance C built from E's own fields when E has exactly C's keys and
+// C's cached facts r and h (small types: a unary Nat and a boolean). Its other fields are
+// C's by construction. A `never` or `any` node has no literal kind. A union of nodes is
+// rejected where its members first differ: at a literal leaf (a kind, name, index, value
+// or universe level), where the union is not Single; members that never differ are the
+// same term.
+export type WF<E> = G<E, "e"> extends infer K ? (IsTrue<LitStr<K>> extends true ? WFK<K, E> : false) : false;
+
+type NodeIs<E, C> =
+  IsTrue<Ident<keyof E, keyof C>> extends true ?
+    IsTrue<Ident<G<E, "r">, G<C, "r">>> extends true ? Ident<G<E, "h">, G<C, "h">> : false
+  : false;
 
 type WFK<K, E> =
-  K extends "app" ? (E extends { f: infer F; a: infer A } ? And<Ident<E, App<F, A>>, And<WF<F>, WF<A>>> : false) :
-  K extends "var" ? (E extends { i: infer I } ? (I extends 0[] ? (number extends I["length"] ? false : Ident<E, BVar<I>>) : false) : false) :
+  K extends "app" ? And<NodeIs<E, App<G<E, "f">, G<E, "a">>>, And<WF<G<E, "f">>, WF<G<E, "a">>>> :
+  K extends "var" ?
+    (G<E, "i"> extends infer I extends 0[] ?
+      (IsTrue<Single<I>> extends true ? (number extends I["length"] ? false : NodeIs<E, BVar<I>>) : false) : false) :
   K extends "const" ?
-    (E extends { n: infer N extends string; ls: infer Ls extends unknown[] } ?
-      And<Ident<E, Const<N, Ls>>, And<LitStr<N>, WFLevels<Ls>>> : false) :
-  K extends "lam" ? (E extends { t: infer T; b: infer Bd } ? And<Ident<E, Lam<T, Bd>>, And<WF<T>, WF<Bd>>> : false) :
-  K extends "pi" ? (E extends { t: infer T; b: infer Bd } ? And<Ident<E, Pi<T, Bd>>, And<WF<T>, WF<Bd>>> : false) :
-  K extends "sort" ? (E extends { l: infer L } ? And<Ident<E, Sort<L>>, WFLevel<L>> : false) :
+    (G<E, "n"> extends infer N extends string ? G<E, "ls"> extends infer Ls extends unknown[] ?
+      And<NodeIs<E, Const<N, Ls>>, And<LitStr<N>, WFLevels<Ls>>> : false : false) :
+  K extends "lam" ? And<NodeIs<E, Lam<G<E, "t">, G<E, "b">>>, And<WF<G<E, "t">>, WF<G<E, "b">>>> :
+  K extends "pi" ? And<NodeIs<E, Pi<G<E, "t">, G<E, "b">>>, And<WF<G<E, "t">>, WF<G<E, "b">>>> :
+  K extends "sort" ? And<NodeIs<E, Sort<G<E, "l">>>, WFLevel<G<E, "l">>> :
   K extends "let" ?
-    (E extends { t: infer T; v: infer V; b: infer Bd } ? And<Ident<E, Let<T, V, Bd>>, And<WF<T>, And<WF<V>, WF<Bd>>>> : false) :
+    And<NodeIs<E, Let<G<E, "t">, G<E, "v">, G<E, "b">>>, And<WF<G<E, "t">>, And<WF<G<E, "v">>, WF<G<E, "b">>>>> :
   K extends "proj" ?
-    (E extends { s: infer S extends string; i: infer I extends number; x: infer X } ?
-      And<Ident<E, Proj<S, I, X>>, And<LitStr<S>, And<LitNat<I>, WF<X>>>> : false) :
+    (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ?
+      And<NodeIs<E, Proj<S, I, G<E, "x">>>, And<LitStr<S>, And<LitNat<I>, WF<G<E, "x">>>>> : false : false) :
   K extends "nat" ?
-    (E extends { v: infer V extends string } ? And<Ident<E, NatLit<V>>, And<LitStr<V>, (V extends NatNorm<V> ? true : false)>> : false) :
-  K extends "str" ? (E extends { v: infer V extends string } ? And<Ident<E, StrLit<V>>, LitStr<V>> : false) :
+    (G<E, "v"> extends infer V extends string ?
+      And<NodeIs<E, NatLit<V>>, And<LitStr<V>, (V extends NatNorm<V> ? true : false)>> : false) :
+  K extends "str" ? (G<E, "v"> extends infer V extends string ? And<NodeIs<E, StrLit<V>>, LitStr<V>> : false) :
   // "local" and anything else: not an input term
   false;
 

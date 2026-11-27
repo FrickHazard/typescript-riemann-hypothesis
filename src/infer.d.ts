@@ -3,7 +3,7 @@
 
 import type { IsTrue } from "./wf";
 import type { Nat } from "./nat";
-import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, Sort, Pi, Const, Proj, G } from "./expr";
+import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, LetLocal, Sort, Pi, Const, Proj, G } from "./expr";
 import type { LSucc, LIMax, IsZeroLevel, LevelInScope } from "./level";
 import type { Head, Args, Range, Drop } from "./util";
 import type { St, DeclOf, Whnf } from "./whnf";
@@ -109,7 +109,12 @@ type InferLet<S extends St, N extends Nat, T, V, Bd, O extends boolean> =
         IsTrue<Defeq<S, N, VT, T>> extends true ? null : Err<"let value type mismatch", { expected: T; got: VT }>
       : never
     : never) extends infer C ?
-    C extends Err ? C : Infer<S, N, Inst<Bd, V>, O>
+    // The body with a let-bound local for the value (Lean 4's kernel: a let-declaration in
+    // the local context), then the value substituted back into the body's type only.
+    C extends Err ? C :
+    Infer<S, [...N, 0], Inst<Bd, LetLocal<N["length"], T, V>>, O> extends infer BT ?
+      BT extends Err ? BT : Inst<Abstract<BT, N["length"]>, V>
+    : never
   : never;
 
 type LiteralType<S extends St, Nm extends string> =

@@ -57,6 +57,8 @@ export type WhnfCoreN<S extends St, N extends Nat, E, C extends boolean = false>
 type WhnfCoreK<S extends St, N extends Nat, E, K, C extends boolean> =
   K extends "app" ? WhnfCoreAppN<S, N, Head<E>, Args<E>, C> :
   K extends "let" ? WhnfCore<S, N, Inst<G<E, "b">, G<E, "v">>, C> :
+  // zeta-delta: a let-bound local unfolds to its value
+  K extends "local" ? ("v" extends keyof E ? WhnfCore<S, N, G<E, "v">, C> : null) :
   K extends "proj" ?
     (G<E, "i"> extends infer I extends number ?
       (ReduceProj<S, N, I, G<E, "x">, C> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R, C>) : never) : null) :
@@ -85,7 +87,8 @@ type Beta<F, As extends unknown[], K extends Nat = []> =
 // whnf: whnf_core, then Nat literal folding, then delta, until stuck.
 
 export type Whnf<S extends St, N extends Nat, E> =
-  G<E, "e"> extends "sort" | "pi" | "lam" | "nat" | "str" | "local" ? E :
+  G<E, "e"> extends "sort" | "pi" | "lam" | "nat" | "str" ? E :
+  G<E, "e"> extends "local" ? ("v" extends keyof E ? Whnf<S, N, G<E, "v">> : E) :
   WhnfCore<S, N, E> extends infer T1 ?
     ReduceNat<S, N, T1> extends infer V ?
       [V] extends [null] ?
