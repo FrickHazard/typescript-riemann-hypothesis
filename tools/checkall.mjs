@@ -19,10 +19,10 @@
 // first error. A module already recorded as OK is skipped, so rerunning continues; failed,
 // timed-out or crashed modules are retried.
 
-import { readFileSync, appendFileSync, existsSync } from "node:fs";
+import { readFileSync, appendFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
-import { readResults, gaps } from "./ranges.mjs";
+import { readResults, gaps, union } from "./ranges.mjs";
 
 const args = process.argv.slice(2);
 const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : d; };
@@ -53,6 +53,25 @@ const count = (x) => m[x]?.decls.length ?? 0;
 const R = existsSync(results) ? readResults(readFileSync(results, "utf8"), count) : { okR: new Map(), failR: new Map(), last: new Map() };
 const ok = new Set([...R.last].filter(([, r]) => r.st === "OK").map(([k]) => k));
 
+// Order of work, from the results of earlier kernels (the other results.k*.tsv; --no-prior
+// ignores them): first what failed there (what a new kernel is usually made for), then what
+// no kernel has checked yet (where new failures come from), then what an earlier kernel
+// already verified. Only this kernel's own results count as verified: earlier ones only
+// order the work, so a final verdict is still one kernel's over the whole proof.
+const prior = { ok: new Map(), fail: new Map() };
+if (!args.includes("--no-prior")) {
+  for (const f of readdirSync(PROOF).filter((f) => /^results\.k[0-9a-f]+\.tsv$/.test(f) && join(PROOF, f) !== results)) {
+    const P = readResults(readFileSync(join(PROOF, f), "utf8"), count);
+    for (const [x, iv] of P.okR) (prior.ok.get(x) ?? prior.ok.set(x, []).get(x)).push(...iv);
+    for (const [x, iv] of P.failR) (prior.fail.get(x) ?? prior.fail.set(x, []).get(x)).push(...iv.filter((f) => f.st === "TIMEOUT" || f.st === "CRASH"));
+  }
+  for (const [x, iv] of prior.ok) prior.ok.set(x, union(iv));
+}
+const overlaps = (iv, a, b) => (iv ?? []).some((f) => f.a < b && a < f.b);
+const covers = (iv, a, b) => (iv ?? []).some((f) => f.a <= a && b <= f.b);
+/** 0: failed with an earlier kernel; 1: never checked; 2: verified by an earlier kernel. */
+const priority = (x, a, b) => overlaps(prior.fail.get(x), a, b) ? 0 : covers(prior.ok.get(x), a, b) ? 2 : 1;
+
 // Cost: bytes of the interfaces in the transitive closure plus the module itself.
 const memo = new Map();
 const clo = (x) => { if (memo.has(x)) return memo.get(x); const s = new Set(); for (const u of m[x].uses) { s.add(u); for (const v of clo(u)) s.add(v); } memo.set(x, s); return s; };
@@ -69,7 +88,7 @@ if (!ok.has("@names")) units.push({ key: "@names", tsconfig: join(PROOF, "names.
 // --retry-singles (it is a kernel worklist item, not a scheduling problem).
 const unitFor = (x, a, b) => {
   const n = count(x), whole = a === 0 && b === n;
-  return { key: whole ? x : `${x}#${a}-${b}`, mod: x, a, b, args: whole ? [] : ["--range", `${a}:${b}`], decls: b - a, cost: cost(x) };
+  return { key: whole ? x : `${x}#${a}-${b}`, mod: x, a, b, args: whole ? [] : ["--range", `${a}:${b}`], decls: b - a, cost: cost(x), pri: priority(x, a, b) };
 };
 let skippedSingles = 0;
 const bigQ = [];
@@ -92,7 +111,11 @@ for (const x of Object.keys(m)) {
       // largest allowed size here: CHUNK, halved below any failed range containing a
       let size = CHUNK;
       for (const f of fails) if (f.a <= a && a < f.b) size = Math.min(size, Math.max(1, Math.floor((f.b - f.a) / 2)));
-      const b = Math.min(g.b, a + size);
+      // an earlier kernel's failures: start at the size they were bisected to there
+      for (const f of prior.fail.get(x) ?? []) if (f.a <= a && a < f.b) size = Math.min(size, f.b - f.a);
+      // nor run into one: a unit ends where an earlier kernel's failed range starts or ends
+      let b = Math.min(g.b, a + size);
+      for (const f of prior.fail.get(x) ?? []) for (const c of [f.a, f.b]) if (a < c && c < b) b = c;
       const f1 = fails.find((f) => f.a === a && f.b === a + 1);
       if (b - a === 1 && f1 && !RETRY_SINGLES) {
         const nx = nextStage(f1);
@@ -105,10 +128,12 @@ for (const x of Object.keys(m)) {
   }
 }
 // --plan MODULE: print that module's units and exit.
-if (opt("--plan")) { for (const u of units.filter((u) => u.mod === opt("--plan"))) console.log(u.key); process.exit(0); }
-units.sort((a, b) => a.cost - b.cost || (a.key < b.key ? -1 : 1));
+if (opt("--plan")) { for (const u of units.filter((u) => u.mod === opt("--plan"))) console.log(`${u.key}\tpriority ${u.pri}`); process.exit(0); }
+units.sort((a, b) => (a.pri ?? -1) - (b.pri ?? -1) || a.cost - b.cost || (a.key < b.key ? -1 : 1));
 const todo = units;
 const modsLeft = new Set(units.filter((u) => u.mod).map((u) => u.mod)).size;
+const byPri = [0, 1, 2].map((p) => units.filter((u) => u.pri === p).length);
+console.error(`order: ${byPri[0]} units that failed with an earlier kernel, ${byPri[1]} never checked, ${byPri[2]} verified by an earlier kernel`);
 console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} without unchecked ranges, ${todo.length} units (<= ${CHUNK} declarations) to check, ${JOBS} at a time` +
   (skippedSingles ? `; ${skippedSingles} single declarations that failed before skipped (--retry-singles)` : ""));
 
