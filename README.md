@@ -171,6 +171,16 @@ TSC_HEAP_MB=12000 node tools/batch.mjs run ../rh-ts --size 300 --count 40 --thm-
 - **Original published build**: [JackMcCarthy/riemann-hypothesis-build](https://huggingface.co/datasets/JackMcCarthy/riemann-hypothesis-build/tree/9036e64326acf4acfae159b96664e9708445c1d1) on Hugging Face (Lean 4.33.1 source).
 - **Independent checks already run by that project**: `lake comparator` checks `Main` proves exactly the statements in `Challenge.lean` with only `propext`, `Quot.sound`, `Classical.choice`, and that Lean's kernel and [nanoda](https://github.com/ammkrn/nanoda_lib) accept it.
 
+## To do once the full proof is checked: a committed check plan for plain `tsc -b`
+
+Today `tools/checkall.mjs` decides at run time how to split the proof into tsc runs (ranges of a module's declarations, bisected when too heavy; bigger heap and cheap projections for single heavy declarations), and `tools/modcheck.mjs` generates each unit's check file and tsconfig under `proof/check/`. The export (`proof/ts/`) is never changed. To let a user verify with `tsc -b` alone:
+
+1. **Plan file** (TSV, committed): every unit as module, declaration range, heap, conversion strategy.
+2. **Generated from the plan**: each unit's `.check.ts` + `tsconfig.json`, and a root `tsconfig.json` whose `references` list them all, so one `tsc -b` (patched TypeScript, large stack and heap via `tools/tsc.sh -b` or `NODE_OPTIONS`) checks everything. Units are independent: each checks its declarations against the unchanged module files.
+3. **Initial plan from static size estimates** (module bytes, term DAG size, nested lets), **refined by measured cost**: a run records time and peak memory per unit, bisects what is too heavy, merges light neighbours (each tsc process pays a fixed environment-loading cost), and writes the result back to the plan. Size alone predicts cost badly (IsTensorClass.mk has a small type and needed 12 GB+; many large proofs check in seconds), so the committed plan is the measured one. Recalibrate when a kernel change shifts costs.
+4. **Coverage checked by tsc itself**: a wrong split can only make checks slower or run out of memory, never make something false verify; the risk is a declaration in no unit, which would never be checked. A generated file should assert, for each module, that its declaration names are exactly the union of its units' ranges, so the user's `tsc -b` checks coverage too.
+5. **To verify first**: that `tsc -b` frees each project's checker memory between projects (our runs use one process per unit; if memory builds up, fall back to a script running `tsc -p` per project), and how TypeScript 6 wants composite projects that only check (declaration-only output and `.tsbuildinfo`, which also makes an interrupted `tsc -b` resumable). `tools/lean2ts-split.mjs` (one export as a chain of `tsc -b` projects) is the earlier version of this idea.
+
 ## Future work: compressing proofs in the hook
 
 Today the hook (`tools/lean2ts.mjs` and the project generators) is a faithful 1:1 transcription of the exported Lean proof terms. It should eventually rewrite them before emitting TypeScript, to meet two goals at once:
