@@ -9,4 +9,5 @@ if ! head -1 "$tsc" | grep -q "limits lifted"; then
   node "$here/tools/patch-typescript.mjs"
 fi
 ulimit -s unlimited
-exec node --stack-size=262144 --max-old-space-size="${TSC_HEAP_MB:-8192}" "$tsc" "$@"
+# A larger young generation: fewer scavenges for the kernel's allocation-heavy work (~4%).
+exec node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size="${TSC_HEAP_MB:-8192}" "$tsc" "$@"
