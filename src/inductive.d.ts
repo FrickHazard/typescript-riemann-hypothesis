@@ -130,7 +130,7 @@ type ConsumeParams<S extends St, N extends Nat, T, Ps> =
 type InstParams<T, K extends Nat, Ds extends unknown[], Acc extends Nat = K> =
   Acc extends [0, ...infer A2 extends Nat] ?
     (T extends { e: "pi"; b: infer B } ? InstParams<B, K, Ds, A2> : Err<"missing nested inductive parameter", T>) :
-  InstMany<T, Rev<Ds>, K>;
+  InstMany<T, Ds, K>;
 
 // ---------------------------------------------------------------------------
 // The family: the block's types (names), its universe levels and parameter locals, and

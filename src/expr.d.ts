@@ -71,9 +71,10 @@ type InstK<K, E, V, D extends Nat> =
   E;
 
 /**
- * Simultaneous instantiation (Lean's `instantiate` with an array): at depth D, bvar D+j
- * becomes Vs[j] for j < K, and bvars above shift down by K (K is Vs's length, unary).
- * Values are closed. One traversal instead of one per value, as in multi-argument beta.
+ * Simultaneous instantiation (Lean's `instantiate_rev`): at depth D, bvar D+j becomes
+ * Vs[K-1-j] for j < K (Vs in application order: the last of the K values is the innermost
+ * binder), and bvars above shift down by K (unary). Vs may be longer than K; only its first
+ * K elements are used. Values are closed. One traversal instead of one per value.
  */
 export type InstMany<E, Vs extends unknown[], K extends Nat, D extends Nat = []> =
   IsTrue<ClosedAbove<E, D>> extends true ? E : InstManyK<E, Vs, K, D, G<E, "e">>;
@@ -82,7 +83,8 @@ type InstManyK<E, Vs extends unknown[], K extends Nat, D extends Nat, Tag> =
   Tag extends "var" ?
     (G<E, "i"> extends infer I extends Nat ?
       I extends [...D, ...infer J extends Nat] ?
-        (J extends [...K, ...infer Rest extends Nat] ? BVar<[...D, ...Rest]> : Vs[J["length"]]) :
+        (J extends [...K, ...infer Rest extends Nat] ? BVar<[...D, ...Rest]> :
+          K extends [...J, 0, ...infer P extends Nat] ? Vs[P["length"]] : E) :
       E : E) :
   Tag extends "app" ? App<InstMany<G<E, "f">, Vs, K, D>, InstMany<G<E, "a">, Vs, K, D>> :
   Tag extends "lam" ? Lam<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :

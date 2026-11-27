@@ -11,16 +11,27 @@ export type Args<E> =
 // No accumulator: Args of a spine's prefix (its function part) is cached per node and
 // reused, so the arguments of f a1 .. an and of f a1 .. a(n-1) share the work.
 
-export type MkApps<F, As> = As extends [infer A, ...infer R] ? MkApps<App<F, A>, R> : F;
+// Tuple operations in one step each, not one element per recursion step: slicing a tuple
+// element by element re-creates the rest at every step (quadratic; ~7 ms for a Drop of 35
+// out of 40). Application spines of structure constructors have dozens of arguments.
 
-export type Take<T extends unknown[], N extends number, Acc extends unknown[] = []> =
-  Acc["length"] extends N ? Acc : T extends [infer H, ...infer R] ? Take<R, N, [...Acc, H]> : Acc;
+/** A tuple of N unknowns (cached per N): a fixed-length pattern for variadic matching. */
+export type Fixed<N extends number, Acc extends unknown[] = []> = Acc["length"] extends N ? Acc : Fixed<N, [...Acc, unknown]>;
 
-export type Drop<T extends unknown[], N extends number, C extends 0[] = []> =
-  C["length"] extends N ? T : T extends [unknown, ...infer R] ? Drop<R, N, [...C, 0]> : [];
+/** f a1 .. an, indexing the arguments. */
+export type MkApps<F, As, I extends 0[] = []> =
+  As extends unknown[] ? (I["length"] extends As["length"] ? F : MkApps<App<F, As[I["length"]]>, As, [...I, 0]>) : F;
+
+/** The first N elements (all of T if it is shorter). */
+export type Take<T extends unknown[], N extends number> =
+  NGeq<T["length"], N> extends true ? TakeK<T, Fixed<N>> : T;
+type TakeK<T extends unknown[], X extends unknown[]> = { [K in keyof X]: T[K & keyof T] } extends infer R extends unknown[] ? R : never;
+
+/** T without its first N elements ([] if it is shorter). */
+export type Drop<T extends unknown[], N extends number> = T extends [...Fixed<N>, ...infer R] ? R : [];
 
 /** Element at index N, or null if out of range. */
-export type At<T extends unknown[], N extends number> = Drop<T, N> extends [infer X, ...unknown[]] ? X : null;
+export type At<T extends unknown[], N extends number> = `${N}` extends keyof T ? T[N & keyof T] : null;
 
 export type NAdd<A extends number, B extends number> = [...ToNat<A>, ...ToNat<B>]["length"] & number;
 

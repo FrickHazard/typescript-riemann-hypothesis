@@ -64,10 +64,10 @@ type WhnfCoreAppN<S extends St, N extends Nat, F0, As extends unknown[]> =
  * Apply a lambda to as many arguments as it has binders: peel the binders, collecting the
  * arguments (innermost first), then substitute them all in one traversal.
  */
-type Beta<F, As extends unknown[], Acc extends unknown[] = [], K extends Nat = []> =
-  As extends [infer A, ...infer R] ?
-    (G<F, "e"> extends "lam" ? Beta<G<F, "b">, R, [A, ...Acc], [...K, 0]> : MkApps<InstMany<F, Acc, K>, As>) :
-  InstMany<F, Acc, K>;
+type Beta<F, As extends unknown[], K extends Nat = []> =
+  K["length"] extends As["length"] ? InstMany<F, As, K> :
+  G<F, "e"> extends "lam" ? Beta<G<F, "b">, As, [...K, 0]> :
+  MkApps<InstMany<F, As, K>, Drop<As, K["length"]>>;
 
 // ---------------------------------------------------------------------------
 // whnf: whnf_core, then Nat literal folding, then delta, until stuck.

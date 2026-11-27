@@ -5,7 +5,7 @@ import type { IsTrue } from "./wf";
 import type { Nat } from "./nat";
 import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, Sort, Pi, Const, Proj, G } from "./expr";
 import type { LSucc, LIMax, IsZeroLevel, LevelInScope } from "./level";
-import type { Head, Args, Range } from "./util";
+import type { Head, Args, Range, Drop } from "./util";
 import type { St, DeclOf, Whnf } from "./whnf";
 import type { Defeq } from "./defeq";
 
@@ -52,24 +52,26 @@ type AllInScope<Us extends string[], Ls> =
 // its length), substitute them only into each domain that must be checked and, once, into
 // the result, instead of instantiating the whole remaining type after every argument.
 type InferApp<S extends St, N extends Nat, As, FT, O extends boolean> =
-  FT extends Err ? FT : InferAppP<S, N, As, FT, [], [], O>;
+  FT extends Err ? FT : As extends unknown[] ? InferAppP<S, N, As, FT, [], O> : never;
 
-type InferAppP<S extends St, N extends Nat, As, FT, Acc extends unknown[], K extends Nat, O extends boolean> =
-  As extends [infer A, ...infer R] ?
+// As[0..K) are pending (consumed by FT's binders, not yet substituted); As[K] is next.
+type InferAppP<S extends St, N extends Nat, As extends unknown[], FT, K extends Nat, O extends boolean> =
+  K["length"] extends As["length"] ? InstMany<FT, As, K> :
+  As[K["length"]] extends infer A ?
     G<FT, "e"> extends "pi" ? G<FT, "t"> extends infer Dom ? G<FT, "b"> extends infer Bd ?
-      (O extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
+      (O extends true ? InferAppP<S, N, As, Bd, [...K, 0], O> :
         Infer<S, N, A, false> extends infer AT ?
           AT extends Err ? AT :
-          InstMany<Dom, Acc, K> extends infer D ?
-            IsTrue<Defeq<S, N, AT, D>> extends true ? InferAppP<S, N, R, Bd, [A, ...Acc], [...K, 0], O> :
+          InstMany<Dom, As, K> extends infer D ?
+            IsTrue<Defeq<S, N, AT, D>> extends true ? InferAppP<S, N, As, Bd, [...K, 0], O> :
             Err<"application type mismatch", { expected: D; got: AT }>
           : never
         : never) : never : never :
     // Not syntactically a Pi: substitute what is pending, then whnf to expose one.
     K extends [] ?
-      (Whnf<S, N, FT> extends infer W ? (W extends { e: "pi" } ? InferAppP<S, N, As, W, [], [], O> : Err<"function expected", W>) : never) :
-      InferAppP<S, N, As, InstMany<FT, Acc, K>, [], [], O>
-  : InstMany<FT, Acc, K>;
+      (Whnf<S, N, FT> extends infer W ? (W extends { e: "pi" } ? InferAppP<S, N, As, W, [], O> : Err<"function expected", W>) : never) :
+      InferAppP<S, N, Drop<As, K["length"]>, InstMany<FT, As, K>, [], O>
+  : never;
 
 /** The level of a type's sort, or an error. */
 export type SortLevel<S extends St, N extends Nat, TT> =
