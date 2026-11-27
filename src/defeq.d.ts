@@ -115,11 +115,11 @@ type UnfoldCore<S extends St, N extends Nat, E> = WhnfCore<S, N, Unfold<S, E>>;
 type DeltaHint<S extends St, E> =
   Head<E> extends infer HE ? G<HE, "e"> extends "const" ? G<HE, "ls"> extends infer Ls extends unknown[] ?
     DeclOf<S, G<HE, "n">> extends infer D ?
-      D extends { kind: "defn"; hint: infer H; lparams: infer Ps extends unknown[] } ?
-        (Ls["length"] extends Ps["length"] ? H : null) :
-      D extends { kind: "thm"; lparams: infer Ps extends unknown[] } ?
-        (Ls["length"] extends Ps["length"] ? "opaque" : null) :
-      null
+      [D] extends [null] ? null :
+      G<D, "lparams"> extends infer Ps extends unknown[] ?
+        (Ls["length"] extends Ps["length"] ?
+          (G<D, "kind"> extends "defn" ? G<D, "hint"> : G<D, "kind"> extends "thm" ? "opaque" : null) : null)
+      : null
     : never
   : null : null : never;
 

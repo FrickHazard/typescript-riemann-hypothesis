@@ -23,9 +23,11 @@ export type St = { env: any; us: string[]; limit?: number };
 export type DeclOf<S extends St, Name> =
   Name extends keyof S["env"] ?
     S["env"][Name] extends infer D ?
-      D extends { idx: infer I extends number } ?
+      // (D is a declaration: field access, not an object pattern, which tsc would build
+      // anew per lookup.)
+      "idx" extends keyof D ? (G<D, "idx"> extends infer I extends number ?
         S["limit"] extends number ? (IsTrue<Earlier<I, S["limit"]>> extends true ? D : null) : D
-      : D
+      : D) : D
     : never
   : null;
 
@@ -86,9 +88,10 @@ export type Whnf<S extends St, N extends Nat, E> =
 export type Unfold<S extends St, E> =
   Head<E> extends infer H ? G<H, "e"> extends "const" ? G<H, "ls"> extends infer Ls extends unknown[] ?
     DeclOf<S, G<H, "n">> extends infer D ?
-      D extends { kind: "defn" | "thm"; value: infer V; lparams: infer Ps extends unknown[] } ?
-        Ls["length"] extends Ps["length"] ? MkApps<InstLevels<V, Ps, Ls>, Args<E>> : null
-      : null
+      [D] extends [null] ? null :
+      G<D, "kind"> extends "defn" | "thm" ? G<D, "lparams"> extends infer Ps extends unknown[] ?
+        Ls["length"] extends Ps["length"] ? MkApps<InstLevels<G<D, "value">, Ps, Ls>, Args<E>> : null
+      : null : null
     : never
   : null : null : never;
 
@@ -98,9 +101,9 @@ export type Unfold<S extends St, E> =
 type ReduceProj<S extends St, N extends Nat, I extends number, X> =
   Whnf<S, N, X> extends infer C ?
     Head<C> extends { e: "const"; n: infer Nm } ?
-      DeclOf<S, Nm> extends { kind: "ctor"; numParams: infer NP extends number } ?
-        At<Args<C>, NAdd<NP, I>>
-      : null
+      DeclOf<S, Nm> extends infer D ? ([D] extends [null] ? null :
+        G<D, "kind"> extends "ctor" ? (G<D, "numParams"> extends infer NP extends number ? At<Args<C>, NAdd<NP, I>> : null) : null)
+      : never
     : null
   : never;
 

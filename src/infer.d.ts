@@ -36,10 +36,11 @@ type InferK<S extends St, N extends Nat, E, O extends boolean, K> =
 
 type InferConst<S extends St, Nm, Ls extends unknown[], O extends boolean> =
   DeclOf<S, Nm> extends infer D ?
-    D extends { type: infer T; lparams: infer Ps extends unknown[] } ?
+    [D] extends [null] ? Err<"unknown constant", Nm> :
+    G<D, "lparams"> extends infer Ps extends unknown[] ?
       Ls["length"] extends Ps["length"] ?
-        (O extends true ? InstLevels<T, Ps, Ls> :
-         IsTrue<AllInScope<S["us"], Ls>> extends true ? InstLevels<T, Ps, Ls> : Err<"undeclared universe parameter", Ls>) :
+        (O extends true ? InstLevels<G<D, "type">, Ps, Ls> :
+         IsTrue<AllInScope<S["us"], Ls>> extends true ? InstLevels<G<D, "type">, Ps, Ls> : Err<"undeclared universe parameter", Ls>) :
         Err<"wrong number of universe levels", Nm>
     : Err<"unknown constant", Nm>
   : never;
