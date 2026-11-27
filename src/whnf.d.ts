@@ -12,7 +12,13 @@ import type { NatAdd, NatSub, NatMul, NatDiv, NatMod, NatPow, NatGcd, NatCmp, Na
 import type { Infer, IsProp } from "./infer";
 import type { Defeq } from "./defeq";
 
-export type St = { env: any; us: string[]; limit?: number };
+/**
+ * cp: the conversion strategy, Lean's "cheap projections" (src/defeq.d.ts). Both settings
+ * are sound (they only choose which reductions to try first); without it is faster on most
+ * declarations, with it some category-theory terms that otherwise never finish check
+ * quickly. Chosen per check (modcheck --cheap-proj), never affecting what is accepted.
+ */
+export type St = { env: any; us: string[]; limit?: number; cp?: boolean };
 
 /**
  * Look a constant up. With a `limit` (the index of the declaration being checked), a
@@ -36,30 +42,34 @@ type Earlier<I extends number, L extends number> = NatCmp<`${I}`, `${L}`> extend
 // ---------------------------------------------------------------------------
 // whnf_core: beta, zeta, iota (recursors, quotients), projections. No delta.
 
-export type WhnfCore<S extends St, N extends Nat, E> =
-  WhnfCoreN<S, N, E> extends infer R ? ([R] extends [null] ? E : R) : never;
+export type WhnfCore<S extends St, N extends Nat, E, C extends boolean = false> =
+  WhnfCoreN<S, N, E, C> extends infer R ? ([R] extends [null] ? E : R) : never;
 
 /**
  * whnf_core, reporting "no change" as null. Callers that need to know whether reduction
  * did anything (defeq) test for null instead of comparing the whole term with Same.
  */
-export type WhnfCoreN<S extends St, N extends Nat, E> = WhnfCoreK<S, N, E, G<E, "e">>;
-type WhnfCoreK<S extends St, N extends Nat, E, K> =
-  K extends "app" ? WhnfCoreAppN<S, N, Head<E>, Args<E>> :
-  K extends "let" ? WhnfCore<S, N, Inst<G<E, "b">, G<E, "v">>> :
+// C ("cheap projections", Lean's whnf_core cheap_proj): a projection reduces its structure
+// with whnf_core only, not whnf (no delta). Conversion uses it first and in lazy delta
+// steps, as Lean's kernel does, so it does not fully unfold instance structures it may
+// never need; when stuck it reduces fully (DefeqStuck). Either way only sound reductions.
+export type WhnfCoreN<S extends St, N extends Nat, E, C extends boolean = false> = WhnfCoreK<S, N, E, G<E, "e">, C>;
+type WhnfCoreK<S extends St, N extends Nat, E, K, C extends boolean> =
+  K extends "app" ? WhnfCoreAppN<S, N, Head<E>, Args<E>, C> :
+  K extends "let" ? WhnfCore<S, N, Inst<G<E, "b">, G<E, "v">>, C> :
   K extends "proj" ?
     (G<E, "i"> extends infer I extends number ?
-      (ReduceProj<S, N, I, G<E, "x">> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R>) : never) : null) :
+      (ReduceProj<S, N, I, G<E, "x">, C> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R, C>) : never) : null) :
   null;
 
-type WhnfCoreAppN<S extends St, N extends Nat, F0, As extends unknown[]> =
-  WhnfCoreN<S, N, F0> extends infer F1 ?
+type WhnfCoreAppN<S extends St, N extends Nat, F0, As extends unknown[], C extends boolean> =
+  WhnfCoreN<S, N, F0, C> extends infer F1 ?
     [F1] extends [null] ?
       // Head already normal.
-      (G<F0, "e"> extends "lam" ? WhnfCore<S, N, Beta<F0, As>> :
-        ReduceRec<S, N, F0, As> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R>) : never) :
+      (G<F0, "e"> extends "lam" ? WhnfCore<S, N, Beta<F0, As>, C> :
+        ReduceRec<S, N, F0, As> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R, C>) : never) :
     // Head reduced to F1.
-    G<F1, "e"> extends "lam" ? WhnfCore<S, N, Beta<F1, As>> : WhnfCore<S, N, MkApps<F1, As>>
+    G<F1, "e"> extends "lam" ? WhnfCore<S, N, Beta<F1, As>, C> : WhnfCore<S, N, MkApps<F1, As>, C>
   : never;
 
 /**
@@ -98,8 +108,8 @@ export type Unfold<S extends St, E> =
 // ---------------------------------------------------------------------------
 // Projections
 
-type ReduceProj<S extends St, N extends Nat, I extends number, X> =
-  Whnf<S, N, X> extends infer C ?
+type ReduceProj<S extends St, N extends Nat, I extends number, X, Cheap extends boolean = false> =
+  (Cheap extends true ? WhnfCore<S, N, X, true> : Whnf<S, N, X>) extends infer C ?
     Head<C> extends { e: "const"; n: infer Nm } ?
       DeclOf<S, Nm> extends infer D ? ([D] extends [null] ? null :
         G<D, "kind"> extends "ctor" ? (G<D, "numParams"> extends infer NP extends number ? At<Args<C>, NAdd<NP, I>> : null) : null)

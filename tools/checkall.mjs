@@ -73,6 +73,16 @@ const unitFor = (x, a, b) => {
 };
 let skippedSingles = 0;
 const bigQ = [];
+// A single declaration that fails for resources (not a verdict) is retried in the big-heap
+// slot: out of memory -> the big heap; still failing, or timed out -> the big heap with
+// Lean's conversion strategy (modcheck --cheap-proj; sound either way). Then it is a
+// kernel worklist item.
+function nextStage(f) {
+  if (f.st !== "CRASH" && f.st !== "TIMEOUT") return null;
+  if (f.cp) return null;
+  if (f.st === "CRASH" && (f.heap ?? 0) < BIG_HEAP) return { heap: BIG_HEAP };
+  return { heap: BIG_HEAP, cp: true };
+}
 for (const x of Object.keys(m)) {
   const n = count(x);
   if (n === 0) continue;
@@ -85,9 +95,8 @@ for (const x of Object.keys(m)) {
       const b = Math.min(g.b, a + size);
       const f1 = fails.find((f) => f.a === a && f.b === a + 1);
       if (b - a === 1 && f1 && !RETRY_SINGLES) {
-        // Crashed (out of memory) with the normal heap only: give it the big heap.
-        if (f1.st === "CRASH" && (f1.heap ?? 0) < BIG_HEAP) bigQ.push({ ...unitFor(x, a, b), heap: BIG_HEAP });
-        else skippedSingles++;
+        const nx = nextStage(f1);
+        if (nx) bigQ.push({ ...unitFor(x, a, b), ...nx }); else skippedSingles++;
         a = b; continue;
       }
       units.push(unitFor(x, a, b));
@@ -124,7 +133,7 @@ function check(u) {
     const t = Date.now();
     const p = u.tsconfig ?
       spawn(join(REPO, "tools/tsc.sh"), ["-p", u.tsconfig], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true }) :
-      spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true });
+      spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE, ...(u.cp ? ["--cheap-proj"] : [])], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true });
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     // Kill the whole process group on timeout: modcheck and the tsc it started.
@@ -137,13 +146,13 @@ function check(u) {
       const err = status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
       const pk = out.match(/tsc peak RSS: (\d+) KB/);
       const peakMB = pk ? Math.round(Number(pk[1]) / 1024) : "";
-      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\n`);
+      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\n`);
       done++; if (status === "OK") okNow++; else bad++;
       // Too heavy as one unit: bisect, and check the halves next (piecewise down to
       // single declarations).
-      if (status === "CRASH" && u.mod && u.decls === 1 && Number(heap) < BIG_HEAP) {
-        bigQ.push({ ...u, heap: BIG_HEAP });
-        console.error(`  ${mod}: retry with ${BIG_HEAP} MB heap`);
+      if (u.mod && u.decls === 1) {
+        const nx = nextStage({ st: status, heap: Number(heap), cp: !!u.cp });
+        if (nx) { bigQ.push({ ...u, ...nx }); console.error(`  ${mod}: retry with ${nx.heap} MB heap${nx.cp ? ", cheap projections" : ""}`); }
       }
       if ((status === "TIMEOUT" || status === "CRASH") && u.mod && u.decls > 1) {
         const mid = u.a + Math.floor(u.decls / 2);

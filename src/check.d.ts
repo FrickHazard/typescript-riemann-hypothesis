@@ -129,14 +129,14 @@ export type Idx<D, I extends number> = D & { idx: I };
  * D itself and later declarations: lookups only see entries with a smaller `idx`.
  * The environment is built by the batch generator from distinct names.
  */
-export type CheckDeclAt<Env, D extends Decl, I extends number> = Verdict<
+export type CheckDeclAt<Env, D extends Decl, I extends number, CP extends boolean = false> = Verdict<
   WFDecl<D> extends infer W ? IsTrue<W> extends false ? Err<"ill-formed declaration", W> :
   // D is the environment's entry for its name, at position I: not also an imported
   // declaration of the same name (the intersection would differ), and not checked at a
   // later position than its own (which would let it see itself).
   (D["name"] extends keyof Env ? Ident<Env[D["name"]], Idx<D, I>> : false) extends infer Own ?
     IsTrue<Own> extends false ? Err<"declaration is not the environment's entry at its position", D["name"]> :
-    { env: Env; us: D["lparams"]; limit: I } extends infer S extends { env: Env; us: string[]; limit: I } ? CheckBody<S, D> : never
+    { env: Env; us: D["lparams"]; limit: I; cp: CP } extends infer S extends { env: Env; us: string[]; limit: I; cp: CP } ? CheckBody<S, D> : never
   : never
   : never>;
 

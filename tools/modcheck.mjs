@@ -30,12 +30,15 @@ const flag = (f) => { const i = args.indexOf(f); return i >= 0 ? args.splice(i, 
 const li = args.indexOf("--limit");
 const LIMIT = li >= 0 ? Number(args.splice(li, 2)[1]) : Infinity;
 const noRun = flag("--no-run");
+// --cheap-proj: check with Lean's conversion strategy (cheap projections; St.cp). Sound
+// either way; a different time/memory profile for the checks that need it.
+const cheap = flag("--cheap-proj");
 const prune = flag("--prune");
 const oi = args.indexOf("--only");
 const ONLY = oi >= 0 ? Number(args.splice(oi, 2)[1]) : null; // check just declaration #ONLY
 const ri = args.indexOf("--range");
 const RANGE = ri >= 0 ? args.splice(ri, 2)[1].split(":").map(Number) : null; // check declarations [A, B)
-const suffix = (ONLY !== null ? `.only${ONLY}` : RANGE ? `.r${RANGE[0]}-${RANGE[1]}` : "") + (prune ? ".pruned" : "");
+const suffix = (ONLY !== null ? `.only${ONLY}` : RANGE ? `.r${RANGE[0]}-${RANGE[1]}` : "") + (prune ? ".pruned" : "") + (cheap ? ".cp" : "");
 const want = (i) => (ONLY === null || i === ONLY) && (!RANGE || (i >= RANGE[0] && i < RANGE[1]));
 const [proofArg, ...mods] = args;
 const PROOF = resolve(proofArg);
@@ -76,7 +79,7 @@ for (const mod of mods) {
   lines.push("type OwnIdx = {");
   info.decls.forEach((n, i) => lines.push(`  ${JSON.stringify(n)}: Idx<Own[${JSON.stringify(n)}], ${i}>;`));
   lines.push("};", "type Env = Imported & OwnIdx;", "");
-  decls.forEach((n, i) => { if (want(i)) lines.push(`export type C${i} = Verified<CheckDeclAt<Env, Own[${JSON.stringify(n)}], ${i}>>;`); });
+  decls.forEach((n, i) => { if (want(i)) lines.push(`export type C${i} = Verified<CheckDeclAt<Env, Own[${JSON.stringify(n)}], ${i}${cheap ? ", true" : ""}>>;`); });
   // What importers see of this module (its .api.ts, also the source of pruned environments)
   // must be exactly its declarations, theorems as their statements.
   if (ONLY === null && (!RANGE || RANGE[0] === 0)) {

@@ -35,7 +35,7 @@ type OrSelf<X, E> = [X] extends [null] ? E : X;
 type DefeqCore<S extends St, N extends Nat, T, U> =
   Quick<S, N, T, U> extends infer Q extends boolean ? Q :
   (T extends { e: "sort" | "pi" | "nat" | "str" } ? null : ProofIrrel<S, N, T, U>) extends infer P extends boolean ? P :
-  DefeqAfterCore<S, N, WhnfCoreN<S, N, T>, WhnfCoreN<S, N, U>, T, U>;
+  DefeqAfterCore<S, N, WhnfCoreN<S, N, T, Cheap<S>>, WhnfCoreN<S, N, U, Cheap<S>>, T, U>;
 
 type DefeqAfterCore<S extends St, N extends Nat, TN0, UN0, T, U> =
   OrSelf<TN0, T> extends infer TN ? OrSelf<UN0, U> extends infer UN ?
@@ -110,7 +110,9 @@ type LazyDeltaStep<S extends St, N extends Nat, T, U, HT, HU> =
 type Continue<S extends St, N extends Nat, T, U> =
   Quick<S, N, T, U> extends infer Q extends boolean ? Q : LazyDelta<S, N, T, U>;
 
-type UnfoldCore<S extends St, N extends Nat, E> = WhnfCore<S, N, Unfold<S, E>>;
+type UnfoldCore<S extends St, N extends Nat, E> = WhnfCore<S, N, Unfold<S, E>, Cheap<S>>;
+/** Lean's strategy (cheap projections in the first core step and in lazy delta steps) if S.cp. */
+type Cheap<S extends St> = S["cp"] extends true ? true : false;
 
 type DeltaHint<S extends St, E> =
   Head<E> extends infer HE ? G<HE, "e"> extends "const" ? G<HE, "ls"> extends infer Ls extends unknown[] ?
