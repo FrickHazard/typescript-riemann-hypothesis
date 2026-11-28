@@ -25,7 +25,7 @@
 
 import type { IsTrue, IsFalse } from "./wf";
 import type { Nat } from "./nat";
-import type { Inst, InstMany, InstLevels, Same, LvlsSame, Const, App, Pi, Lam, Let, Proj, Sort, Local, BVar, R } from "./expr";
+import type { Inst, InstMany, InstLevels, Same, LvlsSame, Const, App, Pi, Lam, Let, Proj, Sort, Local, BVar, R, H } from "./expr";
 import type { LZero, LParam, LevelLeq, LevelEq, IsZeroLevel } from "./level";
 import type { Head, Args, Take, Drop, NAdd } from "./util";
 import type { St, DeclOf, Whnf } from "./whnf";
@@ -48,7 +48,7 @@ type Pos<Rv, Id, Acc extends Nat = []> =
 /** Replace the locals with ids Rv (latest first) by bvars: Rv[j] -> bvar D + j. */
 type AbstractAll<E, Rv extends number[], D extends Nat = []> =
   Rv extends [] ? E :
-  E extends { h: false } ? E :
+  H<E> extends false ? E :
   E extends { e: infer K } ? AbstractAllK<E, Rv, D, K> : E;
 
 type AbstractAllK<E, Rv extends number[], D extends Nat, K> =
@@ -64,7 +64,7 @@ type AbstractAllK<E, Rv extends number[], D extends Nat, K> =
 /** Replace auxiliary locals (ids Ids) by the applications they stand for (Apps). */
 type Restore<E, Ids extends unknown[], Apps extends unknown[]> =
   Ids extends [] ? E :
-  E extends { h: false } ? E :
+  H<E> extends false ? E :
   E extends { e: infer K } ? RestoreK<E, Ids, Apps, K> : E;
 
 type RestoreK<E, Ids extends unknown[], Apps extends unknown[], K> =

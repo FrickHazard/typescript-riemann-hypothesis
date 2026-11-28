@@ -2,7 +2,7 @@
 // terms built by the kernel's own constructors (src/expr.d.ts, src/level.d.ts, src/decl.d.ts).
 // A declaration is checked only if every node of it is exactly such a constructor
 // instance, so input cannot:
-//   - lie about a node's cached facts (r: loose bvar range, h: contains a local), which
+//   - lie about a node's cached facts (r: loose bvar range, m: local range), which
 //     substitution and abstraction trust to skip subterms;
 //   - contain a free local (`local` carries its own type: a local of type False would be a
 //     proof of False); locals are made only by the kernel, when it opens a binder;
@@ -81,7 +81,7 @@ export type WF<E> = G<E, "e"> extends infer K ? (IsTrue<LitStr<K>> extends true 
 
 type NodeIs<E, C> =
   IsTrue<Ident<keyof E, keyof C>> extends true ?
-    IsTrue<Ident<G<E, "r">, G<C, "r">>> extends true ? IsTrue<Ident<G<E, "h">, G<C, "h">>> extends true ? Ident<G<E, "m">, G<C, "m">> : false : false
+    IsTrue<Ident<G<E, "r">, G<C, "r">>> extends true ? Ident<G<E, "m">, G<C, "m">> : false
   : false;
 
 type WFK<K, E> =

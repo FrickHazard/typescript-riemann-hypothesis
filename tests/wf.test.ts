@@ -14,9 +14,9 @@ type Q = Axiom<"Q", [], Prop>;
 type Bad<R> = Fails<R, "ill-formed declaration">;
 
 // A node lying about its loose-bvar range: (fun x : P => x) applied, but the app claims r: []
-// although its argument is a loose bvar under no binder... and an app claiming h: false.
-type LyingApp = { e: "app"; f: Const<"P">; a: BVar<[0]>; r: []; h: false };
-type LyingH = { e: "app"; f: Const<"P">; a: Local<0, Const<"P">>; r: []; h: false };
+// although its argument is a loose bvar under no binder... and an app claiming m: [] (no local).
+type LyingApp = { e: "app"; f: Const<"P">; a: BVar<[0]>; r: []; m: [] };
+type LyingH = { e: "app"; f: Const<"P">; a: Local<0, Const<"P">>; r: []; m: [] };
 
 export type WFTests = [
   // control: ordinary declarations are well formed
@@ -30,7 +30,7 @@ export type WFTests = [
   Expect<Equal<WF<LyingApp>, false>>,
   Expect<Equal<WF<App<Const<"P">, B<0>>>, true>>, // honest node (loose bvars are rejected later, by inference)
   // an extra field
-  Expect<Equal<WF<{ e: "const"; n: "P"; ls: []; r: []; h: false; extra: 1 }>, false>>,
+  Expect<Equal<WF<{ e: "const"; n: "P"; ls: []; r: []; m: []; extra: 1 }>, false>>,
   // never, any, unions
   Expect<Bad<CheckEnv<[Axiom<"a", [], never>]>>>,
   Expect<Bad<CheckEnv<[Axiom<"a", [], any>]>>>,
@@ -56,17 +56,17 @@ export type WFTests = [
   Expect<Equal<WF<App<Const<"P">, "P">>, false>>,
   Expect<Equal<WF<Lam<Prop, unknown>>, false>>,
   // optional or index-signature fields
-  Expect<Equal<WF<{ e: "app"; f?: Const<"P">; a: Const<"P">; r: []; h: false }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f?: Const<"P">; a: Const<"P">; r: []; m: [] }>, false>>,
   Expect<Equal<WF<App<Const<"P">, Const<"P">> & { [k: string]: unknown }>, false>>,
-  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: any; h: false }>, false>>,
-  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: boolean }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: any; m: [] }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; m: never }>, false>>,
   // the local range m (it picks fresh local ids): exactly the constructor's
-  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false }>, false>>,
-  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: [0] }>, false>>,
-  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: any }>, false>>,
-  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: 0[] }>, false>>,
-  Expect<Equal<WF<{ e: "const"; n: "P"; ls: []; r: []; h: false; m: [] | [0] }>, false>>,
-  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: [] }>, true>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: [] }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; m: [0] }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; m: any }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; m: 0[] }>, false>>,
+  Expect<Equal<WF<{ e: "const"; n: "P"; ls: []; r: []; m: [] | [0] }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; m: [] }>, true>>,
   Expect<Equal<WF<App<App<Const<"P">, Const<"P">>, Lam<Prop, B<0>>>>, true>>,
   // a universe parameter named "" (the empty name)
   Expect<Bad<CheckEnv<[Axiom<"a", [""], Sort<LParam<"">>>]>>>,

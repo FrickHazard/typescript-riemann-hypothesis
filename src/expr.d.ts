@@ -7,16 +7,16 @@ import type { IsTrue } from "./wf";
 import type { Nat, ToNat, Pred } from "./nat";
 import type { LMap, SubstLevel } from "./level";
 
-// Every node carries three cached facts, computed lazily by these constructors (so by the
+// Every node carries two cached facts, computed lazily by these constructors (so by the
 // kernel's own types, never by the generator), as Lean's kernel caches them in `Expr.data`:
 //   r: loose bound-variable range, as a unary Nat: every loose bvar index is < r
-//   h: does the term contain a free local?
 //   m: local range, as a unary Nat: every local id in the term is < m (a local's type and
-//      value only mention earlier locals, so a local's own m is id + 1)
+//      value only mention earlier locals, so a local's own m is id + 1); the term contains
+//      a free local iff m is not [] (H)
 // Substitution, abstraction and occurrence checks return a subterm untouched when these
 // show nothing in it can change. A node without them is treated as "anything may occur".
-export type BVar<I extends Nat> = { e: "var"; i: I; r: [...I, 0]; h: false; m: [] };
-export type Local<Id extends number, T> = { e: "local"; id: Id; t: T; r: []; h: true; m: [...ToNat<Id>, 0] };
+export type BVar<I extends Nat> = { e: "var"; i: I; r: [...I, 0]; m: [] };
+export type Local<Id extends number, T> = { e: "local"; id: Id; t: T; r: []; m: [...ToNat<Id>, 0] };
 /**
  * A let-bound local: a local that also carries its value, as Lean 4's kernel opens `let`
  * (a let-declaration in the local context). Weak-head reduction unfolds it (zeta-delta,
@@ -24,27 +24,28 @@ export type Local<Id extends number, T> = { e: "local"; id: Id; t: T; r: []; h: 
  * checked with the small local in place of the value instead of a copy of the value at
  * every occurrence.
  */
-export type LetLocal<Id extends number, T, V> = { e: "local"; id: Id; t: T; v: V; r: []; h: true; m: [...ToNat<Id>, 0] };
-export type Sort<L> = { e: "sort"; l: L; r: []; h: false; m: [] };
+export type LetLocal<Id extends number, T, V> = { e: "local"; id: Id; t: T; v: V; r: []; m: [...ToNat<Id>, 0] };
+export type Sort<L> = { e: "sort"; l: L; r: []; m: [] };
 // ls as a fresh tuple ([...Ls], resolved before the node type gets it): a tuple literal
 // written in a type alias (the generated proof files) is a deferred type reference, which
 // tsc counts as possibly generic, and so every node built from it (its type arguments) and
 // every term above (see SubstLevel).
 export type Const<N extends string, Ls extends unknown[] = []> = [...Ls] extends infer L2 ? ConstNode<N, L2> : never;
-type ConstNode<N, Ls> = { e: "const"; n: N; ls: Ls; r: []; h: false; m: [] };
-export type App<F, A> = { e: "app"; f: F; a: A; r: Max<R<F>, R<A>>; h: Or<H<F>, H<A>>; m: MaxM<F, A> };
-export type Lam<T, B> = { e: "lam"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; h: Or<H<T>, H<B>>; m: MaxM<T, B> };
-export type Pi<T, B> = { e: "pi"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; h: Or<H<T>, H<B>>; m: MaxM<T, B> };
-export type Let<T, V, B> = { e: "let"; t: T; v: V; b: B; r: Max<Max<R<T>, R<V>>, Pred<R<B>>>; h: Or<Or<H<T>, H<V>>, H<B>>; m: MaxN<MaxM<T, V>, Mm<B>> };
+type ConstNode<N, Ls> = { e: "const"; n: N; ls: Ls; r: []; m: [] };
+export type App<F, A> = { e: "app"; f: F; a: A; r: Max<R<F>, R<A>>; m: MaxM<F, A> };
+export type Lam<T, B> = { e: "lam"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; m: MaxM<T, B> };
+export type Pi<T, B> = { e: "pi"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; m: MaxM<T, B> };
+export type Let<T, V, B> = { e: "let"; t: T; v: V; b: B; r: Max<Max<R<T>, R<V>>, Pred<R<B>>>; m: MaxN<MaxM<T, V>, Mm<B>> };
 /** Projection of field I out of X, whose type is the structure S. */
-export type Proj<S extends string, I extends number, X> = { e: "proj"; s: S; i: I; x: X; r: R<X>; h: H<X>; m: Mm<X> };
+export type Proj<S extends string, I extends number, X> = { e: "proj"; s: S; i: I; x: X; r: R<X>; m: Mm<X> };
 /** Nat literal, canonical decimal string. */
-export type NatLit<V extends string> = { e: "nat"; v: V; r: []; h: false; m: [] };
-export type StrLit<V extends string> = { e: "str"; v: V; r: []; h: false; m: [] };
+export type NatLit<V extends string> = { e: "nat"; v: V; r: []; m: [] };
+export type StrLit<V extends string> = { e: "str"; v: V; r: []; m: [] };
 
 /** Cached loose-bvar range of a node; unknown nodes get a range no depth reaches. */
 export type R<X> = "r" extends keyof X ? (G<X, "r"> extends infer Q extends Nat ? Q : Unbounded) : Unbounded;
-export type H<X> = "h" extends keyof X ? (G<X, "h"> extends false ? false : true) : true;
+/** Does the term contain a free local? (true when unknown) */
+export type H<X> = Mm<X> extends [] ? false : true;
 /**
  * The fresh-local counter a computation on E needs: its local range m (no fresh local
  * from there on can clash with a local of E, and none escapes: inference abstracts them again,
@@ -54,8 +55,8 @@ export type H<X> = "h" extends keyof X ? (G<X, "h"> extends false ? false : true
  * modules), where Lean's caches key on the term alone. A node without a known m keeps the
  * caller's counter (every local in hand is below it).
  */
-export type NFor<N extends Nat, E> = H<E> extends false ? [] : Mm<E> extends infer M extends Nat ? M : N;
-export type NFor2<N extends Nat, T, U> = H<T> extends false ? (H<U> extends false ? [] : NFor<N, U>) : H<U> extends false ? NFor<N, T> : MaxM<T, U> extends infer M extends Nat ? M : N;
+export type NFor<N extends Nat, E> = Mm<E> extends infer M extends Nat ? M : N;
+export type NFor2<N extends Nat, T, U> = MaxM<T, U> extends infer M extends Nat ? M : N;
 /** Cached local range of a node; null when unknown (then the caller's counter is kept). */
 type Mm<X> = "m" extends keyof X ? (G<X, "m"> extends infer Q extends Nat ? (number extends Q["length"] ? null : Q) : null) : null;
 type MaxN<A, B> = A extends Nat ? (B extends Nat ? Max<A, B> : null) : null;
@@ -126,7 +127,7 @@ type InstManyK<E, Vs extends unknown[], K extends Nat, D extends Nat, Tag> =
 
 /** Abstract: replace local Id with bvar D (the inverse of Inst). */
 export type Abstract<E, Id extends number, D extends Nat = []> =
-  G<E, "h"> extends false ? E : AbstractK<G<E, "e">, E, Id, D>;
+  H<E> extends false ? E : AbstractK<G<E, "e">, E, Id, D>;
 type AbstractK<K, E, Id extends number, D extends Nat> =
   K extends "local" ? (G<E, "id"> extends Id ? BVar<D> : E) :
   K extends "app" ? App<Abstract<G<E, "f">, Id, D>, Abstract<G<E, "a">, Id, D>> :
