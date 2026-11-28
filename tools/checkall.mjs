@@ -49,6 +49,7 @@ const BIG_HEAP = Number(opt("--big-heap", 12000));
 const RESERVE = (heap) => Number(heap) + 500;
 const BUDGET = Number(opt("--mem-budget", 0)) || JOBS * RESERVE(HEAP) + RESERVE(BIG_HEAP);
 const START_MB = Number(opt("--start-mb", 0));
+const EARLY_S = Number(opt("--early-crash", 180));
 // --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
 const PRUNE = args.includes("--prune") ? ["--prune"] : [];
 const REPO = resolve(new URL("..", import.meta.url).pathname);
@@ -70,11 +71,12 @@ const ok = new Set([...R.last].filter(([, r]) => r.st === "OK").map(([k]) => k))
 // no kernel has checked yet (where new failures come from), then what an earlier kernel
 // already verified. Only this kernel's own results count as verified: earlier ones only
 // order the work, so a final verdict is still one kernel's over the whole proof.
-const prior = { ok: new Map(), fail: new Map() };
+const prior = { ok: new Map(), fail: new Map(), rows: new Map() };
 if (!args.includes("--no-prior")) {
   for (const f of readdirSync(PROOF).filter((f) => /^results\.k[0-9a-f]+\.tsv$/.test(f) && join(PROOF, f) !== results)) {
     const P = readResults(readFileSync(join(PROOF, f), "utf8"), count);
     for (const [x, iv] of P.okR) (prior.ok.get(x) ?? prior.ok.set(x, []).get(x)).push(...iv);
+    for (const [x, iv] of P.okR) (prior.rows.get(x) ?? prior.rows.set(x, []).get(x)).push(...iv);
     for (const [x, iv] of P.failR) (prior.fail.get(x) ?? prior.fail.set(x, []).get(x)).push(...iv.filter((f) => f.st === "TIMEOUT" || f.st === "CRASH"));
   }
   for (const [x, iv] of prior.ok) prior.ok.set(x, union(iv));
@@ -82,6 +84,11 @@ if (!args.includes("--no-prior")) {
 const overlaps = (iv, a, b) => (iv ?? []).some((f) => f.a < b && a < f.b);
 const covers = (iv, a, b) => (iv ?? []).some((f) => f.a <= a && b <= f.b);
 /** 0: failed with an earlier kernel; 1: never checked; 2: verified by an earlier kernel. */
+// What an earlier kernel measured for [a, b): its OK rows' time, prorated by overlap.
+const priorTime = (x, a, b) => (prior.rows.get(x) ?? []).reduce((s, r) => s + (r.b > r.a ? r.t * Math.max(0, Math.min(b, r.b) - Math.max(a, r.a)) / (r.b - r.a) : 0), 0);
+// Heavy there (near the normal heap, or long): such a range starts at half its size here,
+// so it fits instead of crashing first and being bisected.
+const HEAVY = (r) => (r.peak ?? 0) > Number(HEAP) - 200 || r.t > 600;
 const priority = (x, a, b) => overlaps(prior.fail.get(x), a, b) ? 0 : covers(prior.ok.get(x), a, b) ? 2 : 1;
 
 // Cost: bytes of the interfaces in the transitive closure plus the module itself.
@@ -125,9 +132,11 @@ for (const x of Object.keys(m)) {
       for (const f of fails) if (f.a <= a && a < f.b) size = Math.min(size, Math.max(1, Math.floor((f.b - f.a) / 2)));
       // an earlier kernel's failures: start at the size they were bisected to there
       for (const f of prior.fail.get(x) ?? []) if (f.a <= a && a < f.b) size = Math.min(size, f.b - f.a);
+      for (const r of prior.rows.get(x) ?? []) if (HEAVY(r) && r.a <= a && a < r.b) size = Math.min(size, Math.max(1, Math.floor((r.b - r.a) / 2)));
       // nor run into one: a unit ends where an earlier kernel's failed range starts or ends
       let b = Math.min(g.b, a + size);
       for (const f of prior.fail.get(x) ?? []) for (const c of [f.a, f.b]) if (a < c && c < b) b = c;
+      for (const r of prior.rows.get(x) ?? []) if (HEAVY(r)) for (const c of [r.a, r.b]) if (a < c && c < b) b = c;
       const f1 = fails.find((f) => f.a === a && f.b === a + 1);
       if (b - a === 1 && f1 && !RETRY_SINGLES) {
         const nx = nextStage(f1);
@@ -141,7 +150,12 @@ for (const x of Object.keys(m)) {
 }
 // --plan MODULE: print that module's units and exit.
 if (opt("--plan")) { for (const u of units.filter((u) => u.mod === opt("--plan"))) console.log(`${u.key}\tpriority ${u.pri}`); process.exit(0); }
-units.sort((a, b) => (a.pri ?? -1) - (b.pri ?? -1) || a.cost - b.cost || (a.key < b.key ? -1 : 1));
+// Within the last group (verified by an earlier kernel), longest first by what was measured
+// there, so the run does not end with one long unit and idle slots.
+for (const u of units) if (u.pri === 2) u.est = priorTime(u.mod, u.a, u.b);
+units.sort((a, b) => (a.pri ?? -1) - (b.pri ?? -1) || (a.pri === 2 ? b.est - a.est : 0) || a.cost - b.cost || (a.key < b.key ? -1 : 1));
+// --dry: print the order of work (key, priority, earlier measured seconds) and exit.
+if (args.includes("--dry")) { for (const u of units) console.log(`${u.key}\t${u.pri ?? ""}\t${u.est?.toFixed(0) ?? ""}`); process.exit(0); }
 const todo = units;
 const modsLeft = new Set(units.filter((u) => u.mod).map((u) => u.mod)).size;
 const byPri = [0, 1, 2].map((p) => units.filter((u) => u.pri === p).length);
@@ -187,10 +201,20 @@ async function runBig() {
 const watch = START_MB && setInterval(() => {
   if (!running.size) return;
   let ps; try { ps = execFileSync("ps", ["-eo", "pgid=,rss="], { encoding: "utf8" }); } catch { return; }
-  const rss = new Map();
-  for (const l of ps.split("\n")) { const [g, r] = l.trim().split(/\s+/).map(Number); if (running.has(g)) rss.set(g, (rss.get(g) ?? 0) + r / 1024); }
+  const rss = new Map(), top = new Map();
+  for (const l of ps.split("\n")) { const [g, r] = l.trim().split(/\s+/).map(Number); if (running.has(g)) { rss.set(g, (rss.get(g) ?? 0) + r / 1024); top.set(g, Math.max(top.get(g) ?? 0, r / 1024)); } }
   let total = 0;
-  for (const [g, j] of running) { j.rss = rss.get(g) ?? j.rss; total += j.rss; }
+  const now = Date.now();
+  for (const [g, j] of running) {
+    j.rss = rss.get(g) ?? j.rss; total += j.rss;
+    // A normal-heap job whose tsc stays at its heap limit (+250 MB) for EARLY_S seconds is
+    // stopped as a CRASH (out of memory: bisected, or a single declaration moves on to the
+    // big heap) instead of thrashing in GC until it runs out.
+    const p = top.get(g) ?? 0; j.maxRss = Math.max(j.maxRss ?? 0, p);
+    if (j.big || j.early || !EARLY_S) continue;
+    if (p >= Number(j.u.heap ?? HEAP) + 250) { j.highSince ??= now; if (now - j.highSince > EARLY_S * 1000) { j.early = true; console.error(`  ${j.u.key}: at its heap limit for ${EARLY_S} s, stopped (CRASH)`); try { process.kill(-g, "SIGKILL"); } catch {} } }
+    else j.highSince = undefined;
+  }
   if (total <= BUDGET || [...running.values()].some((j) => j.evicted)) return;
   const victim = [...running.entries()].filter(([, j]) => !j.big).sort((a, b) => b[1].t - a[1].t)[0];
   if (!victim) return;
@@ -216,11 +240,11 @@ function check(u, big) {
       running.delete(p.pid);
       if (job.evicted) { todo.splice(next, 0, { ...u, evictions: (u.evictions ?? 0) + 1 }); return res(); }
       const secs = ((Date.now() - t) / 1000).toFixed(1);
-      const status = sig ? "TIMEOUT" : u.tsconfig ? (code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH") :
+      const status = job.early ? "CRASH" : sig ? "TIMEOUT" : u.tsconfig ? (code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH") :
         out.includes("OK, all verified") ? "OK" : out.includes("FAILED") ? "FAILED" : "CRASH";
-      const err = status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
+      const err = job.early ? `stopped early: at the heap limit for ${EARLY_S} s` : status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
       const pk = out.match(/tsc peak RSS: (\d+) KB/);
-      const peakMB = pk ? Math.round(Number(pk[1]) / 1024) : "";
+      const peakMB = pk ? Math.round(Number(pk[1]) / 1024) : job.maxRss ? Math.round(job.maxRss) : "";
       appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\n`);
       done++; if (status === "OK") okNow++; else bad++;
       // Too heavy as one unit: bisect, and check the halves next (piecewise down to
