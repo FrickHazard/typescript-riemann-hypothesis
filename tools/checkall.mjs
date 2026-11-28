@@ -76,6 +76,8 @@ const ok = new Set([...R.last].filter(([, r]) => r.st === "OK").map(([k]) => k))
 // no kernel has checked yet (where new failures come from), then what an earlier kernel
 // already verified. Only this kernel's own results count as verified: earlier ones only
 // order the work, so a final verdict is still one kernel's over the whole proof.
+const overlaps = (iv, a, b) => (iv ?? []).some((f) => f.a < b && a < f.b);
+const covers = (iv, a, b) => (iv ?? []).some((f) => f.a <= a && b <= f.b);
 const prior = { ok: new Map(), fail: new Map(), rows: new Map() };
 if (!args.includes("--no-prior")) {
   for (const f of readdirSync(PROOF).filter((f) => /^results\.k[0-9a-f]+\.tsv$/.test(f) && join(PROOF, f) !== results)) {
@@ -85,9 +87,10 @@ if (!args.includes("--no-prior")) {
     for (const [x, iv] of P.failR) (prior.fail.get(x) ?? prior.fail.set(x, []).get(x)).push(...iv.filter((f) => f.st === "TIMEOUT" || f.st === "CRASH"));
   }
   for (const [x, iv] of prior.ok) prior.ok.set(x, union(iv));
+  // A failure that some kernel has since verified (all of its range) is not an open
+  // problem: it orders as verified, so a new kernel starts on what no kernel has passed.
+  for (const [x, iv] of prior.fail) prior.fail.set(x, iv.filter((f) => !covers(prior.ok.get(x), f.a, f.b)));
 }
-const overlaps = (iv, a, b) => (iv ?? []).some((f) => f.a < b && a < f.b);
-const covers = (iv, a, b) => (iv ?? []).some((f) => f.a <= a && b <= f.b);
 /** 0: failed with an earlier kernel; 1: never checked; 2: verified by an earlier kernel. */
 // What an earlier kernel measured for [a, b): its OK rows' time, prorated by overlap.
 const priorTime = (x, a, b) => (prior.rows.get(x) ?? []).reduce((s, r) => s + (r.b > r.a ? r.t * Math.max(0, Math.min(b, r.b) - Math.max(a, r.a)) / (r.b - r.a) : 0), 0);
