@@ -47,7 +47,12 @@ const BIG_HEAP = Number(opt("--big-heap", 12000));
 // starts, so they drain until it fits. --jobs caps the normal jobs. Default budget: --jobs
 // normal jobs plus one big-heap job side by side.
 const RESERVE = (heap) => Number(heap) + 500;
-const BUDGET = Number(opt("--mem-budget", 0)) || JOBS * RESERVE(HEAP) + RESERVE(BIG_HEAP);
+let BUDGET = Number(opt("--mem-budget", 0)) || JOBS * RESERVE(HEAP) + RESERVE(BIG_HEAP);
+// --budget-file F: a number in F (MB), when present, replaces the budget; re-read every few
+// seconds, so memory can be made room for (or given back) without restarting the run.
+const BUDGET_FILE = opt("--budget-file");
+const readBudget = () => { if (!BUDGET_FILE || !existsSync(BUDGET_FILE)) return; const b = Number(readFileSync(BUDGET_FILE, "utf8").trim()); if (b > 0 && b !== BUDGET) { console.error(`  budget ${BUDGET} -> ${b} MB`); BUDGET = b; } };
+readBudget();
 const START_MB = Number(opt("--start-mb", 0));
 const EARLY_S = Number(opt("--early-crash", 180));
 // --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
@@ -206,6 +211,7 @@ async function runBig() {
 }
 // The memory watchdog (only with --start-mb: otherwise every job reserves its full heap).
 const watch = START_MB && setInterval(() => {
+  readBudget();
   if (!running.size) return;
   let ps; try { ps = execFileSync("ps", ["-eo", "pgid=,rss="], { encoding: "utf8" }); } catch { return; }
   const rss = new Map(), top = new Map();
