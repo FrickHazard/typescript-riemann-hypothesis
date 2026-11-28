@@ -20,6 +20,7 @@ git clone https://github.com/FrickHazard/typescript-riemann-hypothesis.git   # p
 cd typescript-riemann-hypothesis
 npm install            # installs TypeScript 6.0.3 and patches its limits
 npm run check          # kernel tests (incl. rejection tests) + real Lean exports, ~3 min
+node --max-old-space-size=8000 tools/apirefs.mjs proof   # reference table for --prune (generated, not in git)
 cp results/results.k*.tsv proof/   # earlier kernels' per-unit timings (work order, baselines)
 ulimit -s unlimited    # the kernel recurses deeply; tools also pass --stack-size
 ```
@@ -45,8 +46,10 @@ node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size=5000 \
 
 Exit 0 with no output means every declaration in the range was verified.
 
-The whole proof, resumably, in parallel, within a memory budget (adjust to your machine;
-the numbers are what a 46 GB box with 12 cores runs with, under a 30 GB budget):
+The whole proof, resumably, in parallel, within a memory budget: `npm run verify` picks jobs
+and a budget from the machine's cores and RAM (and generates `apirefs.tsv` if missing);
+arguments after `--` override its defaults. The same run spelled out (the numbers are what
+a 46 GB box with 12 cores runs with, under a 30 GB budget):
 
 ```sh
 node tools/checkall.mjs proof --jobs 10 --mem-budget 28000 --start-mb 2500 --heap 5000 \
@@ -252,6 +255,7 @@ Tools (`tools/`):
 
 | Tool | What it does |
 |---|---|
+| `verify.mjs` | `npm run verify`: checkall sized to the machine (cores, RAM) |
 | `checkall.mjs` | checks the whole proof in parallel within a memory budget, resumably; splits heavy units |
 | `modcheck.mjs` | writes (and runs) the check of one module or a declaration range |
 | `prune.mjs`, `apirefs.mjs` | the pruned environment a range needs (`--prune`) |

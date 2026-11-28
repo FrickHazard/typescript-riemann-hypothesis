@@ -5,7 +5,8 @@
   "scripts": {
     "postinstall": "node tools/patch-typescript.mjs",
     "check": "tools/tsc.sh -p .",
-    "check:slow": "tools/tsc.sh -p tsconfig.slow.json"
+    "check:slow": "tools/tsc.sh -p tsconfig.slow.json",
+    "verify": "node tools/verify.mjs"
   },
   "repository": {
     "type": "git",
