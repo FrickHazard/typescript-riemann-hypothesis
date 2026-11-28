@@ -6,7 +6,7 @@ import type { Nat } from "./nat";
 import type { Inst, InstMany, Abstract, InstLevels, HasVar, Local, LetLocal, Sort, Pi, Const, Proj, G, NFor } from "./expr";
 import type { LSucc, LIMax, IsZeroLevel, LevelInScope } from "./level";
 import type { Head, Args, Range, Drop } from "./util";
-import type { St, DeclOf, Whnf } from "./whnf";
+import type { St, SFor, DeclOf, Whnf } from "./whnf";
 import type { Defeq } from "./defeq";
 
 export type Err<Msg extends string = string, Data = unknown> = { err: Msg; data: Data };
@@ -15,7 +15,7 @@ export type Err<Msg extends string = string, Data = unknown> = { err: Msg; data:
 // tsc), then a single structural match in the taken branch. A chain of full structural
 // matches costs an inference and an assignability check per failed branch.
 export type Infer<S extends St, N extends Nat, E, O extends boolean> =
-  InferK<S, NFor<N, E>, E, O, G<E, "e">>;
+  InferK<SFor<S>, NFor<N, E>, E, O, G<E, "e">>;
 
 type InferK<S extends St, N extends Nat, E, O extends boolean, K> =
   K extends "app" ? InferApp<S, N, Args<E>, Infer<S, N, Head<E>, O>, O> :

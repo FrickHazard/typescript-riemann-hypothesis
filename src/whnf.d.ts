@@ -18,7 +18,21 @@ import type { Defeq } from "./defeq";
  * declarations, with it some category-theory terms that otherwise never finish check
  * quickly. Chosen per check (modcheck --cheap-proj), never affecting what is accepted.
  */
-export type St = { env: any; us: string[]; limit?: number; cp?: boolean };
+export type St = { env: any; us: string[]; limit?: number; cp?: boolean; shared?: boolean };
+/**
+ * The state the term functions (whnf, infer, defeq) run with. With `shared` (CheckDeclAt sets
+ * it only when every constant of the declaration's terms that is the module's own comes
+ * before it, every universe parameter in them is the declaration's, and the module defines
+ * none of the kernel's built-in names), the same state for every declaration of a batch:
+ * no limit, no universe-scope list. Every term reaching these functions then names only
+ * constants the limit would show (the declaration's own terms by that check, the terms of
+ * earlier declarations by theirs, unfolding by induction, built-ins imported), and its
+ * universe parameters are the declaration's; so dropping them changes no answer, and tsc's
+ * per-argument caches are shared across the declarations of a batch (40-64% of the hot
+ * functions' calls in typical modules were repeats under another declaration's state).
+ */
+export type SFor<S extends St> = S["shared"] extends true ? SharedSt<S["env"], S["cp"]> : S;
+type SharedSt<Env, CP> = { env: Env; us: string[]; cp: CP; shared: true };
 
 /**
  * Look a constant up. With a `limit` (the index of the declaration being checked), a
@@ -43,7 +57,7 @@ type Earlier<I extends number, L extends number> = NatCmp<`${I}`, `${L}`> extend
 // whnf_core: beta, zeta, iota (recursors, quotients), projections. No delta.
 
 export type WhnfCore<S extends St, N extends Nat, E, C extends boolean = false> =
-  WhnfCoreN<S, NFor<N, E>, E, C> extends infer R ? ([R] extends [null] ? E : R) : never;
+  WhnfCoreN<SFor<S>, NFor<N, E>, E, C> extends infer R ? ([R] extends [null] ? E : R) : never;
 
 /**
  * whnf_core, reporting "no change" as null. Callers that need to know whether reduction
@@ -86,7 +100,7 @@ type Beta<F, As extends unknown[], K extends Nat = []> =
 // ---------------------------------------------------------------------------
 // whnf: whnf_core, then Nat literal folding, then delta, until stuck.
 
-export type Whnf<S extends St, N extends Nat, E> = WhnfN<S, NFor<N, E>, E>;
+export type Whnf<S extends St, N extends Nat, E> = WhnfN<SFor<S>, NFor<N, E>, E>;
 type WhnfN<S extends St, N extends Nat, E> =
   G<E, "e"> extends "sort" | "pi" | "lam" | "nat" | "str" ? E :
   G<E, "e"> extends "local" ? ("v" extends keyof E ? Whnf<S, N, G<E, "v">> : E) :

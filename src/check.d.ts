@@ -11,7 +11,8 @@ import type { Err, Infer, CheckType, IsProp } from "./infer";
 import type { Defeq } from "./defeq";
 import type { CheckInduct, CheckCtor, CheckRec } from "./inductive";
 import type { CheckQuot } from "./quot";
-import type { Same } from "./expr";
+import type { Same, G } from "./expr";
+import type { NatCmp } from "./natlit";
 import type { CheckPrim } from "./prim";
 import type { WFDecl, Ident, IsTrue } from "./wf";
 
@@ -136,9 +137,57 @@ export type CheckDeclAt<Env, D extends Decl, I extends number, CP extends boolea
   // later position than its own (which would let it see itself).
   (D["name"] extends keyof Env ? Ident<Env[D["name"]], Idx<D, I>> : false) extends infer Own ?
     IsTrue<Own> extends false ? Err<"declaration is not the environment's entry at its position", D["name"]> :
-    { env: Env; us: D["lparams"]; limit: I; cp: CP } extends infer S extends { env: Env; us: string[]; limit: I; cp: CP } ? CheckBody<S, D> : never
+    { env: Env; us: D["lparams"]; limit: I; cp: CP; shared: IsTrue<Shareable<Env, D, I>> } extends
+      infer S extends { env: Env; us: string[]; limit: I; cp: CP; shared: boolean } ? CheckBody<S, D> : never
   : never
   : never>;
+
+/**
+ * May D's term computations run with the batch's shared state (SFor, src/whnf.d.ts)? Only
+ * when every constant D's terms name that is the module's own (an entry with an idx) comes
+ * before D, every universe parameter in them is one of D's, and the module defines none of
+ * the names the kernel itself refers to (all imported: earlier modules). Otherwise D is
+ * checked with its own state (limit, universe parameters), as before: the same verdict and
+ * errors. Top-level lookups of a declaration check (an inductive's block, a constructor's
+ * inductive) always use the limit.
+ */
+export type Shareable<Env, D extends Decl, I extends number> =
+  [OwnIn<Env, KernelNames>] extends [never] ? (RInfoAll<DeclTerms<D>, Env> extends [infer M, infer P] ?
+    (M extends null ? true : M extends number ? (NatCmp<`${M}`, `${I}`> extends "lt" ? true : false) : false) extends true ?
+      ([P] extends [D["lparams"][number]] ? true : false)
+    : false
+  : false) : false;
+type KernelNames = "Nat" | "Nat.zero" | "Nat.succ" | "Nat.add" | "Nat.sub" | "Nat.mul" | "Nat.div" | "Nat.mod" |
+  "Nat.pow" | "Nat.gcd" | "Nat.beq" | "Nat.ble" | "String" | "Bool" | "Bool.true" | "Bool.false" |
+  "Quot" | "Quot.mk" | "Quot.lift" | "Quot.ind" | "Eq";
+type OwnIn<Env, Ks> = Ks extends keyof Env ? ("idx" extends keyof Env[Ks] ? Ks : never) : never;
+
+/** The terms of a declaration: its type, value, recursor rules' right-hand sides. */
+type DeclTerms<D> = [G<D, "type">, ...("value" extends keyof D ? [G<D, "value">] : []), ...("rules" extends keyof D ? RuleRhs<G<D, "rules">> : [])];
+type RuleRhs<Rs> = Rs extends [infer R, ...infer T] ? [G<R, "rhs">, ...RuleRhs<T>] : [];
+
+// What a term refers to, independent of the declaration (so cached per node and shared by
+// the declarations of a batch): [the largest idx of an own constant it names, or null; the
+// universe parameter names in it]. Struct names of projections are names too.
+type RInfoAll<Ts, Env, Acc = [null, never]> = Ts extends [infer T, ...infer R] ? RInfoAll<R, Env, Comb<Acc, RInfo<T, Env>>> : Acc;
+type RInfo<E, Env> = RInfoK<G<E, "e">, E, Env>;
+type RInfoK<K, E, Env> =
+  K extends "app" ? Comb<RInfo<G<E, "f">, Env>, RInfo<G<E, "a">, Env>> :
+  K extends "const" ? [IdxOf<Env, G<E, "n">>, LsParams<G<E, "ls">>] :
+  K extends "lam" | "pi" ? Comb<RInfo<G<E, "t">, Env>, RInfo<G<E, "b">, Env>> :
+  K extends "let" ? Comb<Comb<RInfo<G<E, "t">, Env>, RInfo<G<E, "v">, Env>>, RInfo<G<E, "b">, Env>> :
+  K extends "sort" ? [null, LParams<G<E, "l">>] :
+  K extends "proj" ? Comb<[IdxOf<Env, G<E, "s">>, never], RInfo<G<E, "x">, Env>> :
+  K extends "var" | "nat" | "str" ? [null, never] :
+  [-1, never]; // not a term: never shareable (-1 is no index)
+type Comb<X, Y> = X extends [infer M1, infer P1] ? Y extends [infer M2, infer P2] ? [MaxIdx<M1, M2>, P1 | P2] : [-1, never] : [-1, never];
+type MaxIdx<A, B> =
+  A extends null ? B : B extends null ? A : A extends -1 ? -1 : B extends -1 ? -1 :
+  A extends number ? B extends number ? (A extends B ? A : NatCmp<`${A}`, `${B}`> extends "lt" ? B : A) : -1 : -1;
+type IdxOf<Env, Nm> = Nm extends keyof Env ? (Env[Nm] extends { idx: infer J extends number } ? J : null) : null;
+type LParams<L> = L extends { l: "param"; n: infer N } ? N : L extends { l: "succ"; a: infer A } ? LParams<A> :
+  L extends { l: "max" | "imax"; a: infer A; b: infer B } ? LParams<A> | LParams<B> : never;
+type LsParams<Ls> = Ls extends [infer L, ...infer R] ? LParams<L> | LsParams<R> : never;
 
 // Only the declarations marked export are exported (a .d.ts module exports all otherwise).
 export {};

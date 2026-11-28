@@ -687,7 +687,7 @@ type CheckRecElim<S0 extends St, RN extends string, RUs extends string[], RT, Me
           [NMo] extends [Members<F>] ? [NMi] extends [Shs["length"]] ? [K] extends [KLike<F, Shs>] ? true : false : false : false : false : false)
       : false) extends false ?
         Err<"incorrect recursor metadata", RN> :
-      { env: S0["env"]; us: RUs; limit: S0["limit"] } extends infer S extends St ?
+      { env: S0["env"]; us: RUs; limit: S0["limit"]; shared: S0["shared"] } extends infer S extends St ?
         CheckRecType<S, RN, RUs, RT, Rules, Indices, Shs, F, N1, Owner, Elim>
       : never
     : never
