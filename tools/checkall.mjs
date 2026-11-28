@@ -37,6 +37,13 @@ const RETRY_SINGLES = args.includes("--retry-singles");
 // PC), one at a time, in a slot of its own next to the --jobs normal ones. Peak memory of
 // every unit is recorded (results column 6, MB; column 7: the heap it ran with).
 const BIG_HEAP = Number(opt("--big-heap", 12000));
+// --mem-budget MB: a job starts only while the reserved memory of the running ones (heap +
+// 500 MB of process overhead each; measured peaks stay within it) plus its own fits. So
+// --jobs can exceed what fits next to a big-heap job: while a big-heap retry waits, no new
+// normal job starts, and the normal ones drain until it fits. Default: --jobs normal jobs
+// plus one big-heap job side by side (the earlier fixed-slot behaviour).
+const RESERVE = (heap) => Number(heap) + 500;
+const BUDGET = Number(opt("--mem-budget", 0)) || JOBS * RESERVE(HEAP) + RESERVE(BIG_HEAP);
 // --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
 const PRUNE = args.includes("--prune") ? ["--prune"] : [];
 const REPO = resolve(new URL("..", import.meta.url).pathname);
@@ -134,22 +141,38 @@ const todo = units;
 const modsLeft = new Set(units.filter((u) => u.mod).map((u) => u.mod)).size;
 const byPri = [0, 1, 2].map((p) => units.filter((u) => u.pri === p).length);
 console.error(`order: ${byPri[0]} units that failed with an earlier kernel, ${byPri[1]} never checked, ${byPri[2]} verified by an earlier kernel`);
-console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} without unchecked ranges, ${todo.length} units (<= ${CHUNK} declarations) to check, ${JOBS} at a time` +
+console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} without unchecked ranges, ${todo.length} units (<= ${CHUNK} declarations) to check, up to ${JOBS} at a time within ${BUDGET} MB` +
   (skippedSingles ? `; ${skippedSingles} single declarations that failed before skipped (--retry-singles)` : ""));
 
 let next = 0, done = 0, okNow = 0, bad = 0;
 const t0 = Date.now();
-let normalLeft = JOBS;
-function run() {
-  if (next >= todo.length) { normalLeft--; return Promise.resolve(); }
-  return check(todo[next++]).then(run);
+let normalLeft = JOBS, reserved = 0, bigWaiting = false;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function run() {
+  for (;;) {
+    while (bigWaiting || reserved + RESERVE(HEAP) > BUDGET) await sleep(3000);
+    if (next >= todo.length) { normalLeft--; return; }
+    const u = todo[next++];
+    reserved += RESERVE(HEAP);
+    await check(u).finally(() => (reserved -= RESERVE(HEAP)));
+  }
 }
-// The big-heap slot: single declarations that ran out of memory with the normal heap.
+// The big-heap slot: single declarations that ran out of memory with the normal heap, one
+// at a time, each once its memory is free.
 async function runBig() {
   for (;;) {
-    if (bigQ.length) { await check(bigQ.shift()); continue; }
+    if (bigQ.length) {
+      const need = RESERVE(bigQ[0].heap ?? HEAP);
+      bigWaiting = true;
+      while (reserved + need > BUDGET) await sleep(3000);
+      bigWaiting = false;
+      const u = bigQ.shift();
+      reserved += need;
+      await check(u).finally(() => (reserved -= need));
+      continue;
+    }
     if (normalLeft <= 0) return;
-    await new Promise((r) => setTimeout(r, 20000));
+    await sleep(20000);
   }
 }
 function check(u) {
