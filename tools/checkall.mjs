@@ -170,7 +170,14 @@ const running = new Map(); // process group -> { u, need, rss, t, big, evicted }
 let bigWaiting = false, evictions = 0, normalDone = false;
 const inUse = () => { let s = 0; for (const j of running.values()) s += Math.max(j.need, j.rss); return s; };
 const normalsRunning = () => [...running.values()].filter((j) => !j.big).length;
-const needOf = (u) => u.heap || u.evictions || !START_MB ? RESERVE(u.heap ?? HEAP) : START_MB;
+// A first attempt's need: the 75th percentile of the last 20 measured peaks (+300 MB), at
+// least --start-mb and at most the full reservation.
+const recentPeaks = [];
+const startNeed = () => { const s = [...recentPeaks].sort((a, b) => a - b); return Math.min(RESERVE(HEAP), Math.max(START_MB, s.length ? s[Math.floor(s.length * 0.75)] + 300 : 0)); };
+const needOf = (u) => u.heap || u.evictions || !START_MB ? RESERVE(u.heap ?? HEAP) : startNeed();
+const peakOf = (out) => { const m = out.match(/tsc peak RSS: (\d+) KB/); return m ? Math.round(Number(m[1]) / 1024) : undefined; };
+const tsconfigOf = (u) => join(PROOF, "check", ...u.mod.split(".").slice(0, -1), "tsconfig." + u.mod +
+  (u.args.length ? `.r${u.a}-${u.b}` : "") + (PRUNE.length ? ".pruned" : "") + (u.cp ? ".cp" : "") + ".json");
 async function run() {
   for (;;) {
     if (next >= todo.length) {
@@ -228,7 +235,10 @@ function check(u, big) {
     const t = Date.now();
     const p = u.tsconfig ?
       spawn(join(REPO, "tools/tsc.sh"), ["-p", u.tsconfig], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true }) :
-      spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE, ...(u.cp ? ["--cheap-proj"] : [])], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true });
+      // modcheck only writes the check files (--no-run) and exits, so its memory (the
+      // pruned environment's construction) is free before tsc starts on them.
+      spawn("bash", ["-c", 'node "$0" "$@" --no-run && exec "$TSC_SH" -p "$TSCONFIG"', join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE, ...(u.cp ? ["--cheap-proj"] : [])],
+        { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1", TSC_SH: join(REPO, "tools/tsc.sh"), TSCONFIG: tsconfigOf(u) }, detached: true });
     const job = { u, need: needOf(u), rss: 0, t, big, evicted: false };
     running.set(p.pid, job);
     let out = "";
@@ -240,11 +250,11 @@ function check(u, big) {
       running.delete(p.pid);
       if (job.evicted) { todo.splice(next, 0, { ...u, evictions: (u.evictions ?? 0) + 1 }); return res(); }
       const secs = ((Date.now() - t) / 1000).toFixed(1);
-      const status = job.early ? "CRASH" : sig ? "TIMEOUT" : u.tsconfig ? (code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH") :
-        out.includes("OK, all verified") ? "OK" : out.includes("FAILED") ? "FAILED" : "CRASH";
-      const err = job.early ? `stopped early: at the heap limit for ${EARLY_S} s` : status === "OK" ? "" : (out.split("\n").find((l) => l.startsWith("    ")) ?? out.split("\n").filter(Boolean).pop() ?? "").trim().slice(0, 300);
-      const pk = out.match(/tsc peak RSS: (\d+) KB/);
-      const peakMB = pk ? Math.round(Number(pk[1]) / 1024) : job.maxRss ? Math.round(job.maxRss) : "";
+      const status = job.early ? "CRASH" : sig ? "TIMEOUT" : code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH";
+      const errLine = out.split("\n").find((l) => / error TS\d+:/.test(l))?.replace(/^.*error TS\d+: /, "");
+      const err = job.early ? `stopped early: at the heap limit for ${EARLY_S} s` : status === "OK" ? "" : (errLine ?? out.split("\n").filter((l) => l && !l.startsWith("tsc peak RSS")).pop() ?? "").trim().slice(0, 300);
+      if (status === "OK" && peakOf(out)) recentPeaks.push(peakOf(out)), recentPeaks.length > 20 && recentPeaks.shift();
+      const peakMB = peakOf(out) ?? (job.maxRss ? Math.round(job.maxRss) : "");
       appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\n`);
       done++; if (status === "OK") okNow++; else bad++;
       // Too heavy as one unit: bisect, and check the halves next (piecewise down to

@@ -19,7 +19,8 @@
 //    checked for duplicates by itself: tools/names.mjs, checkall's "@names" unit).
 // Declaration order within a module is the export order (dependencies first).
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, mkdirSync } from "node:fs";
+import { writeAtomic } from "./atomic.mjs";
 import { join, dirname, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -90,9 +91,9 @@ for (const mod of mods) {
     lines.push("export type ANames = Verified<ApiNames<Api, Own>>;", `export type Owned = Verified<OwnedBy<Names, Own, ${JSON.stringify(mod)}>>;`);
   }
   decls.forEach((n, i) => { if (want(i)) lines.push(`export type A${i} = Verified<ApiMatches<Api[${JSON.stringify(n)}], Own[${JSON.stringify(n)}]>>;`); });
-  writeFileSync(file, lines.join("\n") + "\n");
+  writeAtomic(file, lines.join("\n") + "\n");
   const tsconfig = join(dirname(file), "tsconfig." + mod + suffix + ".json");
-  writeFileSync(tsconfig, JSON.stringify({ compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, types: [],
+  writeAtomic(tsconfig, JSON.stringify({ compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, types: [],
     moduleResolution: "bundler", module: "esnext", target: "esnext", preserveSymlinks: true }, files: ["./" + file.split("/").pop()] }));
   console.log(`${mod}: ${decls.length}/${info.decls.length} declarations, ` +
     (envInfo ? `pruned environment: ${envInfo.decls} declarations from ${envInfo.modules} modules (${(envInfo.bytes / 1e6).toFixed(1)} MB) instead of ${imp.length} modules`

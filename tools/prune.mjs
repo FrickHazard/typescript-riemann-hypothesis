@@ -11,7 +11,8 @@
 // string literal that names a declaration (constant nodes, but also inductive ctor lists,
 // recursor rules, ctor -> inductive), plus the constants the kernel uses by name.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { writeAtomic } from "./atomic.mjs";
 import { join, dirname, relative } from "node:path";
 
 /** Constants the kernel refers to by name (src/whnf.d.ts, src/infer.d.ts). */
@@ -115,6 +116,6 @@ export function writeEnv(proof, mod, ownText, envFile, modPath, allowed) {
   });
   lines.push("export type Env = {", ...entries, "};", "");
   const out = lines.join("\n");
-  writeFileSync(envFile, out);
+  writeAtomic(envFile, out);
   return { decls: need.size, modules: srcs.length, bytes: out.length };
 }
