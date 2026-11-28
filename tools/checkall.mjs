@@ -240,6 +240,8 @@ function check(u, big) {
     });
   });
 }
+// Stopped (Ctrl-C, kill): stop the running jobs too (their process groups); rerun continues.
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => { for (const g of running.keys()) try { process.kill(-g, "SIGKILL"); } catch {} process.exit(130); });
 await Promise.all([run(), runBig()]);
 if (watch) clearInterval(watch);
 console.error(`done: ${okNow} OK, ${bad} not OK of ${todo.length} in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
