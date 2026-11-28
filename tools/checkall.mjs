@@ -37,13 +37,18 @@ const RETRY_SINGLES = args.includes("--retry-singles");
 // PC), one at a time, in a slot of its own next to the --jobs normal ones. Peak memory of
 // every unit is recorded (results column 6, MB; column 7: the heap it ran with).
 const BIG_HEAP = Number(opt("--big-heap", 12000));
-// --mem-budget MB: a job starts only while the reserved memory of the running ones (heap +
-// 500 MB of process overhead each; measured peaks stay within it) plus its own fits. So
-// --jobs can exceed what fits next to a big-heap job: while a big-heap retry waits, no new
-// normal job starts, and the normal ones drain until it fits. Default: --jobs normal jobs
-// plus one big-heap job side by side (the earlier fixed-slot behaviour).
+// --mem-budget MB: a job starts only while the memory of the running ones plus what it
+// needs fits. A job's need is its heap + 500 MB of process overhead (measured peaks stay
+// within it), or, with --start-mb M, M for a normal job's first attempt: most units peak far
+// below their heap, so more fit. Then running jobs are measured (RSS of their process group,
+// every 2 s) and count with max(need, current RSS); when the total exceeds the budget, the
+// newest normal job is killed and requeued with its full need (no result is recorded: it
+// says nothing about the declarations). While a big-heap retry waits, no new normal job
+// starts, so they drain until it fits. --jobs caps the normal jobs. Default budget: --jobs
+// normal jobs plus one big-heap job side by side.
 const RESERVE = (heap) => Number(heap) + 500;
 const BUDGET = Number(opt("--mem-budget", 0)) || JOBS * RESERVE(HEAP) + RESERVE(BIG_HEAP);
+const START_MB = Number(opt("--start-mb", 0));
 // --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
 const PRUNE = args.includes("--prune") ? ["--prune"] : [];
 const REPO = resolve(new URL("..", import.meta.url).pathname);
@@ -141,20 +146,26 @@ const todo = units;
 const modsLeft = new Set(units.filter((u) => u.mod).map((u) => u.mod)).size;
 const byPri = [0, 1, 2].map((p) => units.filter((u) => u.pri === p).length);
 console.error(`order: ${byPri[0]} units that failed with an earlier kernel, ${byPri[1]} never checked, ${byPri[2]} verified by an earlier kernel`);
-console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} without unchecked ranges, ${todo.length} units (<= ${CHUNK} declarations) to check, up to ${JOBS} at a time within ${BUDGET} MB` +
+console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} without unchecked ranges, ${todo.length} units (<= ${CHUNK} declarations) to check, up to ${JOBS} at a time within ${BUDGET} MB${START_MB ? ` (first attempts counted at ${START_MB} MB, then measured)` : ""}` +
   (skippedSingles ? `; ${skippedSingles} single declarations that failed before skipped (--retry-singles)` : ""));
 
 let next = 0, done = 0, okNow = 0, bad = 0;
 const t0 = Date.now();
-let normalLeft = JOBS, reserved = 0, bigWaiting = false;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const running = new Map(); // process group -> { u, need, rss, t, big, evicted }
+let bigWaiting = false, evictions = 0, normalDone = false;
+const inUse = () => { let s = 0; for (const j of running.values()) s += Math.max(j.need, j.rss); return s; };
+const normalsRunning = () => [...running.values()].filter((j) => !j.big).length;
+const needOf = (u) => u.heap || u.evictions || !START_MB ? RESERVE(u.heap ?? HEAP) : START_MB;
 async function run() {
   for (;;) {
-    while (bigWaiting || reserved + RESERVE(HEAP) > BUDGET) await sleep(3000);
-    if (next >= todo.length) { normalLeft--; return; }
-    const u = todo[next++];
-    reserved += RESERVE(HEAP);
-    await check(u).finally(() => (reserved -= RESERVE(HEAP)));
+    if (next >= todo.length) {
+      if (normalsRunning() === 0) { normalDone = true; return; }
+      await sleep(3000); continue; // a running job may still requeue or split
+    }
+    if (bigWaiting || normalsRunning() >= JOBS || inUse() + needOf(todo[next]) > BUDGET) { await sleep(3000); continue; }
+    check(todo[next++], false);
+    await sleep(1000); // let its memory show before the next start
   }
 }
 // The big-heap slot: single declarations that ran out of memory with the normal heap, one
@@ -162,32 +173,48 @@ async function run() {
 async function runBig() {
   for (;;) {
     if (bigQ.length) {
-      const need = RESERVE(bigQ[0].heap ?? HEAP);
       bigWaiting = true;
-      while (reserved + need > BUDGET) await sleep(3000);
+      while (inUse() + needOf(bigQ[0]) > BUDGET) await sleep(3000);
       bigWaiting = false;
-      const u = bigQ.shift();
-      reserved += need;
-      await check(u).finally(() => (reserved -= need));
+      await check(bigQ.shift(), true);
       continue;
     }
-    if (normalLeft <= 0) return;
+    if (normalDone) return;
     await sleep(20000);
   }
 }
-function check(u) {
+// The memory watchdog (only with --start-mb: otherwise every job reserves its full heap).
+const watch = START_MB && setInterval(() => {
+  if (!running.size) return;
+  let ps; try { ps = execFileSync("ps", ["-eo", "pgid=,rss="], { encoding: "utf8" }); } catch { return; }
+  const rss = new Map();
+  for (const l of ps.split("\n")) { const [g, r] = l.trim().split(/\s+/).map(Number); if (running.has(g)) rss.set(g, (rss.get(g) ?? 0) + r / 1024); }
+  let total = 0;
+  for (const [g, j] of running) { j.rss = rss.get(g) ?? j.rss; total += j.rss; }
+  if (total <= BUDGET || [...running.values()].some((j) => j.evicted)) return;
+  const victim = [...running.entries()].filter(([, j]) => !j.big).sort((a, b) => b[1].t - a[1].t)[0];
+  if (!victim) return;
+  victim[1].evicted = true; evictions++;
+  console.error(`  memory ${Math.round(total)} MB > ${BUDGET} MB: requeue ${victim[1].u.key} (${Math.round(victim[1].rss)} MB)`);
+  try { process.kill(-victim[0], "SIGKILL"); } catch {}
+}, 2000);
+function check(u, big) {
   const mod = u.key, heap = String(u.heap ?? HEAP);
   return new Promise((res) => {
     const t = Date.now();
     const p = u.tsconfig ?
       spawn(join(REPO, "tools/tsc.sh"), ["-p", u.tsconfig], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true }) :
       spawn("node", [join(REPO, "tools/modcheck.mjs"), PROOF, u.mod, ...u.args, ...PRUNE, ...(u.cp ? ["--cheap-proj"] : [])], { env: { ...process.env, TSC_HEAP_MB: heap, TSC_PEAK: "1" }, detached: true });
+    const job = { u, need: needOf(u), rss: 0, t, big, evicted: false };
+    running.set(p.pid, job);
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     // Kill the whole process group on timeout: modcheck and the tsc it started.
     const timer = setTimeout(() => { try { process.kill(-p.pid, "SIGKILL"); } catch {} }, (u.decls === 1 ? SINGLE_TIMEOUT : TIMEOUT) * 1000);
     p.on("close", (code, sig) => {
       clearTimeout(timer);
+      running.delete(p.pid);
+      if (job.evicted) { todo.splice(next, 0, { ...u, evictions: (u.evictions ?? 0) + 1 }); return res(); }
       const secs = ((Date.now() - t) / 1000).toFixed(1);
       const status = sig ? "TIMEOUT" : u.tsconfig ? (code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH") :
         out.includes("OK, all verified") ? "OK" : out.includes("FAILED") ? "FAILED" : "CRASH";
@@ -213,5 +240,6 @@ function check(u) {
     });
   });
 }
-await Promise.all([...Array.from({ length: JOBS }, run), runBig()]);
+await Promise.all([run(), runBig()]);
+if (watch) clearInterval(watch);
 console.error(`done: ${okNow} OK, ${bad} not OK of ${todo.length} in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
