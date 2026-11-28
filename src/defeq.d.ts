@@ -1,7 +1,7 @@
 // Definitional equality, after nano-lean `checker/defeq.rs` (`def_eq_core`).
 
 import type { Nat } from "./nat";
-import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit, BVar, G } from "./expr";
+import type { Same, LitEq, Inst, Local, Lam, App, Proj, NatLit, BVar, G, NFor2 } from "./expr";
 import type { LevelEq } from "./level";
 import type { IsTrue } from "./wf";
 import type { Head, Args, Drop, At, NAdd, Range } from "./util";
@@ -12,7 +12,7 @@ import type { Infer, IsProp, Err } from "./infer";
 // Exactly true or false (IsTrue): a `never` from anywhere below counts as "not equal",
 // never as equal (tsc would let `never extends true` hold).
 export type Defeq<S extends St, N extends Nat, T, U> =
-  IsTrue<Same<T, U>> extends true ? true : IsTrue<DefeqCore<S, N, T, U>>;
+  IsTrue<Same<T, U>> extends true ? true : IsTrue<DefeqCore<S, NFor2<N, T, U>, T, U>>;
 
 // Decisive answers for identical terms, binders, sorts and literals; null when undecided.
 type Quick<S extends St, N extends Nat, T, U> =

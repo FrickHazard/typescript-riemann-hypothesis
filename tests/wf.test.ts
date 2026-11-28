@@ -60,6 +60,13 @@ export type WFTests = [
   Expect<Equal<WF<App<Const<"P">, Const<"P">> & { [k: string]: unknown }>, false>>,
   Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: any; h: false }>, false>>,
   Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: boolean }>, false>>,
+  // the local range m (it picks fresh local ids): exactly the constructor's
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: [0] }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: any }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: 0[] }>, false>>,
+  Expect<Equal<WF<{ e: "const"; n: "P"; ls: []; r: []; h: false; m: [] | [0] }>, false>>,
+  Expect<Equal<WF<{ e: "app"; f: Const<"P">; a: Const<"P">; r: []; h: false; m: [] }>, true>>,
   Expect<Equal<WF<App<App<Const<"P">, Const<"P">>, Lam<Prop, B<0>>>>, true>>,
   // a universe parameter named "" (the empty name)
   Expect<Bad<CheckEnv<[Axiom<"a", [""], Sort<LParam<"">>>]>>>,

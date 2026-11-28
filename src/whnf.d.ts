@@ -6,7 +6,7 @@
 
 import type { IsTrue } from "./wf";
 import type { Nat } from "./nat";
-import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj, G } from "./expr";
+import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj, G, NFor } from "./expr";
 import type { Head, Args, MkApps, Take, Drop, At, NAdd, TakeLast, Range } from "./util";
 import type { NatAdd, NatSub, NatMul, NatDiv, NatMod, NatPow, NatGcd, NatCmp, NatSucc, NatPred } from "./natlit";
 import type { Infer, IsProp } from "./infer";
@@ -43,7 +43,7 @@ type Earlier<I extends number, L extends number> = NatCmp<`${I}`, `${L}`> extend
 // whnf_core: beta, zeta, iota (recursors, quotients), projections. No delta.
 
 export type WhnfCore<S extends St, N extends Nat, E, C extends boolean = false> =
-  WhnfCoreN<S, N, E, C> extends infer R ? ([R] extends [null] ? E : R) : never;
+  WhnfCoreN<S, NFor<N, E>, E, C> extends infer R ? ([R] extends [null] ? E : R) : never;
 
 /**
  * whnf_core, reporting "no change" as null. Callers that need to know whether reduction
@@ -86,7 +86,8 @@ type Beta<F, As extends unknown[], K extends Nat = []> =
 // ---------------------------------------------------------------------------
 // whnf: whnf_core, then Nat literal folding, then delta, until stuck.
 
-export type Whnf<S extends St, N extends Nat, E> =
+export type Whnf<S extends St, N extends Nat, E> = WhnfN<S, NFor<N, E>, E>;
+type WhnfN<S extends St, N extends Nat, E> =
   G<E, "e"> extends "sort" | "pi" | "lam" | "nat" | "str" ? E :
   G<E, "e"> extends "local" ? ("v" extends keyof E ? Whnf<S, N, G<E, "v">> : E) :
   WhnfCore<S, N, E> extends infer T1 ?
