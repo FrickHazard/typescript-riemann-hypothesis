@@ -9,8 +9,8 @@
 //
 // Modules with more than K declarations (default 120) are checked in chunks of K
 // (modcheck --range), each its own tsc run: bounded memory, and big modules spread over
-// cores. A unit that times out or crashes (out of memory) is bisected and its halves are
-// checked next, down to single declarations (which get --single-timeout). Result keys are
+// cores. A unit that times out or crashes (out of memory) is split in quarters or halves
+// and its parts are checked next, down to single declarations (which get --single-timeout). Result keys are
 // MODULE or MODULE#A-B; a module is verified when its OK ranges cover all its declarations
 // (tools/ranges.mjs).
 //
@@ -285,10 +285,12 @@ function check(u, big) {
         const nx = nextStage({ st: status, heap: Number(heap), cp: !!u.cp });
         if (nx) { bigQ.push({ ...u, ...nx }); console.error(`  ${mod}: retry with ${nx.heap} MB heap${nx.cp ? ", cheap projections" : ""}`); }
       }
+      // Quarters for 8+ declarations: memory adds up over a unit's declarations and a
+      // crash comes only after many minutes, so one split level less saves a crash.
       if ((status === "TIMEOUT" || status === "CRASH") && u.mod && u.decls > 1) {
-        const mid = u.a + Math.floor(u.decls / 2);
-        todo.splice(next, 0, unitFor(u.mod, u.a, mid), unitFor(u.mod, mid, u.b));
-        console.error(`  split ${mod} into ${u.a}-${mid} and ${mid}-${u.b}`);
+        const k = u.decls >= 8 ? 4 : 2, cuts = [...Array(k + 1).keys()].map((i) => u.a + Math.floor((u.decls * i) / k));
+        todo.splice(next, 0, ...cuts.slice(0, -1).map((c, i) => unitFor(u.mod, c, cuts[i + 1])));
+        console.error(`  split ${mod} into ${cuts.slice(0, -1).map((c, i) => c + "-" + cuts[i + 1]).join(", ")}`);
       }
       if (done % 50 === 0 || status !== "OK")
         console.error(`[${((Date.now() - t0) / 60000).toFixed(1)} min] ${done}/${todo.length} checked (${okNow} OK, ${bad} not): ${mod} ${status} ${secs}s ${err.slice(0, 120)}`);
