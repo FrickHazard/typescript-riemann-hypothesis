@@ -26,7 +26,12 @@ export type Local<Id extends number, T> = { e: "local"; id: Id; t: T; r: []; h: 
  */
 export type LetLocal<Id extends number, T, V> = { e: "local"; id: Id; t: T; v: V; r: []; h: true; m: [...ToNat<Id>, 0] };
 export type Sort<L> = { e: "sort"; l: L; r: []; h: false; m: [] };
-export type Const<N extends string, Ls extends unknown[] = []> = { e: "const"; n: N; ls: Ls; r: []; h: false; m: [] };
+// ls as a fresh tuple ([...Ls], resolved before the node type gets it): a tuple literal
+// written in a type alias (the generated proof files) is a deferred type reference, which
+// tsc counts as possibly generic, and so every node built from it (its type arguments) and
+// every term above (see SubstLevel).
+export type Const<N extends string, Ls extends unknown[] = []> = [...Ls] extends infer L2 ? ConstNode<N, L2> : never;
+type ConstNode<N, Ls> = { e: "const"; n: N; ls: Ls; r: []; h: false; m: [] };
 export type App<F, A> = { e: "app"; f: F; a: A; r: Max<R<F>, R<A>>; h: Or<H<F>, H<A>>; m: MaxM<F, A> };
 export type Lam<T, B> = { e: "lam"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; h: Or<H<T>, H<B>>; m: MaxM<T, B> };
 export type Pi<T, B> = { e: "pi"; t: T; b: B; r: Max<R<T>, Pred<R<B>>>; h: Or<H<T>, H<B>>; m: MaxM<T, B> };

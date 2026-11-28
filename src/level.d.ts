@@ -131,12 +131,22 @@ export type LMap<Ps, Ls, M = {}> =
     Ls extends [infer L, ...infer LR] ? LMap<PR, LR, M & { [K in P]: L }> : M
   : M;
 
+// By field access, not object patterns (L extends { l: "succ"; a: infer A }): tsc
+// instantiates a pattern while inferring, and those instances (holding the unresolved infer
+// variable) ended up inside substituted levels; an object type with a type variable in it
+// counts as possibly generic, and so does every term containing it, which tsc then
+// re-instantiates whenever it passes through a kernel function (most of the time of
+// unfolding-heavy proofs). The results hold resolved sub-levels (infer), not
+// SubstLevel<A, M>, for the same reason (M is an intersection with mapped types).
+type LF<L, K extends string> = K extends keyof L ? L[K] : never;
 export type SubstLevel<L, M> =
-  L extends { l: "param"; n: infer N } ? (N extends keyof M ? M[N] : L) :
-  L extends { l: "succ"; a: infer A } ? { l: "succ"; a: SubstLevel<A, M> } :
-  L extends { l: infer T extends "max" | "imax"; a: infer A; b: infer B } ?
-    { l: T; a: SubstLevel<A, M>; b: SubstLevel<B, M> } :
-  L;
+  "l" extends keyof L ? LF<L, "l"> extends infer T ?
+    T extends "param" ? (LF<L, "n"> extends infer N ? (N extends keyof M ? M[N] : L) : never) :
+    T extends "succ" ? (SubstLevel<LF<L, "a">, M> extends infer SA ? { l: "succ"; a: SA } : never) :
+    T extends "max" | "imax" ?
+      (SubstLevel<LF<L, "a">, M> extends infer SA ? SubstLevel<LF<L, "b">, M> extends infer SB ? { l: T; a: SA; b: SB } : never : never) :
+    L
+  : never : L;
 
 /** Every param in L appears in Us. */
 export type LevelInScope<Us extends string[], L> =
