@@ -1,0 +1,1794 @@
+@names	OK	2.9	0	
+Init.BinderNameHint	OK	3.1	1	
+Mathlib.Tactic.TermCongr	OK	3.2	1	
+Mathlib.Logic.Relator	OK	3.0	1	
+Mathlib.Algebra.Notation.Bracket	OK	19.0	4	
+Mathlib.Tactic.SetNotationForOrder	OK	19.4	3	
+Init.Tactics	OK	2.9	1	
+Mathlib.Tactic.Inhabit	OK	2.9	1	
+Mathlib.Algebra.Notation	OK	20.6	8	
+Mathlib.Data.PNat.Notation	OK	3.1	2	
+Mathlib.Control.ULift	OK	3.1	1	
+Mathlib.Tactic.Relation.Rfl	OK	3.2	1	
+Batteries.Tactic.Trans	OK	3.2	1	
+Aesop.BuiltinRules	OK	3.2	3	
+Init.Data.String.Bootstrap	OK	3.3	4	
+Mathlib.Data.Option.Defs	OK	3.4	2	
+@kernel	OK	46.4	0	
+Init.Coe	OK	19.0	4	
+Init.Data.OfScientific.Basic	OK	19.2	4	
+Mathlib.Algebra.Quotient	OK	19.3	4	
+Std.Do.SPred.SVal	OK	3.1	3	
+Mathlib.Tactic.GCongr	OK	3.1	3	
+Mathlib.Tactic.ToDual	OK	3.0	3	
+Batteries.Data.BinaryHeap.WF	OK	2.9	1	
+Mathlib.Basic.SProd	OK	19.9	4	
+Init.Control.Id	OK	2.8	3	
+Mathlib.Analysis.Distribution.DerivNotation	OK	19.4	4	
+Mathlib.Data.Nat.Cast.Pi	OK	3.0	1	
+Init.Control.Basic	OK	20.2	4	
+Init.Data.Cast	OK	18.8	7	
+Mathlib.Tactic.DepRewrite	OK	3.2	2	
+Init.Data.Zero	OK	3.1	9	
+Init.Data.RArray	OK	19.6	5	
+Init.Data.Repr	OK	3.6	6	
+Mathlib.CategoryTheory.ConcreteCategory.Bundled	OK	19.1	6	
+Mathlib.GroupTheory.CoprodI	OK	3.1	1	
+Batteries.Control.AlternativeMonad	OK	19.6	4	
+Mathlib.Data.List.Monad	OK	3.3	2	
+Init.Data.ToString.Basic	OK	19.2	5	
+Init.SizeOf	OK	19.2	14	
+Mathlib.Order.Notation	OK	26.2	22	
+Mathlib.Logic.Function.Coequalizer	OK	19.8	10	
+Mathlib.Order.TypeTags	OK	3.8	11	
+Init.Util	OK	3.5	2	
+Mathlib.Data.ENat.Defs	OK	3.7	9	
+Init.Data.Option.Basic	OK	6.4	34	
+Mathlib.Analysis.Fourier.Notation	OK	26.3	16	
+Init.Prelude#120-180	OK	28.2	60	
+Init.Prelude#180-240	OK	31.3	60	
+Init.Prelude#0-60	OK	49.0	60	
+Init.Prelude#240-300	OK	30.2	60	
+Init.Prelude#300-360	OK	29.6	60	
+Init.Prelude#360-420	OK	39.6	60	
+Init.Prelude#480-540	OK	31.4	60	
+Init.Prelude#420-480	OK	35.4	60	
+Init.Prelude#540-600	OK	35.1	60	
+Init.Prelude#720-780	OK	5.5	60	
+Init.Prelude#780-786	OK	3.4	6	
+Mathlib.Tactic.Attr.Core	OK	2.8	1	
+Mathlib.Tactic.Ring.Compare	OK	2.9	1	
+Init.Prelude#600-660	OK	25.4	60	
+Init.Prelude#660-720	OK	25.9	60	
+Mathlib.Order.Defs.Prop	OK	3.2	4	
+Init.Data.PLift	OK	3.3	2	
+Init.Prelude#60-120	OK	37.8	60	
+Init.Data.ULift	OK	3.9	7	
+Mathlib.Data.Prod.PProd	OK	4.0	6	
+Mathlib.Tactic.CongrExclamation	OK	4.1	3	
+Init.Data.Subtype.Basic	OK	4.2	7	
+Mathlib.Algebra.Notation.Lemmas	OK	3.3	2	
+Mathlib.Data.Set.CoeSort	OK	2.9	1	
+Mathlib.Data.Set.Defs	OK	3.6	24	
+Mathlib.Logic.Function.DependsOn	OK	3.2	2	
+Mathlib.Basic.Logic.Lemmas	OK	2.9	1	
+Init.Data.BEq	OK	23.3	8	
+Batteries.Logic	OK	5.8	22	
+Mathlib.Logic.OpClass	OK	22.6	10	
+Init.Data.Option.Instances	OK	3.3	5	
+Init.Data.Order.Classes#60-65	OK	2.8	5	
+Init.Data.Subtype.Order	OK	3.0	5	
+Init.Ext	OK	6.5	12	
+Mathlib.Order.Bounds.Defs	OK	25.9	34	
+Std.Do.SPred.SPred	OK	3.4	2	
+Mathlib.Algebra.Notation.Pi.Defs	OK	5.8	32	
+Init.Data.NeZero	OK	23.8	21	
+Init.ByCases	OK	3.9	4	
+Mathlib.Logic.Function.Conjugate	OK	3.8	13	
+Mathlib.Logic.Function.CompTypeclasses	OK	21.6	11	
+Init.Data.Order.Classes#0-60	OK	44.4	60	
+Mathlib.Algebra.Notation.Defs	OK	30.8	46	
+Init.Core#0-60	OK	42.9	60	
+Init.Core#180-240	OK	27.2	60	
+Init.Core#120-180	OK	33.7	60	
+Init.Core#420-464	OK	5.5	44	
+Init.Core#240-300	OK	35.0	60	
+Init.LawfulBEqTactics	OK	2.8	2	
+Init.Core#300-360	OK	23.4	60	
+Init.Data.Prod	OK	7.0	21	
+Init.Data.Order.Factories	OK	4.2	20	
+Init.Core#360-420	OK	26.5	60	
+Init.SimpLemmas#120-146	OK	4.1	26	
+Init.SimpLemmas#0-60	OK	8.4	60	
+Init.Control.Lawful.Instances	OK	4.7	5	
+Init.SimpLemmas#60-120	OK	7.2	60	
+Init.Core#60-120	OK	29.5	60	
+Init.Data.Bool#60-71	OK	4.1	11	
+Init.Control.Lawful.Lemmas	OK	3.2	1	
+Init.Omega.Logic	OK	3.5	7	
+Init.Grind.Util	OK	3.2	7	
+Init.Data.Bool#0-60	OK	11.9	60	
+Init.Grind.Injective	OK	3.3	2	
+Init.Classical	OK	6.5	44	
+Mathlib.Basic.ExistsUnique	OK	4.8	21	
+Mathlib.Logic.Function.ULift	OK	3.7	4	
+Init.Data.Option.Function	OK	4.1	1	
+Mathlib.Order.OmegaCompletePartialOrder	OK	3.2	1	
+Mathlib.Tactic.Nontriviality.Core	OK	3.1	1	
+Init.Data.Function	OK	5.7	31	
+Mathlib.Dynamics.FixedPoints.Defs	OK	3.2	4	
+Mathlib.Logic.Function.Defs	OK	4.6	17	
+Init.Control.Lawful.Basic	OK	37.9	27	
+Mathlib.Algebra.Regular.Defs	OK	23.5	24	
+Mathlib.Basic.Nonempty	OK	5.0	33	
+Init.Grind.Homo.Fin	OK	3.4	3	
+Mathlib.Basic.Nontrivial.Defs	OK	21.7	33	
+Init.Grind.Lemmas	OK	8.0	53	
+Init.Data.Fin.Basic	OK	6.9	53	
+Init.PropLemmas#0-60	OK	8.7	60	
+Init.PropLemmas#120-180	OK	8.0	60	
+Init.Data.Sum.Basic	OK	32.5	42	
+Init.PropLemmas#180-239	OK	8.0	59	
+Lib.Speed	OK	3.2	3	
+Init.Grind.Ordered.Order	OK	5.7	12	
+Init.PropLemmas#60-120	OK	8.1	60	
+Mathlib.Data.Option.Basic	OK	4.2	6	
+Mathlib.Data.Int.Cast.Pi	OK	3.1	1	
+Init.Data.Fin.Fold	OK	7.0	12	
+Init.Data.Int.Basic#60-80	OK	3.3	20	
+Init.Data.Int.DivMod.Basic	OK	3.7	11	
+Mathlib.Tactic.GCongr.Core	OK	3.0	1	
+Batteries.Data.Nat.Lemmas	OK	3.4	2	
+Batteries.Data.Nat.Basic	OK	4.0	7	
+Mathlib.Basic.IsEmpty.Defs	OK	21.9	30	
+Init.Data.Int.Basic#0-60	OK	26.3	60	
+Mathlib.Order.Defs.Unbundled#60-89	OK	20.1	29	
+Mathlib.Data.Sigma.Basic	OK	19.9	46	
+Init.Data.Option.Lemmas	OK	10.9	39	
+Mathlib.Order.Defs.Unbundled#0-60	OK	32.5	60	
+Init.Data.Order.Lemmas#60-69	OK	5.0	9	
+Mathlib.Order.GameAdd	OK	22.7	6	
+Init.Data.Order.Lemmas#0-60	OK	11.9	60	
+Init.WF#60-61	OK	2.4	1	
+Init.Data.Nat.Basic#0-60	OK	12.1	60	
+Init.Data.Nat.Basic#120-180	OK	12.8	60	
+Init.Data.Nat.Basic#180-240	OK	11.8	60	
+Init.Data.Nat.Basic#300-349	OK	7.9	49	
+Init.Data.Nat.Basic#240-300	OK	10.5	60	
+Init.Data.Nat.MinMax	OK	5.8	26	
+Init.Data.Nat.Basic#60-120	OK	15.2	60	
+Init.Data.Nat.Log2	OK	9.8	7	
+Init.Data.Nat.Sqrt.Basic	OK	4.7	4	
+Init.WF#0-60	OK	38.2	60	
+Init.Sym.Lemmas	OK	4.7	10	
+Init.Data.Nat.Order	OK	4.3	5	
+Init.Data.Nat.Bitwise.Basic	OK	12.0	23	
+Init.Data.Array.GetLit	OK	3.5	2	
+Init.Data.Fin.MinMax	OK	4.0	8	
+Init.Data.List.Control	OK	4.3	5	
+Init.Data.Nat.Dvd	OK	13.8	60	
+Init.GrindInstances.Nat	OK	3.0	1	
+Init.Data.Nat.Div.Basic#60-89	OK	12.6	29	
+Init.Data.Nat.Coprime	OK	9.1	51	
+Mathlib.Data.List.Lex	OK	10.6	2	
+Init.Data.Nat.Gcd#60-97	OK	9.4	37	
+Init.Data.Nat.Div.Basic#0-60	OK	26.5	60	
+Init.Data.Nat.Gcd#0-60	OK	15.2	60	
+Init.Data.Sum.Lemmas	OK	13.4	30	
+Init.Data.List.Basic#120-180	OK	14.5	60	
+Mathlib.Data.W.Basic	OK	23.5	15	
+Init.Data.List.Basic#240-265	OK	8.6	25	
+Init.Data.List.Basic#180-240	OK	20.4	60	
+Init.Data.Subtype.OrderExtra	OK	2.9	1	
+Mathlib.Data.Ordering.Basic	OK	3.2	2	
+Init.Data.List.Basic#0-60	OK	36.3	60	
+Init.Grind.Module.Basic#60-74	OK	7.9	14	
+Init.Data.Order.FactoriesExtra	OK	3.0	4	
+Init.Data.Order.ClassesExtra	OK	19.1	5	
+Init.Data.Ord.Basic#60-68	OK	3.4	8	
+Init.Data.Nat.Compare	OK	5.5	7	
+Init.Data.List.Basic#60-120	OK	36.1	60	
+Init.Data.Int.Lemmas#120-162	OK	8.6	42	
+Init.Grind.Module.Basic#0-60	OK	40.1	60	
+Mathlib.Tactic.Zify	OK	3.1	5	
+Init.Data.Ord.Basic#0-60	OK	33.1	60	
+Init.Data.Int.Lemmas#60-120	OK	14.0	60	
+Init.Data.Int.Lemmas#0-60	OK	26.6	60	
+Init.Data.Array.Basic	OK	4.5	11	
+Mathlib.Tactic.Lift	OK	20.1	7	
+Mathlib.Logic.Relation	OK	29.9	54	
+Init.Data.Order.PackageFactories#60-94	OK	23.0	34	
+Init.Omega.Int	OK	8.5	39	
+Init.Data.Order.PackageFactories#0-60	OK	35.8	60	
+Init.Data.Int.Order#0-60	OK	11.3	60	
+Init.Data.Int.Order#120-180	OK	11.0	60	
+Init.Data.Int.Order#180-240	OK	11.2	60	
+Init.Data.Int.Order#240-294	OK	8.1	54	
+Init.GetElem	OK	38.8	53	
+Batteries.Data.List.Basic	OK	33.4	51	
+Init.Data.Int.Order#60-120	OK	13.0	60	
+Init.Data.List.BasicAux	OK	14.3	9	
+Init.Data.Order.LemmasExtra	OK	3.3	1	
+Init.Grind.AC#120-177	OK	20.7	57	
+Init.Grind.AC#0-60	OK	37.3	60	
+Batteries.Classes.Order	OK	25.5	20	
+Init.Grind.AC#60-120	OK	40.5	60	
+Init.Data.Order.Ord	OK	33.3	49	
+Init.Data.Nat.Internal.Linear#0-60	OK	29.0	60	
+Init.Data.Int.DivMod.Bootstrap#60-104	OK	12.9	44	
+Init.Data.Int.DivMod.Bootstrap#0-60	OK	26.9	60	
+Init.Omega.Coeffs	OK	3.7	17	
+Init.Data.AC#0-60	OK	30.9	60	
+Init.Data.AC#60-102	OK	34.5	42	
+Init.Omega.LinearCombo	OK	26.6	36	
+Init.Omega.IntList#60-62	OK	5.0	2	
+Init.Data.Nat.Internal.Linear#60-120	OK	70.9	60	
+Mathlib.Data.List.TFAE	OK	5.5	17	
+Mathlib.Data.List.TakeDrop	OK	3.6	2	
+Init.Data.Int.Compare	OK	12.8	9	
+Mathlib.Data.Vector.Defs	OK	8.7	31	
+Init.Data.Nat.Mod	OK	19.1	7	
+Init.Omega.IntList#0-60	OK	34.9	60	
+Init.Data.List.ToArray	OK	5.0	4	
+Init.Data.Array.Lemmas	OK	5.5	2	
+Mathlib.Data.List.Defs	OK	6.7	15	
+Init.Data.List.Attach	OK	15.2	31	
+Init.Data.List.TakeDrop	OK	17.3	29	
+Init.Data.Int.Package	OK	4.8	11	
+Init.Omega.Constraint#60-64	OK	6.0	4	
+Init.Data.List.Range	OK	24.8	48	
+Init.Grind.Ordered.Module	OK	35.2	39	
+Mathlib.Data.List.Infix	OK	3.2	4	
+Init.Data.List.Zip	OK	33.3	27	
+Init.Data.List.Sublist#60-80	OK	5.4	20	
+Init.Data.Array.Bootstrap	OK	35.6	10	
+Init.Omega.Constraint#0-60	OK	63.0	60	
+Mathlib.Data.List.Forall2	OK	19.1	26	
+Init.Data.List.Sublist#0-60	OK	46.2	60	
+Init.Data.List.Count	OK	22.9	59	
+Init.Data.List.Lemmas#0-60	OK	28.2	60	
+Init.Data.List.Lemmas#120-180	OK	26.9	60	
+Init.Data.List.Lemmas#180-240	OK	31.2	60	
+Init.Data.List.Lemmas#300-335	OK	19.3	35	
+Init.Data.List.Lemmas#240-300	OK	34.0	60	
+Init.Data.Nat.Bitwise.Lemmas	OK	6.3	4	
+Mathlib.Data.Nat.BinaryRec	OK	6.1	7	
+Init.Data.Int.Pow	OK	7.5	11	
+Init.Data.Nat.Simproc	OK	7.0	14	
+Init.Data.Nat.Lcm	OK	9.1	35	
+Init.Data.List.Lemmas#60-120	OK	34.3	60	
+Mathlib.Data.Nat.Bits	OK	9.3	12	
+Mathlib.Data.Int.DivMod	OK	3.4	1	
+Mathlib.Lean.Meta.CongrTheorems	OK	21.1	15	
+Init.Data.Int.Gcd	OK	7.7	35	
+Init.Data.Nat.PowMod	OK	47.7	12	
+Init.Data.Nat.Sqrt.Lemmas	OK	50.4	18	
+Init.Data.List.Pairwise#60-86	OK	12.6	26	
+Init.Data.Int.OfNat	OK	14.6	29	
+Init.Data.List.Pairwise#0-60	OK	34.9	60	
+Batteries.Classes.RatCast	OK	19.7	6	
+Mathlib.Data.Rat.Init	OK	19.5	12	
+Init.Data.Nat.Div.Lemmas	OK	86.4	27	
+Init.Data.Rat.Basic#60-102	OK	5.4	42	
+Init.Data.Fin.Package	OK	6.0	14	
+Init.GrindInstances.Ring.Int	OK	4.9	9	
+Init.Data.Rat.Basic#0-60	OK	28.3	60	
+Init.GrindInstances.Ring.Nat	OK	11.3	10	
+Init.Data.Int.Cooper	OK	28.7	22	
+Init.Grind.Ring.OfScientific	OK	20.3	4	
+Init.Data.Int.DivMod.Lemmas#120-166	OK	18.0	46	
+Init.Grind.Norm	OK	15.4	47	
+Init.Data.Int.DivMod.Lemmas#0-60	OK	51.7	60	
+Init.Grind.Ordered.Int	OK	16.9	7	
+Init.Data.Int.LemmasAux	OK	119.7	45	
+Mathlib.Order.Defs.PartialOrder#60-88	OK	4.6	28	
+Mathlib.Order.Defs.PartialOrder#0-60	OK	29.0	60	
+Init.Data.Int.DivMod.Lemmas#60-120	OK	71.0	60	
+Mathlib.Order.Interval.Set.Defs	OK	23.1	42	
+Init.Grind.Ring.Field	OK	39.5	28	
+Init.Data.Fin.Lemmas#180-240	OK	24.7	60	
+Init.Data.Fin.Lemmas#240-287	OK	23.4	47	
+Mathlib.Tactic.Contrapose	OK	3.2	7	
+Mathlib.Tactic.Push	OK	3.4	10	
+Init.Data.Fin.Lemmas#120-180	OK	35.4	60	
+Init.Data.Fin.Lemmas#60-120	OK	28.3	60	
+Mathlib.Algebra.Homology.ComplexShape	OK	22.2	31	
+Init.Data.Fin.Lemmas#0-60	OK	95.5	60	
+Init.Data.Nat.Lemmas#120-180	OK	35.9	60	
+Init.Data.Nat.Lemmas#0-60	OK	66.0	60	
+Init.Data.Nat.Lemmas#360-372	OK	5.2	12	
+Init.Data.Nat.Lemmas#180-240	OK	65.1	60	
+Init.Data.Nat.Lemmas#300-360	OK	32.9	60	
+Mathlib.Data.Option.NAry	OK	13.8	16	
+Init.Data.Nat.Lemmas#240-300	OK	49.4	60	
+Mathlib.Algebra.Group.Semigroup#120-147	OK	4.9	27	
+Init.Grind.Ordered.Ring	OK	46.6	27	
+Mathlib.Algebra.Group.Semigroup#60-120	OK	25.5	60	
+Mathlib.Data.List.Induction	OK	8.5	10	
+Init.Data.List.Nat.Sum	OK	13.3	3	
+Init.Data.Nat.Lemmas#60-120	OK	76.1	60	
+Mathlib.Algebra.Group.Semigroup#0-60	OK	47.5	60	
+Init.Grind.Order#60-61	OK	2.9	1	
+Init.Data.List.Nat.Basic	OK	10.2	6	
+Mathlib.Algebra.NeZero	OK	4.2	13	
+Mathlib.Topology.Compactification.OnePoint.Basic	OK	4.4	18	
+Mathlib.Basic.IsEmpty.Basic	OK	4.3	26	
+Mathlib.Logic.Pairwise	OK	4.2	14	
+Mathlib.Data.Bool.Basic	OK	7.3	20	
+Mathlib.Basic.FunLike.Basic	OK	22.3	18	
+Mathlib.Order.Defs.Lattice#60-120	OK	10.2	60	
+Mathlib.Data.Nat.Basic	OK	6.3	14	
+Init.Grind.Order#0-60	OK	33.9	60	
+Mathlib.Basic.Logic.Basic#120-180	OK	9.6	60	
+Mathlib.Order.Defs.Lattice#0-60	OK	31.7	60	
+Mathlib.Basic.Logic.Basic#180-199	OK	4.3	19	
+Init.Data.List.Find	OK	22.9	28	
+Mathlib.Basic.Logic.Basic#60-120	OK	10.7	60	
+Mathlib.Order.Defs.LinearOrder#60-91	OK	8.0	31	
+Mathlib.Basic.Logic.Basic#0-60	OK	26.3	60	
+Mathlib.Tactic.Linarith.Preprocessing	OK	3.2	1	
+Mathlib.Data.Int.Basic	OK	4.5	8	
+Mathlib.Algebra.Group.Nat.Defs	OK	4.8	16	
+Mathlib.Order.Defs.LinearOrder#0-60	OK	27.8	60	
+Mathlib.Algebra.Group.NatPowAssoc	OK	22.0	12	
+Mathlib.Algebra.Group.Monoid#180-222	OK	10.0	42	
+Mathlib.Algebra.Group.Monoid#120-180	OK	36.1	60	
+Mathlib.Data.List.Permutation	OK	3.1	2	
+Mathlib.Algebra.Group.Monoid#0-60	OK	39.6	60	
+Mathlib.Algebra.Group.Monoid#60-120	OK	38.6	60	
+Mathlib.Data.Nat.Factorial.Basic#0-60	OK	18.6	60	
+Mathlib.Data.Nat.Factorial.Basic#60-83	OK	6.6	23	
+Mathlib.Algebra.Group.Invertible.Defs	OK	28.7	50	
+Init.GrindInstances.Ring.Fin	OK	88.3	31	
+Init.Data.List.FinRange	OK	7.4	9	
+Init.Grind.Ring.Basic#120-149	OK	61.7	29	
+Init.Grind.Ring.Basic#0-60	OK	81.5	60	
+Init.Grind.Ring.Basic#60-120	OK	71.7	60	
+Mathlib.Algebra.Group.DivInvMonoid#120-166	OK	8.0	46	
+Mathlib.Algebra.Group.DivInvMonoid#0-60	OK	36.9	60	
+Init.Data.List.OfFn	OK	14.3	16	
+Mathlib.Algebra.Group.DivInvMonoid#60-120	OK	37.7	60	
+Mathlib.Algebra.Group.Commutator	OK	3.5	4	
+Mathlib.Algebra.Group.PUnit	OK	5.2	26	
+Init.Grind.Module.NatModuleNorm	OK	69.0	40	
+Mathlib.Algebra.Group.IsCommutative	OK	5.5	18	
+Init.Grind.Ring.Envelope#60-81	OK	46.8	21	
+Mathlib.Data.Nat.MaxPowDiv	OK	21.5	27	
+Mathlib.Algebra.Group.MinimalAxioms	OK	7.9	12	
+Mathlib.Data.Nat.Init	OK	48.0	54	
+Mathlib.Algebra.Group.Defs#60-74	OK	5.9	14	
+Mathlib.Algebra.Group.Semiconj.Defs	OK	7.2	12	
+Mathlib.Algebra.Group.Defs#0-60	OK	34.1	60	
+Mathlib.Data.Int.Init	OK	43.8	47	
+Mathlib.Algebra.Group.Commute.Defs	OK	11.7	52	
+Mathlib.Basic.FunLike.Embedding	OK	20.7	9	
+Mathlib.Logic.Function.Iterate	OK	9.6	36	
+Mathlib.Algebra.Regular.Pi	OK	3.4	1	
+Mathlib.LinearAlgebra.RootSystem.Base	OK	3.9	1	
+Mathlib.Basic.FunLike.Equiv	OK	23.5	29	
+Init.GrindInstances.Ring.Rat	OK	6.0	11	
+Mathlib.Data.Subtype	OK	11.5	45	
+Mathlib.Data.Set.Operations#60-72	OK	4.0	12	
+Mathlib.Algebra.Notation.Pi.Basic	OK	10.3	31	
+Mathlib.Data.Set.Operations#0-60	OK	9.4	60	
+Init.Grind.Ordered.Linarith#0-60	OK	29.2	60	
+Init.Grind.Ordered.Linarith#120-157	OK	41.8	37	
+Mathlib.Order.SetNotation	OK	5.8	23	
+Mathlib.Topology.Defs.Basic	OK	30.3	46	
+Mathlib.Data.Sum.Basic	OK	13.0	26	
+Init.Grind.FieldNormNum	OK	16.3	15	
+Init.Grind.Ordered.Linarith#60-120	OK	111.6	60	
+Init.Grind.Ordered.Rat	OK	5.3	5	
+Mathlib.Algebra.GroupWithZero.Regular	OK	4.1	6	
+Mathlib.Algebra.GroupWithZero.Nat	OK	4.4	7	
+Init.Data.List.Sort.Basic	OK	120.3	41	
+Mathlib.Data.Prod.Basic	OK	40.6	40	
+Mathlib.Topology.ContinuousMap.Defs	OK	24.8	21	
+Init.Data.List.Erase#60-64	OK	8.1	4	
+Mathlib.Algebra.Notation.Prod	OK	7.3	32	
+Init.Data.List.Erase#0-60	OK	53.9	60	
+Mathlib.Algebra.GroupWithZero.Defs#120-150	OK	7.6	30	
+Mathlib.Algebra.GroupWithZero.Defs#0-60	OK	45.8	60	
+Mathlib.Algebra.GroupWithZero.NeZero	OK	5.6	4	
+Init.Grind.Ring.CommSemiringAdapter	OK	8.2	9	
+Init.Data.List.Nat.TakeDrop	OK	147.6	47	
+Batteries.Data.List.Pairwise	OK	8.8	15	
+Mathlib.Data.Nat.Cast.NeZero	OK	4.2	4	
+Mathlib.Algebra.GroupWithZero.Defs#60-120	OK	37.1	60	
+Mathlib.Basic.Unique	OK	27.4	58	
+Mathlib.Logic.Function.Basic#120-180	OK	20.6	60	
+Mathlib.Logic.Function.Basic#180-207	OK	12.9	27	
+Mathlib.Logic.Function.Basic#0-60	OK	36.1	60	
+Mathlib.Logic.Function.Basic#60-120	OK	14.6	60	
+Init.Grind.Ring.Envelope#0-60	OK	439.6	60	
+Init.Data.List.Nat.Range	OK	20.5	20	
+Mathlib.Algebra.Group.Irreducible.Defs	OK	22.5	16	
+Mathlib.Data.Nat.Cast.Defs	OK	30.7	44	
+Mathlib.Algebra.Group.Units.Defs#120-180	OK	17.0	60	
+Mathlib.Algebra.Group.Units.Defs#180-218	OK	12.9	38	
+Mathlib.Algebra.Group.Int.Defs	OK	7.9	18	
+Mathlib.Basic.Nontrivial.Basic	OK	5.3	13	
+Mathlib.Algebra.Group.Units.Defs#0-60	OK	36.4	60	
+Mathlib.Algebra.Group.Units.Defs#60-120	OK	23.9	60	
+Init.Data.Rat.Lemmas#120-180	OK	20.7	60	
+Mathlib.Data.Quot#0-60	OK	9.3	60	
+Init.Data.Rat.Lemmas#180-219	OK	26.0	39	
+Mathlib.Algebra.Group.WithOne.Defs	OK	4.5	21	
+Mathlib.Data.Quot#60-98	OK	7.6	38	
+Batteries.Data.List.Count	OK	3.6	2	
+Init.Data.Rat.Lemmas#60-120	OK	32.2	60	
+Mathlib.Algebra.Group.WithOne.Map	OK	4.1	4	
+Mathlib.Algebra.BigOperators.Group.List.Defs	OK	9.1	10	
+Mathlib.Algebra.Group.IsApply#60-63	OK	3.4	3	
+Init.Data.Rat.Lemmas#0-60	OK	51.7	60	
+Init.Data.List.Nat.Pairwise	OK	6.0	4	
+Mathlib.Data.List.Intervals	OK	23.9	5	
+Mathlib.Tactic.Order.Preprocessing	OK	3.0	2	
+Mathlib.Order.ULift	OK	3.4	11	
+Mathlib.Data.PNat.Defs	OK	5.6	40	
+Mathlib.Data.Sym.Sym2	OK	27.9	18	
+Mathlib.Data.List.Perm.Basic	OK	5.6	6	
+Mathlib.Data.Int.Cast.Defs	OK	27.3	33	
+Mathlib.Algebra.Group.IsApply#0-60	OK	43.1	60	
+Init.Data.Int.Linear#120-180	OK	34.7	60	
+Init.Data.Int.Linear#240-300	OK	34.6	60	
+Init.Data.Int.Linear#0-60	OK	50.8	60	
+Mathlib.Order.Interval.Set.Pi	OK	3.8	3	
+Init.Data.Int.Linear#60-120	OK	22.8	60	
+Mathlib.Data.Nat.Sqrt	OK	24.6	19	
+Init.Data.Int.Linear#300-348	OK	46.5	48	
+Mathlib.Algebra.CharZero.Defs	OK	23.0	26	
+Mathlib.Order.Monotone.Defs	OK	8.3	53	
+Mathlib.Algebra.Group.Pi.Torsion	OK	3.9	2	
+Mathlib.Algebra.Order.ZeroLEOne	OK	21.5	16	
+Init.Data.Int.Linear#180-240	OK	96.7	60	
+Mathlib.Order.Basic#180-240	OK	11.5	60	
+Mathlib.Order.Basic#60-120	OK	17.6	60	
+Mathlib.Order.Basic#0-60	OK	31.5	60	
+Mathlib.Algebra.Group.Pi.Basic#0-60	OK	16.2	60	
+Mathlib.Algebra.Group.Pi.Basic#60-92	OK	10.0	32	
+Mathlib.Data.Int.Order.Basic	OK	13.6	13	
+Init.Data.List.Perm#60-101	OK	23.6	41	
+Mathlib.Algebra.Group.InjSurj#120-132	OK	10.7	12	
+Mathlib.Order.Basic#120-180	OK	69.7	60	
+Mathlib.Algebra.Group.Nat.Units	OK	3.9	5	
+Mathlib.Algebra.Group.InjSurj#0-60	OK	33.7	60	
+Mathlib.Tactic.NoncommRing	OK	3.5	1	
+Mathlib.Algebra.Ring.PUnit	OK	5.0	14	
+Mathlib.Algebra.Ring.Semiconj	OK	5.7	10	
+Mathlib.Algebra.GroupWithZero.InjSurj	OK	23.7	29	
+Init.Data.List.Perm#0-60	OK	63.3	60	
+Mathlib.Algebra.Group.InjSurj#60-120	OK	37.8	60	
+Mathlib.Algebra.Ring.Defs#240-265	OK	9.9	25	
+Mathlib.Algebra.Ring.Defs#120-180	OK	28.9	60	
+Mathlib.Algebra.Ring.Defs#180-240	OK	32.4	60	
+Mathlib.Algebra.Ring.Defs#0-60	OK	45.1	60	
+Mathlib.Tactic.Group	OK	5.1	5	
+Mathlib.Data.Nat.Find	OK	15.1	42	
+Mathlib.Algebra.Group.Semiconj.Basic	OK	5.9	13	
+Mathlib.Algebra.Ring.Defs#60-120	OK	35.8	60	
+Mathlib.Data.List.Pairwise	OK	6.7	16	
+Mathlib.Algebra.AddConstMap.Basic	OK	26.6	16	
+Mathlib.Algebra.Field.Defs#60-105	OK	8.9	45	
+Mathlib.Algebra.Order.Field.Canonical	OK	3.7	7	
+Mathlib.Algebra.Field.Defs#0-60	OK	36.6	60	
+Mathlib.Tactic.Abel	OK	11.2	24	
+Mathlib.Algebra.EuclideanDomain.Defs	OK	59.9	47	
+Mathlib.Algebra.Ring.Nat	OK	5.7	23	
+Mathlib.Algebra.Group.Commute.Basic	OK	5.9	17	
+Mathlib.RingTheory.LocalRing.Defs	OK	20.5	5	
+Mathlib.Algebra.Divisibility.Basic	OK	29.0	52	
+Mathlib.Algebra.Group.Torsion	OK	9.7	23	
+Mathlib.Algebra.Group.Int.Units	OK	7.2	14	
+Mathlib.Algebra.Regular.Basic	OK	6.8	18	
+Mathlib.Algebra.Divisibility.Prod	OK	5.9	6	
+Mathlib.Algebra.Field.IsField	OK	34.2	31	
+Mathlib.Data.Rat.Defs	OK	9.6	36	
+Mathlib.Data.List.Count	OK	5.2	4	
+Mathlib.Data.Int.Cast.Basic	OK	13.9	24	
+Init.Data.List.Sort.Lemmas	OK	131.7	34	
+Mathlib.Algebra.Group.Basic#0-60	OK	30.6	60	
+Mathlib.Algebra.Group.Basic#120-180	OK	29.9	60	
+Mathlib.Algebra.Group.Basic#180-240	OK	29.1	60	
+Mathlib.Algebra.Group.Basic#240-300	OK	22.4	60	
+Mathlib.Algebra.Group.Basic#360-376	OK	10.4	16	
+Mathlib.Algebra.Group.Basic#300-360	OK	23.0	60	
+Mathlib.Algebra.Group.Basic#60-120	OK	24.5	60	
+Init.Grind.Ring.CommSolver#0-60	OK	31.6	60	
+Init.Grind.Ring.CommSolver#180-240	OK	31.0	60	
+Init.Grind.Ring.CommSolver#120-180	OK	59.8	60	
+Init.Grind.Ring.CommSolver#240-300	OK	66.1	60	
+Init.Grind.Ring.CommSolver#300-360	OK	68.0	60	
+Init.Grind.Ring.CommSolver#420-480	OK	46.9	60	
+Init.Grind.Ring.CommSolver#360-420	OK	69.8	60	
+Init.Grind.Ring.CommSolver#540-558	OK	22.0	18	
+Mathlib.Algebra.Group.Semiconj.Units	OK	6.3	9	
+Mathlib.Algebra.Group.Commute.Units	OK	11.5	32	
+Init.Grind.Ring.CommSolver#60-120	OK	33.1	60	
+Mathlib.Algebra.Group.Units.Basic#60-80	OK	8.7	20	
+Mathlib.Algebra.Group.Units.Basic#0-60	OK	16.4	60	
+Init.Grind.Ring.CommSolver#480-540	OK	71.9	60	
+Batteries.Data.List.Lemmas	OK	41.6	42	
+Mathlib.Order.Lex	OK	4.1	11	
+Mathlib.Algebra.Divisibility.Units	OK	13.1	44	
+Mathlib.Data.List.Perm.Subperm	OK	4.5	4	
+Mathlib.Algebra.GroupWithZero.Basic#60-96	OK	13.4	36	
+Mathlib.Order.Northcott	OK	19.6	4	
+Mathlib.Basic.UnivLE	OK	19.7	12	
+Mathlib.Logic.Small.Defs	OK	20.4	21	
+Mathlib.Algebra.GroupWithZero.Basic#0-60	OK	43.3	60	
+Mathlib.Combinatorics.Quiver.SingleObj	OK	2.8	6	
+Mathlib.Basic.Opposite	OK	19.9	14	
+Mathlib.Basic.Finite.Defs	OK	21.6	44	
+Mathlib.Logic.Equiv.Functor	OK	3.8	3	
+Mathlib.Combinatorics.Quiver.Basic	OK	21.1	12	
+Mathlib.Algebra.Order.Monoid.Unbundled.Defs#60-79	OK	5.5	19	
+Mathlib.Combinatorics.Quiver.Prefunctor	OK	19.3	5	
+Mathlib.Basic.PEquiv	OK	25.9	26	
+Mathlib.Algebra.Ring.GrindInstances	OK	13.8	37	
+Mathlib.Tactic.CategoryTheory.Reassoc	OK	3.5	2	
+Mathlib.Tactic.CategoryTheory.Coherence.Basic	OK	3.7	2	
+Mathlib.Combinatorics.Quiver.ReflQuiver	OK	19.7	5	
+Mathlib.Algebra.Order.Monoid.Unbundled.Defs#0-60	OK	35.1	60	
+Mathlib.Algebra.Order.GroupWithZero.Defs#60-107	OK	9.0	47	
+Batteries.Data.List.Perm	OK	27.2	51	
+Mathlib.Combinatorics.Quiver.Path	OK	31.9	25	
+Mathlib.Algebra.Ring.Int.Defs	OK	13.1	25	
+Mathlib.Algebra.Order.GroupWithZero.Defs#0-60	OK	39.1	60	
+Mathlib.CategoryTheory.Category.Basic	OK	36.6	57	
+Mathlib.CategoryTheory.Functor.Basic	OK	27.0	25	
+Mathlib.Algebra.Homology.Embedding.Boundary	OK	6.4	13	
+Mathlib.CategoryTheory.ObjectProperty.Basic	OK	24.8	22	
+Mathlib.Data.Fin.Basic#60-74	OK	6.3	14	
+Mathlib.RingTheory.Polynomial.Chebyshev	OK	40.8	8	
+Mathlib.CategoryTheory.NatTrans	OK	31.7	24	
+Mathlib.Logic.Equiv.Defs#120-180	OK	21.5	60	
+Mathlib.Logic.Equiv.Defs#180-213	OK	8.9	33	
+Mathlib.Data.Fin.Basic#0-60	OK	55.6	60	
+Mathlib.Logic.Equiv.Defs#0-60	OK	44.0	60	
+Mathlib.Logic.Equiv.Defs#60-120	OK	26.5	60	
+Mathlib.Data.List.Chain	OK	18.9	27	
+Mathlib.Data.Int.Cast.Field	OK	3.7	2	
+Mathlib.CategoryTheory.IsomorphismClasses	OK	3.4	4	
+Mathlib.Logic.Equiv.Option	OK	36.5	41	
+Mathlib.Basic.Countable.Defs	OK	23.3	36	
+Mathlib.CategoryTheory.HomCongr	OK	5.0	4	
+Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly	OK	20.9	5	
+Mathlib.CategoryTheory.Groupoid	OK	23.4	16	
+Mathlib.CategoryTheory.Groupoid.Grpd.Basic	OK	5.6	6	
+Mathlib.Algebra.GroupWithZero.Semiconj	OK	6.8	12	
+Mathlib.Algebra.GroupWithZero.Commute	OK	7.1	9	
+Mathlib.Algebra.Ring.Int.Field	OK	5.9	3	
+Mathlib.Algebra.GroupWithZero.Units.Basic#60-113	OK	15.4	53		1287	5000
+Mathlib.Algebra.GroupWithZero.Units.Basic#0-60	OK	18.8	60		1872	5000
+Mathlib.Logic.Equiv.Prod#120-139	OK	9.8	19		817	5000
+Mathlib.Logic.Equiv.Prod#0-60	OK	23.5	60		2123	5000
+Mathlib.Logic.Equiv.Prod#60-120	OK	27.8	60		2046	5000
+Mathlib.Logic.Equiv.Sum	OK	34.1	51		2714	5000
+Mathlib.Algebra.Homology.Embedding.Basic	OK	86.8	58		3449	5000
+Mathlib.Data.Nat.Choose.Basic#60-83	OK	28.5	23		2048	5000
+Mathlib.CategoryTheory.Iso#120-153	OK	11.4	33		924	5000
+Mathlib.CategoryTheory.Iso#0-60	OK	36.6	60		2048	5000
+Mathlib.Algebra.Regular.Opposite	OK	4.2	9		630	5000
+Mathlib.CategoryTheory.Iso#60-120	OK	21.1	60		1523	5000
+Mathlib.Algebra.Opposites#60-79	OK	3.4	19		375	5000
+Mathlib.Algebra.Prime.Defs	OK	10.5	27		1311	5000
+Mathlib.Algebra.Opposites#0-60	OK	23.4	60		933	5000
+Mathlib.Data.Fin.SuccPred#60-117	OK	16.7	57		1226	5000
+Mathlib.Data.Fin.SuccPred#0-60	OK	23.9	60		2317	5000
+Mathlib.Data.Nat.Choose.Basic#0-60	OK	117.7	60		4305	5000
+Mathlib.CategoryTheory.Thin	OK	4.4	9		666	5000
+Mathlib.CategoryTheory.CatCommSq	OK	22.9	5		820	5000
+Mathlib.Algebra.GroupWithZero.Divisibility	OK	20.0	27		2206	5000
+Mathlib.Order.Compare	OK	3.6	1		607	5000
+Mathlib.Order.OrderDual	OK	7.0	32		827	5000
+Mathlib.Data.PNat.Equiv	OK	3.1	1		578	5000
+Mathlib.CategoryTheory.Monad.Basic	OK	28.0	21		965	5000
+Mathlib.Algebra.Group.TypeTags.Basic#0-60	OK	13.1	60		1095	5000
+Mathlib.CategoryTheory.Functor.Const	OK	17.7	13		1846	5000
+Mathlib.Algebra.Group.TypeTags.Basic#60-107	OK	9.9	47		672	5000
+Mathlib.Order.SetIsMax	OK	3.9	2		592	5000
+Mathlib.Data.Nat.GCD.Basic	OK	23.4	31		2328	5000
+Mathlib.Logic.Embedding.Basic#60-85	OK	6.1	25		547	5000
+Mathlib.Algebra.Group.Embedding	OK	3.6	7		605	5000
+Mathlib.Order.Max	OK	28.8	58		882	5000
+Mathlib.Data.Fin.Tuple.Embedding	OK	9.8	14		1235	5000
+Mathlib.Logic.Embedding.Basic#0-60	OK	35.4	60		2068	5000
+Mathlib.Order.BoundedOrder.Basic#120-121	OK	2.6	1		326	5000
+Mathlib.Order.BoundedOrder.Basic#60-120	OK	8.8	60		643	5000
+Mathlib.Order.BoundedOrder.Basic#0-60	OK	28.7	60		977	5000
+Mathlib.Order.BoundedOrder.Monotone	OK	3.7	4		623	5000
+Mathlib.CategoryTheory.Functor.ReflectsIso.Basic	OK	22.9	9		717	5000
+Mathlib.CategoryTheory.NatIso	OK	41.6	59		2806	5000
+Mathlib.CategoryTheory.InducedCategory	OK	28.1	31		1466	5000
+Mathlib.Data.Fin.Rev	OK	4.1	7		628	5000
+Mathlib.CategoryTheory.Functor.FullyFaithful#60-70	OK	8.8	10		698	5000
+Mathlib.CategoryTheory.Functor.FullyFaithful#0-60	OK	44.9	60		2084	5000
+Mathlib.Order.RelClasses#0-60	OK	33.8	60		1840	5000
+Mathlib.Algebra.Ring.InjSurj#60-93	OK	48.3	33		2629	5000
+Mathlib.Algebra.Ring.InjSurj#0-60	OK	56.4	60		3249	5000
+Mathlib.Order.Iterate	OK	5.4	4		688	5000
+Mathlib.Order.RelClasses#60-103	OK	9.9	43		680	5000
+Mathlib.Order.Nat	OK	4.3	4		597	5000
+Mathlib.Data.ULift	OK	5.5	22		654	5000
+Mathlib.Logic.Equiv.Nat	OK	5.4	7		664	5000
+Mathlib.Algebra.Group.Action.Sum	OK	6.2	4		703	5000
+Mathlib.CategoryTheory.Functor.Category#60-64	OK	6.1	4		527	5000
+Mathlib.Data.Vector.Basic	OK	10.2	17		1135	5000
+Mathlib.CategoryTheory.ObjectProperty.FullSubcategory	OK	30.5	34		1733	5000
+Mathlib.Algebra.Group.Action.Faithful	OK	24.7	13		999	5000
+Mathlib.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms	OK	21.7	11		675	5000
+Mathlib.Order.GaloisConnection.Defs#60-70	OK	5.5	10		473	5000
+Mathlib.Tactic.CategoryTheory.Elementwise	OK	3.9	1		606	5000
+Mathlib.Order.GaloisConnection.Defs#0-60	OK	33.9	60		1518	5000
+Mathlib.Algebra.Group.Action.TypeTags	OK	5.5	6		667	5000
+Mathlib.CategoryTheory.Elementwise	OK	5.2	4		681	5000
+Mathlib.CategoryTheory.Functor.Category#0-60	OK	100.0	60		3923	5000
+Mathlib.Algebra.Torsor.Defs	OK	38.9	54		1978	5000
+Mathlib.CategoryTheory.ConcreteCategory.Basic	OK	34.9	39		1974	5000
+Mathlib.Algebra.Group.Action.Defs#120-150	OK	34.1	30		1324	5000
+Mathlib.Algebra.Group.Action.Defs#0-60	OK	45.8	60		1647	5000
+Mathlib.Data.Fin.Embedding	OK	7.6	18		985	5000
+Mathlib.Algebra.Group.Commute.Hom	OK	4.8	5		652	5000
+Mathlib.Algebra.Group.Action.Defs#60-120	OK	44.3	60		1596	5000
+Mathlib.Algebra.Group.Hom.CompTypeclasses	OK	25.8	12		923	5000
+Mathlib.Algebra.Order.Hom.Basic	OK	27.0	15		840	5000
+Mathlib.CategoryTheory.EssentialImage	OK	41.9	28		2037	5000
+Mathlib.CategoryTheory.Products.Bifunctor	OK	8.3	3		773	5000
+Mathlib.Order.Monotone.Basic#60-67	OK	5.2	7		436	5000
+Mathlib.Order.Monotone.Basic#0-60	OK	18.2	60		1469	5000
+Mathlib.CategoryTheory.Limits.Final.Type	OK	5.5	2		674	5000
+Mathlib.SetTheory.Cardinal.Defs#0-60	OK	15.3	60		1738	5000
+Mathlib.SetTheory.Cardinal.Defs#60-79	OK	8.3	19		618	5000
+Mathlib.CategoryTheory.Products.Basic	OK	43.1	28		3067	5000
+Mathlib.Tactic.IntervalCases	OK	3.9	4		612	5000
+Mathlib.Order.Monotone.Monovary	OK	5.8	10		674	5000
+Mathlib.CategoryTheory.ConcreteCategory.ReflectsIso	OK	6.2	2		744	5000
+Mathlib.Algebra.Group.Action.Pi	OK	10.4	22		1370	5000
+Mathlib.CategoryTheory.ConcreteCategory.Forget	OK	30.9	15		1340	5000
+Mathlib.Algebra.EuclideanDomain.Field	OK	9.6	9		1221	5000
+Mathlib.Algebra.Group.Fin.Basic	OK	13.9	27		1553	5000
+Mathlib.CategoryTheory.Whiskering	OK	91.3	41		3865	5000
+Mathlib.CategoryTheory.Types.Basic#60-73	OK	12.5	13		855	5000
+Mathlib.Algebra.Order.Group.Synonym	OK	9.2	56		1086	5000
+Mathlib.CategoryTheory.Types.Basic#0-60	OK	43.1	60		2252	5000
+Mathlib.Algebra.Regular.SMul	OK	8.6	18		991	5000
+Mathlib.Algebra.Group.TypeTags.Hom	OK	34.5	36		2390	5000
+Mathlib.Algebra.Group.Nat.Hom	OK	10.9	11		1270	5000
+Mathlib.CategoryTheory.Elements	OK	47.6	34		1956	5000
+Mathlib.Algebra.Group.Hom.Defs#180-240	OK	25.9	60		1864	5000
+Mathlib.Algebra.Group.Hom.Defs#0-60	OK	47.7	60		1482	5000
+Mathlib.Algebra.Group.Hom.Defs#120-180	OK	47.1	60		1966	5000
+Mathlib.Algebra.Group.Hom.Defs#240-263	OK	11.8	23		993	5000
+Mathlib.Algebra.GroupWithZero.FunLike	OK	7.9	8		877	5000
+Mathlib.Algebra.Group.Action.Pretransitive	OK	26.7	14		741	5000
+Mathlib.Order.BoundedOrder.Lattice	OK	6.1	17		686	5000
+Mathlib.Algebra.Group.Hom.Defs#60-120	OK	49.7	60		1876	5000
+Mathlib.Data.List.Rotate	OK	53.8	51		3315	5000
+Mathlib.Order.MinMax	OK	22.4	40		2017	5000
+Mathlib.Order.Lattice#0-60	OK	25.1	60		2344	5000
+Mathlib.Algebra.Group.Equiv.Defs#120-122	OK	4.1	2		433	5000
+Mathlib.Order.Lattice#60-119	OK	24.4	59		1667	5000
+Mathlib.Algebra.Ring.Divisibility.Lemmas	OK	4.5	2		618	5000
+Mathlib.Algebra.Group.Equiv.Defs#60-120	OK	26.8	60		1742	5000
+Mathlib.Data.Nat.Order.Lemmas	OK	5.6	9		671	5000
+Mathlib.Algebra.Group.Equiv.Defs#0-60	OK	49.1	60		2119	5000
+Mathlib.Data.Int.GCD	OK	47.9	38		2758	5000
+Mathlib.Logic.Equiv.Basic#180-191	OK	10.3	11		768	5000
+Mathlib.Logic.Equiv.Basic#0-60	OK	36.7	60		2686	5000
+Mathlib.Logic.Equiv.Basic#120-180	OK	34.5	60		2109	5000
+Mathlib.Algebra.Group.Idempotent	OK	8.0	12		748	5000
+Mathlib.CategoryTheory.Limits.Types.ColimitType#60-62	OK	5.5	2		474	5000
+Mathlib.Algebra.GroupWithZero.Pi	OK	7.6	23		903	5000
+Mathlib.Algebra.Group.Invertible.Basic	OK	8.9	20		1024	5000
+Mathlib.Logic.Equiv.Basic#60-120	OK	49.7	60		2821	5000
+Mathlib.Algebra.Group.Opposite#0-60	OK	15.8	60		1327	5000
+Mathlib.CategoryTheory.Limits.Types.ColimitType#0-60	OK	69.9	60		2878	5000
+Mathlib.Algebra.Group.Opposite#60-91	OK	11.3	31		754	5000
+Mathlib.Algebra.GroupWithZero.Hom	OK	50.8	43		2021	5000
+Mathlib.Algebra.Divisibility.Hom	OK	5.4	3		661	5000
+Mathlib.Algebra.Group.ModEq	OK	11.2	15		922	5000
+Mathlib.Algebra.GroupWithZero.Idempotent	OK	3.6	1		576	5000
+Mathlib.Algebra.Order.IsBotOne	OK	26.8	41		841	5000
+Mathlib.Order.PropInstances	OK	6.9	11		749	5000
+Mathlib.Data.Nat.Log#0-60	OK	79.8	60		3438	5000
+Mathlib.Data.Nat.Log#60-104	OK	81.6	44		3317	5000
+Mathlib.Algebra.GroupWithZero.Equiv	OK	5.6	4		665	5000
+Mathlib.Algebra.Order.Group.Action.Synonym	OK	4.4	3		614	5000
+Mathlib.Algebra.Group.Equiv.TypeTags	OK	44.8	46		2887	5000
+Mathlib.Order.Prod.Lex.Basic	OK	35.0	30		2379	5000
+Mathlib.Order.Disjoint#60-88	OK	8.0	28		522	5000
+Mathlib.Data.List.Cycle	OK	4.3	8		599	5000
+Mathlib.Order.Disjoint#0-60	OK	41.8	60		1551	5000
+Mathlib.Order.LatticeIntervals	OK	14.5	41		1321	5000
+Mathlib.Algebra.Group.Hom.Basic	OK	28.5	37		2331	5000
+Mathlib.Algebra.Group.ULift	OK	14.0	54		1349	5000
+Mathlib.Algebra.Group.TransferInstance	OK	18.8	53		1743	5000
+Mathlib.CategoryTheory.ObjectProperty.Opposite	OK	3.8	1		578	5000
+Mathlib.Algebra.Group.Action.Opposite	OK	9.7	19		1045	5000
+Mathlib.Algebra.Group.Action.Units	OK	17.7	28		1536	5000
+Mathlib.Data.Set.Order	OK	4.7	2		616	5000
+Mathlib.Data.Set.Inclusion	OK	6.2	8		656	5000
+Mathlib.Algebra.GroupWithZero.Opposite	OK	8.7	25		908	5000
+Mathlib.Algebra.Group.Pi.Units	OK	12.5	18		1209	5000
+Mathlib.Algebra.Group.Action.Hom	OK	14.3	13		1413	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.OrderDual	OK	4.3	7		630	5000
+Mathlib.Algebra.GradedFunLike	OK	23.4	5		676	5000
+Mathlib.Basic.SetLike.Basic	OK	29.4	49		1158	5000
+Mathlib.CategoryTheory.Balanced	OK	22.6	7		663	5000
+Mathlib.Data.Set.Disjoint	OK	12.7	35		1174	5000
+Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic	OK	12.1	18		1538	5000
+Mathlib.Data.List.Dedup	OK	5.3	17		690	5000
+Mathlib.Order.BooleanAlgebra.Defs	OK	34.7	45		1304	5000
+Mathlib.CategoryTheory.CommSq	OK	40.5	37		1868	5000
+Mathlib.Data.Set.Basic#0-60	OK	12.1	60		986	5000
+Mathlib.Data.Set.Basic#120-180	OK	10.3	60		665	5000
+Mathlib.CategoryTheory.Opposites#0-60	OK	46.6	60		2898	5000
+Mathlib.Data.Set.Basic#180-240	OK	8.9	60		614	5000
+Mathlib.Data.Set.Basic#240-254	OK	5.3	14		423	5000
+Mathlib.Data.List.Enum	OK	5.0	2		619	5000
+Mathlib.Data.Set.Basic#60-120	OK	9.9	60		613	5000
+Mathlib.CategoryTheory.Opposites#60-94	OK	47.9	34		2562	5000
+Mathlib.Data.List.Lattice	OK	24.4	33		2091	5000
+Mathlib.Order.Heyting.Basic#120-153	OK	13.7	33		1218	5000
+Mathlib.CategoryTheory.EpiMono	OK	42.5	58		1685	5000
+Mathlib.Order.Heyting.Basic#0-60	OK	39.8	60		1719	5000
+Mathlib.Data.Bool.Set	OK	6.0	4		696	5000
+Mathlib.Order.Antisymmetrization	OK	8.7	22		1118	5000
+Mathlib.Algebra.Group.Action.TransferInstance	OK	6.9	5		787	5000
+Mathlib.Order.Heyting.Basic#60-120	OK	16.5	60		1210	5000
+Mathlib.Order.Antichain	OK	4.7	9		660	5000
+Mathlib.Data.List.Zip	OK	6.8	6		906	5000
+Mathlib.CategoryTheory.Adjunction.Whiskering	OK	38.0	5		2741	5000
+Mathlib.Algebra.Group.Units.Hom#60-70	OK	8.3	10		827	5000
+Mathlib.Data.List.Perm.Lattice	OK	41.5	7		2866	5000
+Mathlib.Algebra.Group.Units.Hom#0-60	OK	41.4	60		2351	5000
+Mathlib.Data.List.Nodup	OK	32.7	58		3015	5000
+Mathlib.Data.Set.Subsingleton#0-60	OK	11.9	60		1094	5000
+Mathlib.Data.Set.Subsingleton#60-64	OK	3.1	4		353	5000
+Mathlib.Order.RelIso.Basic#0-60	OK	38.5	60		1976	5000
+Mathlib.Order.RelIso.Basic#120-129	OK	5.4	9		515	5000
+Mathlib.CategoryTheory.Equivalence#60-99	OK	89.8	39		3786	5000
+Mathlib.Order.RelIso.Basic#60-120	OK	19.7	60		1418	5000
+Mathlib.Data.List.NatAntidiagonal	OK	24.9	5		2455	5000
+Mathlib.Algebra.Order.Monoid.Units	OK	6.0	18		716	5000
+Mathlib.CategoryTheory.Equivalence#0-60	OK	124.7	60		3986	5000
+Mathlib.Algebra.Group.Shrink	OK	19.8	44		1730	5000
+Mathlib.Order.SymmDiff	OK	7.2	14		839	5000
+Mathlib.CategoryTheory.Category.Quiv	OK	5.3	3		716	5000
+Mathlib.Algebra.Group.Conj	OK	15.3	30		1158	5000
+Mathlib.Algebra.Group.FunLike	OK	9.4	21		1301	5000
+Mathlib.Algebra.Order.Kleene	OK	24.9	12		665	5000
+Mathlib.CategoryTheory.PathCategory.Basic	OK	15.3	14		1841	5000
+Mathlib.CategoryTheory.Adjunction.Basic#0-60	OK	72.1	60		3066	5000
+Mathlib.CategoryTheory.EqToHom	OK	57.0	54		3300	5000
+Mathlib.CategoryTheory.Adjunction.Basic#60-107	OK	75.2	47		3263	5000
+Mathlib.CategoryTheory.Category.ULift	OK	37.3	54		2908	5000
+Mathlib.CategoryTheory.Monad.Algebra#0-60	OK	47.0	60		2113	5000
+Mathlib.CategoryTheory.PEmpty	OK	7.7	11		971	5000
+Mathlib.CategoryTheory.Monad.Algebra#60-93	OK	30.2	33		1608	5000
+Mathlib.Data.Set.Insert#0-60	OK	20.3	60		2117	5000
+Mathlib.Data.Set.Insert#120-123	OK	3.2	3		370	5000
+Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.WalkingPair	OK	30.7	30		1332	5000
+Mathlib.Data.List.MinMax	OK	15.8	22		1830	5000
+Mathlib.Data.Set.Insert#60-120	OK	25.5	60		1539	5000
+Mathlib.CategoryTheory.Quotient#60-70	OK	9.9	10		806	5000
+Mathlib.CategoryTheory.PUnit	OK	13.6	7		1877	5000
+Mathlib.Data.List.Basic	OK	148.2	47		4207	5000
+Mathlib.Algebra.Ring.Hom.InjSurj	OK	3.6	1		635	5000
+Mathlib.Tactic.CategoryTheory.MonoidalComp	OK	20.3	10		669	5000
+Mathlib.CategoryTheory.Quotient#0-60	OK	57.2	60		2691	5000
+Mathlib.Data.Nat.Prime.Defs#60-75	OK	5.7	15		514	5000
+Mathlib.CategoryTheory.Discrete.Basic#60-72	OK	13.0	12		1109	5000
+Mathlib.Data.Nat.Prime.Defs#0-60	OK	25.0	60		2583	5000
+Mathlib.Algebra.FreeMonoid.Basic	OK	21.7	46		2317	5000
+Mathlib.Order.BooleanAlgebra.Basic#120-126	OK	6.9	6		648	5000
+Mathlib.CategoryTheory.Discrete.Basic#0-60	OK	68.6	60		3001	5000
+Mathlib.Order.BooleanAlgebra.Basic#0-60	OK	57.2	60		3292	5000
+Mathlib.Tactic.CategoryTheory.Monoidal.Normalize	OK	15.9	19		1875	5000
+Mathlib.Algebra.Group.Hom.Instances#60-82	OK	21.2	22		1688	5000
+Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence	OK	20.1	12		1984	5000
+Mathlib.Order.BooleanAlgebra.Basic#60-120	OK	84.7	60		3432	5000
+Mathlib.Algebra.Group.Hom.Instances#0-60	OK	62.0	60		3358	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE	OK	23.8	12		880	5000
+Mathlib.Algebra.GroupWithZero.Invertible	OK	5.5	13		751	5000
+Mathlib.CategoryTheory.LocallyDirected	OK	30.6	6		1804	5000
+Mathlib.Algebra.Ring.Idempotent	OK	7.8	6		1012	5000
+Mathlib.Algebra.Order.AddTorsor	OK	20.5	6		675	5000
+Mathlib.Algebra.Order.Group.Int	OK	3.3	1		599	5000
+Mathlib.GroupTheory.FreeGroup.Basic	OK	47.0	43		2563	5000
+Mathlib.Algebra.Group.Units.Opposite	OK	7.9	12		999	5000
+Mathlib.Algebra.Order.Monoid.Defs	OK	33.4	43		1366	5000
+Mathlib.Data.Int.NatAbs	OK	3.7	1		618	5000
+Mathlib.CategoryTheory.Monoidal.FunctorCategory	OK	36.8	26		2963	5000
+Mathlib.Algebra.Order.Sub.Prod	OK	3.5	1		603	5000
+Mathlib.Data.Set.SymmDiff	OK	3.8	4		631	5000
+Mathlib.Algebra.Order.Monoid.OrderDual	OK	4.6	3		671	5000
+Mathlib.Algebra.Order.Sub.Defs	OK	31.5	51		1716	5000
+Mathlib.Algebra.Order.Sub.Unbundled.Basic	OK	10.3	25		910	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.Basic#0-60	OK	12.7	60		1014	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.Basic#120-173	OK	12.1	53		1088	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.Basic#60-120	OK	10.4	60		789	5000
+Mathlib.CategoryTheory.Functor.Currying	OK	133.6	27		4478	5000
+Mathlib.Algebra.Ring.Hom.Defs#60-108	OK	23.2	48		1659	5000
+Mathlib.Algebra.Ring.Hom.Defs#0-60	OK	49.0	60		2256	5000
+Mathlib.Data.List.OffDiag	OK	88.4	30		3949	5000
+Mathlib.CategoryTheory.Monoidal.Category#120-155	OK	20.1	35		1586	5000
+Mathlib.CategoryTheory.Monoidal.Subcategory	OK	38.2	29		1881	5000
+Mathlib.Order.BooleanAlgebra.Set#0-60	OK	14.9	60		1584	5000
+Mathlib.CategoryTheory.Monoidal.Category#0-60	OK	42.1	60		2191	5000
+Mathlib.Order.BooleanAlgebra.Set#60-115	OK	9.5	55		656	5000
+Mathlib.Algebra.Order.Ring.Unbundled.Rat	OK	12.0	27		1720	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.MinMax	OK	12.5	16		1778	5000
+Mathlib.CategoryTheory.Monoidal.Category#60-120	OK	47.9	60		2629	5000
+Mathlib.CategoryTheory.Functor.EpiMono	OK	33.7	32		1610	5000
+Mathlib.Algebra.Field.TransferInstance	OK	9.6	38		1283	5000
+Mathlib.Algebra.Category.MonCat.Basic#60-109	OK	37.2	49		1476	5000
+Mathlib.Algebra.Category.MonCat.Basic#0-60	OK	46.8	60		2099	5000
+Mathlib.Algebra.Order.Group.Unbundled.Basic#0-60	OK	20.7	60		1947	5000
+Mathlib.Algebra.Order.Group.Defs	OK	13.7	23		1799	5000
+Mathlib.Algebra.Order.Group.Unbundled.Basic#60-120	OK	18.7	60		1217	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.TypeTags	OK	7.8	55		973	5000
+Mathlib.CategoryTheory.Yoneda#60-114	OK	112.0	54		3833	5000
+Mathlib.CategoryTheory.Yoneda#0-60	OK	132.7	60		4382	5000
+Mathlib.Algebra.GroupWithZero.Units.Lemmas	OK	13.2	16		1742	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.Units	OK	3.6	3		612	5000
+Mathlib.Algebra.Order.Monoid.NatCast	OK	6.8	18		747	5000
+Mathlib.CategoryTheory.Comma.Basic#0-60	OK	183.5	60		4793	5000
+Mathlib.Order.WithBot#0-60	OK	45.3	60		2458	5000
+Mathlib.Order.WithBot#120-180	OK	23.9	60		1620	5000
+Mathlib.Order.WithBot#180-240	OK	26.6	60		1686	5000
+Mathlib.Order.WithBot#240-286	OK	19.5	46		1457	5000
+Mathlib.Algebra.Order.Group.Units	OK	3.6	1		626	5000
+Mathlib.Algebra.CharZero.AddMonoidHom	OK	4.3	1		638	5000
+Mathlib.CategoryTheory.Comma.Basic#60-102	OK	138.6	42		4257	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.Pow#60-64	OK	4.3	4		433	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.Pow#0-60	OK	20.5	60		1923	5000
+Mathlib.Data.Fin.Tuple.Basic#120-124	OK	5.1	4		454	5000
+Mathlib.Data.Fin.Tuple.Basic#0-60	OK	30.2	60		2497	5000
+Mathlib.Order.WithBot#60-120	OK	62.9	60		2244	5000
+Mathlib.Data.Fin.Tuple.Basic#60-120	OK	30.9	60		1990	5000
+Mathlib.Order.Filter.Defs#60-119	OK	25.9	59		1631	5000
+Mathlib.Order.Filter.Defs#0-60	OK	33.7	60		1592	5000
+Mathlib.Data.Nat.Cast.Basic	OK	15.2	26		1677	5000
+Mathlib.Algebra.Group.Equiv.Basic	OK	26.5	38		2431	5000
+Mathlib.Algebra.Ring.FunLike	OK	27.1	20		2205	5000
+Mathlib.Algebra.Ring.Invertible	OK	6.9	4		923	5000
+Mathlib.GroupTheory.GroupAction.Embedding	OK	3.7	2		615	5000
+Mathlib.Algebra.Group.Hom.End	OK	6.4	10		867	5000
+Mathlib.Algebra.Order.Group.Opposite	OK	4.3	5		646	5000
+Mathlib.Data.Nat.Factorial.Cast	OK	6.6	1		879	5000
+Mathlib.CategoryTheory.Monoidal.End	OK	55.7	29		3228	5000
+Mathlib.Algebra.Order.Group.Basic	OK	7.7	10		990	5000
+Mathlib.Algebra.Group.Action.Basic	OK	16.4	40		1721	5000
+Mathlib.CategoryTheory.Monoidal.Functor#120-137	OK	28.0	17		1672	5000
+Mathlib.CategoryTheory.Monoidal.Functor#0-60	OK	64.4	60		2920	5000
+Mathlib.CategoryTheory.Retract	OK	25.5	23		1008	5000
+Mathlib.CategoryTheory.Monoidal.Transport	OK	141.3	49		4377	5000
+Mathlib.Algebra.GroupWithZero.Action.Opposite	OK	4.1	3		653	5000
+Mathlib.CategoryTheory.Monoidal.Functor#60-120	OK	74.1	60		3270	5000
+Mathlib.Order.Hom.Bounded	OK	27.3	15		862	5000
+Mathlib.CategoryTheory.Comma.Arrow#60-83	OK	15.1	23		1342	5000
+Mathlib.CategoryTheory.Comma.Arrow#0-60	OK	37.7	60		2996	5000
+Mathlib.Order.Hom.Lattice	OK	35.9	34		1436	5000
+Mathlib.CategoryTheory.LiftingProperties.Basic	OK	26.5	9		1373	5000
+Mathlib.CategoryTheory.ExtremalEpi	OK	22.1	6		777	5000
+Mathlib.CategoryTheory.Limits.Shapes.StrongEpi	OK	29.0	26		914	5000
+Mathlib.CategoryTheory.Limits.Shapes.WideEqualizers	OK	46.6	26		2413	5000
+Mathlib.Order.Hom.Basic#120-142	OK	10.7	22		965	5000
+Mathlib.Data.Nat.Cast.Field	OK	5.9	2		800	5000
+Mathlib.Order.Hom.Basic#60-120	OK	21.0	60		1681	5000
+Mathlib.Data.Multiset.Defs#0-60	OK	11.4	60		976	5000
+Mathlib.Data.Set.Functor	OK	3.9	1		575	5000
+Mathlib.Order.Hom.Basic#0-60	OK	42.6	60		2180	5000
+Mathlib.Data.Multiset.Defs#60-88	OK	8.9	28		612	5000
+Mathlib.Order.Interval.Set.ProjIcc	OK	7.2	12		848	5000
+Mathlib.Algebra.GroupWithZero.Action.Defs#60-115	OK	32.7	55		2166	5000
+Mathlib.Data.Multiset.Basic	OK	6.8	8		727	5000
+Mathlib.Algebra.GroupWithZero.Action.Defs#0-60	OK	48.1	60		2216	5000
+Mathlib.Data.Nat.Set	OK	5.1	4		674	5000
+Mathlib.Order.Hom.BoundedLattice	OK	41.4	40		1733	5000
+Mathlib.CategoryTheory.Monoidal.Mon#60-63	OK	15.5	3		1094	5000
+Mathlib.Algebra.Category.Grp.FiniteGrp	OK	24.8	23		1073	5000
+Mathlib.Order.Sum.Order	OK	28.0	36		2634	5000
+Mathlib.Algebra.Category.Grp.Basic#120-133	OK	11.9	13		889	5000
+Mathlib.CategoryTheory.Monoidal.Mon#0-60	OK	61.7	60		2608	5000
+Mathlib.Data.Set.Monotone	OK	5.3	7		669	5000
+Mathlib.Algebra.Category.Grp.Basic#0-60	OK	48.6	60		2141	5000
+Mathlib.Data.Set.Restrict	OK	12.6	39		1231	5000
+Mathlib.CategoryTheory.EffectiveEpi.Basic	OK	42.6	48		1794	5000
+Mathlib.Algebra.Category.Grp.Basic#60-120	OK	61.4	60		2227	5000
+Mathlib.Algebra.Order.Monoid.Canonical.Defs	OK	28.8	38		1064	5000
+Mathlib.Order.Bounds.Image	OK	12.6	25		1048	5000
+Mathlib.Algebra.Order.Group.Nat	OK	5.5	5		643	5000
+Mathlib.Order.Interval.Set.UnorderedInterval	OK	13.2	34		1282	5000
+Mathlib.Algebra.GroupWithZero.Action.Pi	OK	15.4	28		1678	5000
+Mathlib.Order.Hom.WithTopBot	OK	4.3	5		658	5000
+Mathlib.CategoryTheory.SingleObj	OK	5.8	11		694	5000
+Mathlib.CategoryTheory.EffectiveEpi.Comp	OK	17.1	16		1943	5000
+Mathlib.Algebra.GroupWithZero.Action.TransferInstance	OK	10.3	9		1387	5000
+Mathlib.CategoryTheory.Endomorphism	OK	30.3	32		1629	5000
+Mathlib.Algebra.Category.Grp.EquivalenceGroupAddGroup	OK	9.2	3		1275	5000
+Mathlib.Order.Directed#60-74	OK	4.9	14		464	5000
+Mathlib.Order.ConditionallyCompletePartialOrder.Defs	OK	29.0	25		835	5000
+Mathlib.Algebra.GroupWithZero.Action.Regular	OK	5.2	3		659	5000
+Mathlib.Data.List.OfFn	OK	11.8	20		1249	5000
+Mathlib.Algebra.Order.Sub.Basic	OK	10.5	23		1300	5000
+Mathlib.Algebra.FiniteSupport.Defs	OK	3.4	4		587	5000
+Mathlib.Order.Directed#0-60	OK	36.2	60		2028	5000
+Mathlib.Order.Interval.Set.Basic#0-60	OK	13.8	60		1033	5000
+Mathlib.Order.Interval.Set.Basic#180-182	OK	3.1	2		360	5000
+Mathlib.Order.Interval.Set.Basic#120-180	OK	20.2	60		1380	5000
+Mathlib.Algebra.Order.Monoid.TypeTags	OK	4.9	4		697	5000
+Mathlib.Algebra.Group.Equiv.Opposite	OK	38.7	45		2820	5000
+Mathlib.Algebra.Group.Even	OK	8.5	22		1007	5000
+Mathlib.Order.Interval.Set.Basic#60-120	OK	18.0	60		1151	5000
+Mathlib.Algebra.Group.Subsemigroup.Defs#60-100	OK	11.1	40		694	5000
+Mathlib.CategoryTheory.Limits.Shapes.Images#60-65	OK	5.0	5		479	5000
+Mathlib.Algebra.Group.Subsemigroup.Defs#0-60	OK	38.9	60		1699	5000
+Mathlib.Algebra.Group.Units.Equiv#0-60	OK	23.1	60		2222	5000
+Mathlib.Algebra.Group.Units.Equiv#60-74	OK	6.9	14		561	5000
+Mathlib.CategoryTheory.Limits.Shapes.Images#0-60	OK	42.1	60		1144	5000
+Mathlib.Algebra.Order.Pi	OK	6.8	6		795	5000
+Mathlib.GroupTheory.NoncommCoprod	OK	8.9	5		1078	5000
+Mathlib.GroupTheory.GroupAction.Ring	OK	6.3	5		778	5000
+Mathlib.Data.Set.Sigma	OK	17.6	15		1417	5000
+Mathlib.Algebra.Notation.Support	OK	23.9	48		2088	5000
+Mathlib.Algebra.GroupWithZero.Action.Hom	OK	13.7	11		1584	5000
+Mathlib.Data.Multiset.ZeroCons#60-108	OK	18.3	48		1262	5000
+Mathlib.Algebra.Ring.Divisibility.Basic	OK	16.7	33		1599	5000
+Mathlib.Data.Multiset.ZeroCons#0-60	OK	36.4	60		1883	5000
+Mathlib.Algebra.GroupWithZero.WithZero#120-153	OK	20.5	33		1474	5000
+Mathlib.Algebra.GroupWithZero.WithZero#0-60	OK	27.7	60		2348	5000
+Mathlib.Data.Fin.VecNotation	OK	11.1	28		1274	5000
+Mathlib.Data.Fin.Tuple.Reflection	OK	8.1	17		838	5000
+Mathlib.Tactic.Ring.RingNF	OK	6.0	8		824	5000
+Mathlib.Data.Nat.Cast.Prod	OK	6.5	5		815	5000
+Mathlib.Order.UpperLower.Fibration	OK	5.0	7		673	5000
+Mathlib.Order.UpperLower.Basic	OK	7.9	20		861	5000
+Mathlib.Tactic.NormNum.Result#60-66	OK	5.9	6		535	5000
+Mathlib.Algebra.GroupWithZero.Prod	OK	8.0	15		1114	5000
+Mathlib.Algebra.GroupWithZero.WithZero#60-120	OK	52.1	60		2561	5000
+Mathlib.Algebra.Group.Prod#0-60	OK	22.4	60		1595	5000
+Mathlib.Algebra.Group.Prod#120-165	OK	28.8	45		1845	5000
+Mathlib.Tactic.NormNum.Result#0-60	OK	58.5	60		2428	5000
+Mathlib.Algebra.GroupWithZero.Action.Units	OK	9.0	17		1090	5000
+Mathlib.Tactic.NormNum.DivMod	OK	5.8	2		682	5000
+Mathlib.Algebra.Module.MinimalAxioms	OK	7.3	3		843	5000
+Mathlib.Algebra.Group.Prod#60-120	OK	39.6	60		2302	5000
+Mathlib.Order.DirectedInverseSystem	OK	83.2	48		3502	5000
+Mathlib.Algebra.Order.GroupWithZero.Action.Synonym	OK	5.2	9		670	5000
+Mathlib.Order.Interval.Set.LinearOrder	OK	91.6	59		3442	5000
+Mathlib.Algebra.Module.PUnit	OK	6.0	10		669	5000
+Mathlib.Logic.Embedding.Set	OK	33.1	38		2400	5000
+Mathlib.Tactic.NormNum.NatFactorial	OK	3.2	1		591	5000
+Mathlib.FieldTheory.PurelyInseparable.PerfectClosure	OK	4.3	1		600	5000
+Mathlib.Algebra.Group.Action.Prod	OK	11.3	14		1389	5000
+Mathlib.Order.Heyting.Hom	OK	32.0	15		1473	5000
+Mathlib.Data.Multiset.Count	OK	12.6	45		1135	5000
+Mathlib.Algebra.GroupWithZero.Center	OK	3.8	3		620	5000
+Mathlib.Tactic.Ring.Common	OK	29.1	51		2373	5000
+Mathlib.Algebra.Module.Defs	OK	67.2	34		3132	5000
+Mathlib.CategoryTheory.Monoidal.Braided.Basic	OK	217.3	57		4685	5000
+Mathlib.Algebra.Ring.Action.Rat	OK	6.9	8		913	5000
+Mathlib.Algebra.Group.Center	OK	46.1	57		2094	5000
+Mathlib.Order.Fin.Basic	OK	13.7	41		1652	5000
+Mathlib.Data.Multiset.Replicate	OK	9.3	20		1047	5000
+Mathlib.GroupTheory.OreLocalization.OreSet	OK	32.6	32		1417	5000
+Mathlib.Data.Multiset.AddSub#60-75	OK	7.5	15		496	5000
+Mathlib.Data.Multiset.AddSub#0-60	OK	16.7	60		1216	5000
+Mathlib.Algebra.Group.Submonoid.Defs#180-212	OK	9.9	32		857	5000
+Mathlib.Algebra.Group.Submonoid.Defs#120-180	OK	20.2	60		1312	5000
+Mathlib.Data.Int.Cast.Prod	OK	8.0	8		1018	5000
+Mathlib.Algebra.Group.Submonoid.Defs#60-120	OK	21.0	60		1344	5000
+Mathlib.Order.Interval.Set.WithBotTop	OK	6.8	12		826	5000
+Mathlib.Algebra.Group.Submonoid.Defs#0-60	OK	46.9	60		1731	5000
+Mathlib.Algebra.GroupWithZero.Units.Equiv	OK	5.8	11		665	5000
+Mathlib.Order.Monotone.Union	OK	7.0	3		935	5000
+Mathlib.AlgebraicTopology.SimplexCategory.Defs	OK	23.1	15		751	5000
+Mathlib.Data.Set.Image#0-60	OK	28.6	60		2421	5000
+Mathlib.Data.Set.Image#180-240	OK	23.7	60		1587	5000
+Mathlib.Data.Set.Image#120-180	OK	31.0	60		1935	5000
+Mathlib.Algebra.Ring.Units	OK	9.4	16		1153	5000
+Mathlib.Data.Set.Image#240-288	OK	22.2	48		1523	5000
+Mathlib.Data.Set.Image#60-120	OK	39.5	60		2319	5000
+Mathlib.CategoryTheory.Limits.Cones#180-193	OK	18.8	13		1844	5000
+Mathlib.CategoryTheory.Limits.Cones#0-60	OK	99.4	60		3677	5000
+Mathlib.Data.List.Sublists#0-60	OK	46.7	60		3246	5000
+Mathlib.Data.List.Sublists#60-89	OK	28.6	29		1632	5000
+Mathlib.Algebra.GroupWithZero.Action.End	OK	13.1	20		1094	5000
+Mathlib.Algebra.Module.FunLike	OK	8.9	9		1006	5000
+Mathlib.Order.CompletePartialOrder	OK	24.4	7		647	5000
+Mathlib.Data.Nat.Cast.WithTop	OK	3.6	1		578	5000
+Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero	OK	4.6	3		616	5000
+Mathlib.CategoryTheory.Limits.Cones#60-120	OK	185.7	60		4693	5000
+Mathlib.Algebra.Ring.Int.Units	OK	5.0	4		628	5000
+Mathlib.Order.ConditionallyCompletePartialOrder.Basic	OK	7.1	13		673	5000
+Mathlib.Order.Bounds.Basic#0-60	OK	16.7	60		1132	5000
+Mathlib.Order.Bounds.Basic#120-177	OK	15.9	57		1143	5000
+Mathlib.Algebra.Ring.Torsion	OK	7.2	3		886	5000
+Mathlib.CategoryTheory.Limits.Cones#120-180	OK	259.3	60		4797	5000
+Mathlib.Order.Bounds.Basic#60-120	OK	18.7	60		1251	5000
+Mathlib.Tactic.Ring.Basic	OK	10.6	15		1192	5000
+Mathlib.Algebra.Ring.Commute	OK	20.5	40		1863	5000
+Mathlib.CategoryTheory.Limits.Presentation	OK	26.2	13		796	5000
+Mathlib.Algebra.Group.Submonoid.MulAction	OK	10.7	27		1301	5000
+Mathlib.Data.ZMod.IntUnitsPower	OK	4.6	1		625	5000
+Mathlib.Algebra.Order.Sub.WithTop	OK	7.6	8		954	5000
+Mathlib.GroupTheory.Subsemigroup.Centralizer	OK	3.7	1		577	5000
+Mathlib.CategoryTheory.Monoidal.Discrete	OK	76.9	27		3322	5000
+Mathlib.Data.Int.Range	OK	7.0	11		851	5000
+Mathlib.GroupTheory.Subsemigroup.Center	OK	4.4	5		634	5000
+Mathlib.Algebra.Group.Int.Even	OK	87.6	20		3727	5000
+Mathlib.Order.CompleteLattice.Defs#0-60	OK	37.5	60		1473	5000
+Mathlib.Order.CompleteLattice.Defs#60-120	OK	26.2	60		1366	5000
+Mathlib.Algebra.Torsor.Basic	OK	21.3	30		2249	5000
+Mathlib.Algebra.Ring.Centralizer	OK	4.0	2		625	5000
+Mathlib.Algebra.Group.Irreducible.Lemmas	OK	12.2	22		1223	5000
+Mathlib.Algebra.Ring.Center	OK	7.0	2		745	5000
+Mathlib.Algebra.Order.Monoid.Basic	OK	7.8	5		967	5000
+Mathlib.Data.Set.List	OK	6.7	3		769	5000
+Mathlib.Data.List.Find	OK	13.2	9		1433	5000
+Mathlib.Algebra.Group.Support	OK	4.0	3		616	5000
+Mathlib.Algebra.Group.Nat.Even	OK	108.4	31		3944	5000
+Mathlib.Algebra.Order.Module.Synonym	OK	5.5	2		663	5000
+Mathlib.Data.Nat.Cast.Commute	OK	4.8	4		631	5000
+Mathlib.RingTheory.GradedAlgebra.RingHom	OK	30.6	11		1596	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.WithTop#120-162	OK	20.8	42		1339	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.WithTop#0-60	OK	27.7	60		2403	5000
+Mathlib.Algebra.Order.Monoid.Submonoid	OK	4.1	5		616	5000
+Mathlib.Data.List.Iterate	OK	12.5	10		1414	5000
+Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology	OK	4.3	1		615	5000
+Mathlib.Algebra.Group.Pointwise.Set.Scalar	OK	11.6	51		1254	5000
+Mathlib.Algebra.Order.Monoid.Unbundled.WithTop#60-120	OK	33.3	60		1710	5000
+Mathlib.CategoryTheory.Limits.IsLimit#120-168	OK	55.6	48		2848	5000
+Mathlib.Algebra.Order.Monoid.WithTop	OK	5.9	5		669	5000
+Mathlib.GroupTheory.Submonoid.Centralizer	OK	5.8	8		662	5000
+Mathlib.GroupTheory.Submonoid.Center	OK	3.8	5		617	5000
+Mathlib.CategoryTheory.Limits.IsLimit#0-60	OK	104.2	60		3559	5000
+Mathlib.Data.Set.NAry	OK	29.7	44		2159	5000
+Mathlib.CategoryTheory.Limits.IsLimit#60-120	OK	100.6	60		3777	5000
+Mathlib.Data.Set.Piecewise	OK	14.0	19		1337	5000
+Mathlib.Algebra.Field.Equiv	OK	8.6	3		780	5000
+Mathlib.Algebra.Ring.Associator	OK	18.5	6		1827	5000
+Mathlib.Algebra.GroupWithZero.Action.Prod	OK	9.8	9		1084	5000
+Mathlib.Data.Nat.WithBot	OK	6.9	8		850	5000
+Mathlib.Logic.Equiv.Fin.Basic	OK	48.2	51		3142	5000
+Mathlib.Algebra.Ring.Basic	OK	22.5	43		1887	5000
+Mathlib.CategoryTheory.IsConnected	OK	62.5	48		2942	5000
+Mathlib.Data.Multiset.Find	OK	18.7	14		1824	5000
+Mathlib.Data.Nat.Choose.Cast	OK	8.8	3		958	5000
+Mathlib.Order.WellFounded	OK	17.2	42		1353	5000
+Mathlib.Order.PiLex	OK	11.2	10		1217	5000
+Mathlib.Algebra.Group.Fin.Tuple	OK	14.7	17		1444	5000
+Mathlib.Algebra.Order.PUnit	OK	5.1	6		653	5000
+Mathlib.Order.Preorder.Chain	OK	11.1	29		1081	5000
+Mathlib.Algebra.Order.Interval.Set.Instances	OK	7.7	16		849	5000
+Mathlib.Algebra.Order.AddGroupWithTop	OK	29.7	29		1002	5000
+Mathlib.Algebra.Group.Subgroup.Defs#120-180	OK	26.0	60		1655	5000
+Mathlib.Algebra.Group.Subgroup.Defs#240-260	OK	10.6	20		872	5000
+Mathlib.Algebra.Group.Subgroup.Defs#180-240	OK	39.1	60		1367	5000
+Mathlib.Algebra.Group.Subgroup.Defs#0-60	OK	60.4	60		2460	5000
+Mathlib.Algebra.Ring.Aut	OK	18.9	12		1829	5000
+Mathlib.Logic.Small.Set	OK	3.3	4		588	5000
+Mathlib.Data.Set.Pairwise.Basic	OK	25.6	52		2079	5000
+Mathlib.Logic.Small.Basic	OK	5.3	8		661	5000
+Mathlib.Algebra.Group.Subgroup.Defs#60-120	OK	49.9	60		1737	5000
+Mathlib.Data.ENat.Basic#120-122	OK	3.5	2		344	5000
+Mathlib.Data.ENat.Basic#0-60	OK	10.7	60		861	5000
+Mathlib.Data.ENat.Basic#60-120	OK	11.2	60		726	5000
+Mathlib.GroupTheory.GroupAction.FixingSubgroup	OK	7.6	7		811	5000
+Mathlib.Basic.Countable.Small	OK	3.9	2		582	5000
+Mathlib.Order.Minimal	OK	16.1	49		1280	5000
+Mathlib.Algebra.Ring.CompTypeclasses	OK	41.6	28		1649	5000
+Mathlib.Data.Int.CharZero	OK	4.2	1		615	5000
+Mathlib.Algebra.Ring.Equiv#60-104	OK	36.7	44		1950	5000
+Mathlib.Basic.Rel	OK	38.6	60		2671	5000
+Mathlib.Algebra.Ring.Equiv#0-60	OK	67.3	60		2918	5000
+Mathlib.Data.Set.Function#0-60	OK	22.0	60		1375	5000
+Mathlib.Data.Set.Function#180-188	OK	6.6	8		499	5000
+Mathlib.Data.Set.Function#120-180	OK	23.0	60		1634	5000
+Mathlib.Data.Set.Function#60-120	OK	31.2	60		1713	5000
+Mathlib.Order.Interval.Set.Image	OK	5.5	6		658	5000
+Mathlib.Logic.Equiv.PartialEquiv#0-60	OK	33.0	60		1469	5000
+Mathlib.Logic.Equiv.PartialEquiv#60-119	OK	38.2	59		1967	5000
+Mathlib.Logic.Equiv.Set#60-120	OK	33.9	60		1809	5000
+Mathlib.Logic.Equiv.Set#0-60	OK	36.6	60		2606	5000
+Mathlib.Data.Int.Cast.Lemmas	OK	26.4	45		2294	5000
+Mathlib.Algebra.Notation.Indicator#60-65	OK	5.7	5		428	5000
+Mathlib.Algebra.Module.End	OK	12.6	8		1431	5000
+Mathlib.Dynamics.FixedPoints.Basic	OK	5.4	10		673	5000
+Mathlib.Algebra.Notation.Indicator#0-60	OK	26.1	60		1975	5000
+Mathlib.Algebra.Module.RingHom	OK	35.0	21		2427	5000
+Mathlib.Data.Set.Prod#120-157	OK	21.7	37		1450	5000
+Mathlib.Algebra.Order.Monoid.Prod	OK	5.1	1		668	5000
+Mathlib.Data.Set.Prod#0-60	OK	51.1	60		3014	5000
+Mathlib.Algebra.GroupWithZero.Submonoid.Primal	OK	4.0	2		621	5000
+Mathlib.Order.Fin.Tuple	OK	7.6	10		988	5000
+Mathlib.Algebra.BigOperators.Group.List.Basic	OK	32.0	31		2421	5000
+Mathlib.Algebra.Ring.ULift#60-66	OK	5.8	6		563	5000
+Mathlib.Data.Set.Prod#60-120	OK	49.2	60		2484	5000
+Mathlib.Algebra.Ring.ULift#0-60	OK	14.7	60		1492	5000
+Mathlib.Algebra.Ring.CharZero	OK	11.5	26		1494	5000
+Mathlib.Order.RelIso.Set	OK	5.9	17		811	5000
+Mathlib.CategoryTheory.Category.Preorder	OK	14.5	27		1860	5000
+Mathlib.Order.Hom.Lex	OK	5.1	2		680	5000
+Mathlib.Order.Interval.Set.Fin	OK	26.1	13		2514	5000
+Mathlib.Algebra.BigOperators.Ring.List	OK	8.3	6		1039	5000
+Mathlib.Algebra.Group.End#120-142	OK	21.2	22		1788	5000
+Mathlib.Algebra.Group.End#0-60	OK	31.1	60		2922	5000
+Mathlib.Algebra.Module.Prod	OK	5.9	3		923	5000
+Mathlib.Data.List.FinRange	OK	3.9	3		662	5000
+Mathlib.Order.Monotone.Odd	OK	4.9	1		759	5000
+Mathlib.Algebra.Group.End#60-120	OK	46.0	60		2695	5000
+Mathlib.Order.Hom.Set	OK	11.7	19		1696	5000
+Mathlib.Tactic.NormNum.Pow	OK	36.2	20		1928	5000
+Mathlib.Algebra.Ring.TransferInstance#60-62	OK	4.7	2		473	5000
+Mathlib.Algebra.Ring.TransferInstance#0-60	OK	21.1	60		2176	5000
+Mathlib.CategoryTheory.Skeletal#60-76	OK	35.9	16		2265	5000
+Mathlib.Algebra.Order.Hom.Monoid	OK	67.4	60		3244	5000
+Mathlib.CategoryTheory.Skeletal#0-60	OK	64.3	60		3619	5000
+Mathlib.GroupTheory.Divisible	OK	30.7	24		1814	5000
+Mathlib.Algebra.Group.Submonoid.DistribMulAction	OK	5.7	8		768	5000
+Mathlib.Order.Interval.Set.OrderIso	OK	8.7	11		1078	5000
+Mathlib.GroupTheory.OreLocalization.Basic#60-118	OK	67.4	58		3168	5000
+Mathlib.Order.ConditionallyCompleteLattice.Defs	OK	38.6	51		1941	5000
+Mathlib.Order.Bounds.OrderIso	OK	6.2	4		841	5000
+Mathlib.Tactic.NormNum.GCD	OK	8.6	7		1126	5000
+Mathlib.Algebra.Order.Hom.Ring	OK	25.6	14		1275	5000
+Mathlib.Algebra.Ring.Action.Basic	OK	27.5	21		1205	5000
+Mathlib.Tactic.NormNum.Eq	OK	12.0	7		1582	5000
+Mathlib.CategoryTheory.Category.GaloisConnection	OK	10.1	7		1352	5000
+Mathlib.Order.BourbakiWitt	OK	24.7	15		806	5000
+Mathlib.Algebra.Group.Subgroup.MulOpposite	OK	8.0	17		1023	5000
+Mathlib.GroupTheory.OreLocalization.Basic#0-60	OK	151.8	60		4647	5000
+Mathlib.Algebra.Prime.Lemmas	OK	26.2	19		2104	5000
+Mathlib.Order.Setoid.Basic#0-60	OK	11.6	60		1055	5000
+Mathlib.Order.Setoid.Basic#60-67	OK	4.3	7		398	5000
+Mathlib.Logic.Equiv.Fin.Rotate	OK	18.7	21		1929	5000
+Mathlib.Algebra.Group.Pi.Lemmas#60-63	OK	5.3	3		482	5000
+Mathlib.Algebra.Group.Pi.Lemmas#0-60	OK	30.5	60		2559	5000
+Mathlib.Algebra.BigOperators.Group.List.Lemmas	OK	11.1	10		1023	5000
+Mathlib.Algebra.Ring.Shrink	OK	3.9	5		638	5000
+Mathlib.Algebra.Group.Action.End	OK	12.5	26		1012	5000
+Mathlib.RingTheory.NonUnitalSubsemiring.Defs#60-61	OK	2.9	1		350	5000
+Mathlib.Tactic.NormNum.Basic	OK	79.5	56		3564	5000
+Mathlib.Order.Interval.Set.InitialSeg	OK	18.8	19		1533	5000
+Mathlib.RingTheory.NonUnitalSubsemiring.Defs#0-60	OK	46.3	60		2330	5000
+Mathlib.Topology.Defs.Filter	OK	30.8	45		1020	5000
+Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas	OK	3.9	2		616	5000
+Mathlib.Order.Interval.Set.OrdConnected	OK	10.4	26		1221	5000
+Mathlib.Order.InitialSeg#0-60	OK	45.8	60		2197	5000
+Mathlib.Order.InitialSeg#60-100	OK	31.3	40		1836	5000
+Mathlib.Algebra.Ring.Subsemiring.Defs#60-120	OK	33.0	60		1958	5000
+Mathlib.Algebra.Ring.Action.Field	OK	5.1	1		697	5000
+Mathlib.Algebra.Ring.Subsemiring.Defs#0-60	OK	48.3	60		2152	5000
+Mathlib.Data.Set.Pairwise.List	OK	4.9	4		654	5000
+Mathlib.Algebra.Module.NatInt	OK	38.5	43		2955	5000
+Mathlib.Order.FixedPoints	OK	6.5	6		691	5000
+Mathlib.Data.Nat.Cast.Order.Basic	OK	12.2	41		1395	5000
+Mathlib.Order.Grade	OK	32.2	32		969	5000
+Mathlib.Order.Cover	OK	17.1	54		1589	5000
+Mathlib.Data.Nat.Prime.Infinite	OK	3.7	2		624	5000
+Mathlib.Algebra.Category.MonCat.ForgetCorepresentable	OK	7.8	4		1157	5000
+Mathlib.Algebra.Order.Ring.Idempotent	OK	62.3	57		2978	5000
+Mathlib.RingTheory.NonUnitalSubring.Defs	OK	39.6	33		2026	5000
+Mathlib.Algebra.Order.Group.OrderIso	OK	7.0	12		973	5000
+Mathlib.GroupTheory.GroupAction.Hom#60-84	OK	18.5	24		1453	5000
+Mathlib.Algebra.Order.Interval.Set.Monoid	OK	7.3	5		990	5000
+Mathlib.CategoryTheory.Types.Set	OK	6.5	5		855	5000
+Mathlib.Algebra.Order.Group.PosPart	OK	6.5	19		774	5000
+Mathlib.Data.Multiset.Fold	OK	7.8	11		1059	5000
+Mathlib.Algebra.Order.Group.Lattice	OK	12.2	11		1615	5000
+Mathlib.Data.Multiset.Lattice	OK	7.5	12		936	5000
+Mathlib.Data.Multiset.Dedup	OK	5.6	18		742	5000
+Mathlib.Algebra.Order.Group.PiLex	OK	12.4	3		1572	5000
+Mathlib.Algebra.GroupWithZero.Indicator	OK	14.4	19		1391	5000
+Mathlib.Algebra.Ring.Rat	OK	9.5	25		1173	5000
+Mathlib.Data.Multiset.MapFold#60-64	OK	3.8	4		399	5000
+Mathlib.Data.Int.Order.Units	OK	4.9	6		679	5000
+Mathlib.Data.Multiset.NatAntidiagonal	OK	3.7	5		604	5000
+Mathlib.Algebra.Order.Hom.Units	OK	5.2	3		739	5000
+Mathlib.Data.Multiset.MapFold#0-60	OK	23.5	60		2361	5000
+Mathlib.GroupTheory.GroupAction.Hom#0-60	OK	119.5	60		3663	5000
+Mathlib.Algebra.Order.Group.Unbundled.Abs	OK	25.5	47		2262	5000
+Mathlib.Algebra.Order.Group.Unbundled.Int	OK	38.2	15		3046	5000
+Mathlib.Order.ModularLattice#60-93	OK	22.7	33		1482	5000
+Mathlib.Data.Finset.Defs#0-60	OK	27.9	60		1183	5000
+Mathlib.Order.ModularLattice#0-60	OK	54.0	60		2576	5000
+Mathlib.Data.Finset.Defs#60-70	OK	4.2	10		409	5000
+Mathlib.Algebra.Group.Indicator	OK	16.1	15		1561	5000
+Mathlib.Order.Interval.Set.SuccPred	OK	5.8	8		689	5000
+Mathlib.Data.Multiset.UnionInter	OK	19.9	57		1799	5000
+Mathlib.Order.SuccPred.WithBot	OK	7.8	8		927	5000
+Mathlib.Data.Multiset.Range	OK	4.6	10		670	5000
+Mathlib.Order.Shrink	OK	7.4	14		965	5000
+Mathlib.Order.Interval.Set.SuccOrder	OK	5.3	3		636	5000
+Mathlib.CategoryTheory.ObjectProperty.Shift	OK	25.6	11		668	5000
+Mathlib.Order.CompleteLattice.Lemmas	OK	6.9	8		783	5000
+Mathlib.RingTheory.OreLocalization.Basic	OK	101.6	56		3648	5000
+Mathlib.Algebra.Order.Group.Abs	OK	14.5	19		1621	5000
+Mathlib.Data.Finset.Empty	OK	9.9	50		966	5000
+Mathlib.CategoryTheory.ObjectProperty.Small	OK	5.7	6		664	5000
+Mathlib.Order.SuccPred.Archimedean	OK	31.8	14		1188	5000
+Mathlib.Data.Rat.Lemmas	OK	24.7	15		2240	5000
+Mathlib.Order.Closure	OK	30.4	39		1410	5000
+Mathlib.Order.ConditionallyCompletePartialOrder.Indexed	OK	9.3	12		1050	5000
+Mathlib.Algebra.Order.Hom.GroupNorm	OK	33.9	21		1320	5000
+Mathlib.Algebra.Category.Ring.Basic#0-60	OK	63.4	60		2708	5000
+Mathlib.Algebra.Category.Ring.Basic#120-169	OK	80.8	49		3405	5000
+Mathlib.Order.SuccPred.Basic#120-155	OK	13.8	35		1125	5000
+Mathlib.Algebra.Category.Ring.Basic#60-120	OK	91.6	60		3291	5000
+Mathlib.Order.SuccPred.Basic#0-60	OK	36.5	60		2030	5000
+Mathlib.Data.List.NodupEquivFin	OK	6.8	11		814	5000
+Mathlib.Order.SuccPred.Fin	OK	10.5	17		1408	5000
+Mathlib.Order.SuccPred.Basic#60-120	OK	21.1	60		1559	5000
+Mathlib.Algebra.GroupWithZero.Action.Basic	OK	14.2	11		1823	5000
+Mathlib.Data.List.Sort	OK	27.7	28		2463	5000
+Mathlib.CategoryTheory.ComposableArrows.Basic#0-60	OK	52.9	60		3302	5000
+Mathlib.Order.Interval.Set.Limit	OK	6.1	5		766	5000
+Mathlib.CategoryTheory.ComposableArrows.Basic#120-170	OK	53.4	50		3082	5000
+Mathlib.Algebra.CharP.Two	OK	6.0	4		825	5000
+Mathlib.CategoryTheory.ComposableArrows.Basic#60-120	OK	65.3	60		3211	5000
+Mathlib.Algebra.GroupWithZero.Associated#0-60	OK	26.5	60		1713	5000
+Mathlib.Algebra.GroupWithZero.Associated#120-180	OK	24.5	60		1666	5000
+Mathlib.Algebra.GroupWithZero.Associated#180-202	OK	12.3	22		912	5000
+Mathlib.Algebra.GroupWithZero.Associated#60-120	OK	21.4	60		1416	5000
+Mathlib.Algebra.Order.BigOperators.Group.List	OK	20.4	21		2058	5000
+Mathlib.Data.Multiset.Sort	OK	5.8	7		735	5000
+Mathlib.LinearAlgebra.AffineSpace.Slope	OK	15.0	8		1617	5000
+Mathlib.Order.CompleteLattice.Basic#0-60	OK	20.3	60		1497	5000
+Mathlib.Algebra.Order.Group.MinMax	OK	47.9	13		3138	5000
+Mathlib.Order.CompleteLattice.Basic#180-212	OK	16.4	32		1398	5000
+Mathlib.Order.CompleteLattice.Basic#120-180	OK	27.9	60		1812	5000
+Mathlib.Order.CompleteLattice.Basic#60-120	OK	22.9	60		1546	5000
+Mathlib.Order.SuccPred.Limit#60-66	OK	5.0	6		423	5000
+Mathlib.Data.Prod.TProd	OK	19.7	32		1774	5000
+Mathlib.Order.SuccPred.Limit#0-60	OK	36.9	60		2045	5000
+Mathlib.Algebra.CharP.Defs#60-62	OK	3.3	2		379	5000
+Mathlib.AlgebraicTopology.SimplexCategory.Basic	OK	45.0	21		3189	5000
+Mathlib.Algebra.Ring.Opposite#60-104	OK	15.3	44		1316	5000
+Mathlib.Algebra.Ring.Opposite#0-60	OK	36.5	60		2860	5000
+Mathlib.Data.Finset.Order	OK	5.0	5		668	5000
+Mathlib.Algebra.CharP.Defs#0-60	OK	58.3	60		2847	5000
+Mathlib.Order.Int.LeastGreatest	OK	7.7	21		955	5000
+Mathlib.Order.Cofinal	OK	8.5	16		1110	5000
+Mathlib.Algebra.EuclideanDomain.Basic	OK	29.1	29		2367	5000
+Mathlib.GroupTheory.Congruence.Opposite	OK	4.6	6		656	5000
+Mathlib.Algebra.EuclideanDomain.Int	OK	5.0	7		664	5000
+Mathlib.Algebra.Ring.Fin	OK	5.9	6		727	5000
+Mathlib.Algebra.Field.ModEq	OK	8.1	7		850	5000
+Mathlib.Order.SuccPred.InitialSeg	OK	5.3	6		679	5000
+Mathlib.Order.GaloisConnection.Basic#60-79	OK	10.7	19		955	5000
+Mathlib.Order.GaloisConnection.Basic#0-60	OK	27.2	60		2319	5000
+Mathlib.CategoryTheory.Shift.SingleFunctors	OK	88.0	36		3521	5000
+Mathlib.GroupTheory.Congruence.Defs#0-60	OK	40.6	60		2236	5000
+Mathlib.GroupTheory.Congruence.Defs#120-165	OK	19.2	45		1332	5000
+Mathlib.Algebra.Field.Basic	OK	71.4	46		3621	5000
+Mathlib.GroupTheory.Congruence.Defs#60-120	OK	40.5	60		1661	5000
+Mathlib.CategoryTheory.Shift.Quotient	OK	92.1	17		3571	5000
+Mathlib.CategoryTheory.Shift.Basic#0-60	OK	109.1	60		3700	5000
+Mathlib.GroupTheory.GroupAction.DomAct.Basic	OK	9.8	29		1394	5000
+Mathlib.CategoryTheory.Shift.Basic#60-100	OK	153.8	40		3980	5000
+Mathlib.Algebra.Group.Pointwise.Set.Basic#0-60	OK	21.9	60		2017	5000
+Mathlib.Algebra.Group.Pointwise.Set.Basic#120-178	OK	28.3	58		1825	5000
+Mathlib.Algebra.Group.Pointwise.Set.Basic#60-120	OK	22.9	60		1591	5000
+Mathlib.Algebra.Order.SuccPred	OK	33.4	37		1449	5000
+Mathlib.CategoryTheory.Shift.CommShift	OK	220.7	59		4922	5000
+Mathlib.Algebra.Order.GroupWithZero.Basic#0-60	OK	29.4	60		2014	5000
+Mathlib.CategoryTheory.Shift.Induced	OK	197.6	15		4693	5000
+Mathlib.Algebra.Order.GroupWithZero.Basic#240-274	OK	17.4	34		1310	5000
+Mathlib.Algebra.Order.GroupWithZero.Basic#120-180	OK	29.3	60		1671	5000
+Mathlib.Algebra.Order.GroupWithZero.Basic#180-240	OK	27.0	60		1691	5000
+Mathlib.GroupTheory.Congruence.Basic	OK	6.9	4		696	5000
+Mathlib.Data.Set.BooleanAlgebra	OK	8.3	18		898	5000
+Mathlib.Data.Finset.Attach	OK	4.9	6		641	5000
+Mathlib.Algebra.Order.GroupWithZero.Basic#60-120	OK	33.0	60		1722	5000
+Mathlib.Data.Set.Lattice.Disjoint	OK	11.2	16		1251	5000
+Mathlib.CategoryTheory.Limits.Preorder	OK	8.3	6		936	5000
+Mathlib.Algebra.Order.Hom.RingNorm	OK	40.1	26		1371	5000
+Mathlib.Order.UpperLower.CompleteLattice	OK	11.9	27		1154	5000
+Mathlib.Order.UpperLower.Closure	OK	10.2	11		1047	5000
+Mathlib.Algebra.Order.GroupWithZero.Bounds	OK	8.1	6		840	5000
+Mathlib.Data.Finset.Dedup	OK	9.4	34		812	5000
+Mathlib.Order.CompleteBooleanAlgebra#180-202	OK	16.8	22		1382	5000
+Mathlib.Order.CompleteBooleanAlgebra#0-60	OK	49.8	60		1471	5000
+Mathlib.Order.CompleteBooleanAlgebra#120-180	OK	51.5	60		1659	5000
+Mathlib.Data.Set.Lattice.Indexed#60-100	OK	11.4	40		720	5000
+Mathlib.Data.Set.Lattice.Indexed#0-60	OK	17.8	60		1321	5000
+Mathlib.Order.CompleteBooleanAlgebra#60-120	OK	44.2	60		1440	5000
+Mathlib.Data.Set.Lattice.Order	OK	7.5	5		777	5000
+Mathlib.Data.Set.Pairwise.Lattice	OK	7.1	3		757	5000
+Mathlib.Algebra.Ring.Associated	OK	5.4	3		626	5000
+Mathlib.Data.Set.UnionLift	OK	22.1	16		1459	5000
+Mathlib.GroupTheory.Congruence.Hom	OK	24.2	31		1362	5000
+Mathlib.Data.Set.Semiring	OK	12.0	23		958	5000
+Mathlib.Data.Set.Subset	OK	4.5	3		596	5000
+Mathlib.Data.Set.Lattice.Bounded#60-93	OK	11.2	33		641	5000
+Mathlib.Data.Set.Lattice.Bounded#0-60	OK	23.4	60		1297	5000
+Mathlib.Algebra.Module.Opposite	OK	12.0	8		1224	5000
+Mathlib.Data.Multiset.Filter	OK	27.7	51		2067	5000
+Mathlib.Data.Nat.ModEq#60-70	OK	8.3	10		608	5000
+Mathlib.Data.Nat.ModEq#0-60	OK	23.1	60		2063	5000
+Mathlib.Order.CompleteLattice.Chain	OK	33.4	21		1248	5000
+Mathlib.Data.Int.Associated	OK	6.6	1		666	5000
+Mathlib.Order.Interval.Set.Disjoint	OK	16.1	18		1657	5000
+Mathlib.Data.Multiset.FinsetOps	OK	12.9	41		1192	5000
+Mathlib.Algebra.Order.BigOperators.GroupWithZero.List	OK	14.6	11		1310	5000
+Mathlib.Data.Nat.Pairing	OK	12.3	14		1094	5000
+Mathlib.Order.Zorn	OK	22.1	17		1372	5000
+Mathlib.Order.SetAccumulate	OK	6.8	11		721	5000
+Mathlib.Order.Copy	OK	14.6	18		1384	5000
+Mathlib.Data.Set.Lattice.Image	OK	32.2	59		2294	5000
+Mathlib.CategoryTheory.EssentiallySmall#60-61	OK	4.2	1		379	5000
+Mathlib.Algebra.Ring.Action.Group	OK	22.4	14		1921	5000
+Mathlib.Order.Interval.Set.OrdConnectedComponent	OK	33.6	36		2122	5000
+Mathlib.Algebra.Order.Group.Multiset	OK	15.5	25		1374	5000
+Mathlib.Algebra.Ring.Action.End	OK	13.6	11		1369	5000
+Mathlib.CategoryTheory.EssentiallySmall#0-60	OK	65.5	60		2942	5000
+Mathlib.Algebra.GCDMonoid.Basic#0-60	OK	52.6	60		2700	5000
+Mathlib.Algebra.GCDMonoid.Basic#240-251	OK	9.2	11		731	5000
+Mathlib.Algebra.GCDMonoid.Basic#180-240	OK	49.4	60		2542	5000
+Mathlib.Algebra.GCDMonoid.Basic#120-180	OK	74.8	60		2857	5000
+Mathlib.Algebra.Order.Ring.Unbundled.Basic	OK	42.3	55		2726	5000
+Mathlib.Algebra.GCDMonoid.Basic#60-120	OK	63.4	60		2212	5000
+Mathlib.SetTheory.Cardinal.SchroederBernstein	OK	25.0	19		2330	5000
+Mathlib.Order.Hom.CompleteLattice	OK	56.6	55		2327	5000
+Mathlib.Algebra.Ring.Action.Subobjects	OK	5.9	6		823	5000
+Mathlib.Tactic.LinearCombination.Lemmas	OK	6.9	16		931	5000
+Mathlib.CategoryTheory.Limits.Shapes.IsTerminal#60-102	OK	35.7	42		2087	5000
+Mathlib.Data.Rat.Encodable	OK	5.2	8		670	5000
+Mathlib.Algebra.Order.Ring.Defs	OK	32.6	27		1762	5000
+Mathlib.Computability.Primrec.Basic	OK	23.6	15		664	5000
+Mathlib.CategoryTheory.Limits.Shapes.IsTerminal#0-60	OK	81.4	60		3402	5000
+Mathlib.Order.CompleteLatticeIntervals	OK	21.3	30		2040	5000
+Mathlib.Order.Interval.Set.Monotone	OK	6.1	6		771	5000
+Mathlib.Order.ConditionallyCompleteLattice.Basic#120-141	OK	17.0	21		1269	5000
+Mathlib.Algebra.Order.GroupWithZero.Submonoid	OK	4.2	3		622	5000
+Mathlib.Order.ConditionallyCompleteLattice.Basic#60-120	OK	27.1	60		1645	5000
+Mathlib.Order.ConditionallyCompleteLattice.Basic#0-60	OK	37.9	60		2768	5000
+Mathlib.Logic.Encodable.Lattice	OK	8.6	8		1116	5000
+Mathlib.Algebra.Order.Nonneg.Lattice	OK	21.0	38		2043	5000
+Mathlib.Algebra.Ring.Prod#60-82	OK	15.4	22		1305	5000
+Mathlib.Data.Multiset.Sum	OK	8.1	13		961	5000
+Mathlib.Order.ConditionallyCompleteLattice.Indexed	OK	40.7	58		2848	5000
+Mathlib.Algebra.Ring.Prod#0-60	OK	32.2	60		2456	5000
+Mathlib.Data.Finset.Erase	OK	6.3	12		847	5000
+Mathlib.Logic.Encodable.Basic#60-99	OK	11.6	39		1018	5000
+Mathlib.Order.SuccPred.CompleteLinearOrder	OK	6.2	5		761	5000
+Mathlib.Algebra.CharP.Invertible	OK	9.2	13		1079	5000
+Mathlib.Algebra.Group.Pointwise.Set.ListOfFn	OK	11.2	10		1396	5000
+Mathlib.Logic.Encodable.Basic#0-60	OK	34.9	60		1583	5000
+Mathlib.GroupTheory.Perm.Basic	OK	4.2	1		595	5000
+Mathlib.Tactic.CancelDenoms.Core	OK	14.1	8		1751	5000
+Mathlib.Data.Finset.Filter	OK	12.8	37		1062	5000
+Mathlib.Algebra.Order.Interval.Set.Group	OK	10.8	5		1327	5000
+Mathlib.Basic.Countable.Basic	OK	6.5	14		723	5000
+Mathlib.Order.TransfiniteIteration	OK	16.0	12		1773	5000
+Mathlib.Order.IsNormal	OK	32.6	19		1649	5000
+Mathlib.Algebra.Order.Positive.Ring	OK	9.0	16		1096	5000
+Mathlib.Order.SuccPred.Int	OK	4.7	9		638	5000
+Mathlib.Algebra.Order.GroupWithZero.OrderIso	OK	6.7	6		784	5000
+Mathlib.Data.Finset.Lattice.Basic#60-63	OK	3.6	3		344	5000
+Mathlib.Data.Fintype.Defs	OK	33.0	49		1502	5000
+Mathlib.Data.Finset.Lattice.Basic#0-60	OK	14.8	60		1083	5000
+Mathlib.Algebra.Ring.Pi#0-60	OK	19.7	60		1453	5000
+Mathlib.Algebra.Order.Ring.InjSurj	OK	8.9	3		1084	5000
+Mathlib.Algebra.Order.Monoid.Multiset	OK	4.5	2		619	5000
+Mathlib.Algebra.Ring.Pi#60-96	OK	21.9	36		1556	5000
+Mathlib.AlgebraicTopology.SimplicialSet.Basic	OK	3.9	2		612	5000
+Mathlib.Algebra.BigOperators.Group.Multiset.Defs	OK	10.3	24		1134	5000
+Mathlib.Data.Finset.Disjoint	OK	11.4	41		1186	5000
+Mathlib.Data.Finset.Lattice.Lemmas	OK	12.1	24		1435	5000
+Mathlib.Data.Finset.SDiff	OK	14.6	28		1604	5000
+Mathlib.Algebra.Ring.Subring.Defs#60-113	OK	39.3	53		2119	5000
+Mathlib.Data.Sym.Basic	OK	11.2	43		1293	5000
+Mathlib.CategoryTheory.Limits.Shapes.Preorder.Fin	OK	4.7	2		663	5000
+Mathlib.Algebra.Ring.Subring.Defs#0-60	OK	71.2	60		3267	5000
+Mathlib.Order.Filter.AtTopBot.Defs	OK	12.0	28		1150	5000
+Mathlib.Data.Finset.Insert#60-96	OK	14.7	36		1169	5000
+Mathlib.AlgebraicTopology.SimplicialObject.Basic	OK	108.1	39		3733	5000
+Mathlib.Data.Finset.Insert#0-60	OK	27.4	60		2175	5000
+Mathlib.Algebra.Order.SuccPred.WithBot	OK	6.7	4		745	5000
+Mathlib.Order.ZornAtoms	OK	6.9	2		776	5000
+Mathlib.Order.Atoms#120-158	OK	26.1	38		1598	5000
+Mathlib.Order.Atoms#0-60	OK	48.6	60		2058	5000
+Mathlib.Topology.Defs.Sequences	OK	24.1	13		665	5000
+Mathlib.Order.Atoms#60-120	OK	48.0	60		1739	5000
+Mathlib.Algebra.Ring.Int.Parity	OK	102.5	23		3981	5000
+Mathlib.Order.Filter.Basic#0-60	OK	17.1	60		1297	5000
+Mathlib.Data.Finset.Range	OK	53.0	44		3295	5000
+Mathlib.Order.Filter.Basic#180-240	OK	12.9	60		1203	5000
+Mathlib.Order.Filter.Basic#120-180	OK	31.1	60		1234	5000
+Mathlib.Order.Filter.Basic#240-300	OK	18.2	60		1500	5000
+Mathlib.Order.Filter.Basic#300-325	OK	9.4	25		854	5000
+Mathlib.CategoryTheory.ShrinkYoneda	OK	89.3	27		3795	5000
+Mathlib.CategoryTheory.Subfunctor.Equalizer	OK	7.9	2		1139	5000
+Mathlib.Order.Filter.Basic#60-120	OK	16.3	60		1434	5000
+Mathlib.Algebra.Field.Opposite	OK	9.8	28		994	5000
+Mathlib.CategoryTheory.Subfunctor.Basic	OK	65.5	53		3268	5000
+Mathlib.Algebra.Category.Grp.ForgetCorepresentable	OK	13.1	7		1711	5000
+Mathlib.Order.Filter.Ker	OK	4.9	8		664	5000
+Mathlib.Data.Fintype.OfMap	OK	5.5	17		697	5000
+Mathlib.Algebra.Order.Group.Action	OK	6.3	6		768	5000
+Mathlib.Algebra.Ring.Parity#60-96	OK	99.6	36		3738	5000
+Mathlib.Data.Finset.Option	OK	10.1	12		1228	5000
+Mathlib.Algebra.Ring.Parity#0-60	OK	114.9	60		4148	5000
+Mathlib.Algebra.Group.Subsemigroup.Basic	OK	14.3	59		1418	5000
+Mathlib.CategoryTheory.Limits.Shapes.Preorder.PrincipalSeg	OK	8.7	3		1047	5000
+Mathlib.Order.ConditionallyCompleteLattice.Group	OK	5.9	4		676	5000
+Mathlib.Data.Int.ModEq	OK	13.5	38		1597	5000
+Mathlib.Data.Finset.Update	OK	19.3	7		1870	5000
+Mathlib.Order.Filter.Map#120-165	OK	17.6	45		1314	5000
+Mathlib.Order.SuccPred.Nat	OK	5.5	15		712	5000
+Mathlib.Order.Filter.Map#0-60	OK	24.8	60		2212	5000
+Mathlib.Data.Fintype.Inv	OK	6.3	15		714	5000
+Mathlib.Order.Filter.Map#60-120	OK	27.1	60		1696	5000
+Mathlib.CategoryTheory.Comma.Over.OverClass	OK	24.1	11		643	5000
+Mathlib.GroupTheory.Perm.List	OK	40.2	26		2760	5000
+Mathlib.Order.Int.ConditionallyCompleteOrder	OK	8.7	14		982	5000
+Mathlib.Algebra.Group.Nat.Range	OK	8.0	6		1090	5000
+Mathlib.Algebra.Group.Subsemigroup.Operations	OK	15.9	34		1508	5000
+Mathlib.CategoryTheory.Comma.StructuredArrow.Basic#0-60	OK	85.1	60		3744	5000
+Mathlib.RingTheory.Congruence.Defs#120-121	OK	3.9	1		383	5000
+Mathlib.RingTheory.Congruence.Defs#0-60	OK	51.1	60		2218	5000
+Mathlib.RingTheory.Congruence.Defs#60-120	OK	34.8	60		1873	5000
+Mathlib.Data.Finset.Image#0-60	OK	27.5	60		2070	5000
+Mathlib.Data.Finset.Image#120-155	OK	32.2	35		1789	5000
+Mathlib.Algebra.NoZeroSMulDivisors.Defs	OK	24.6	7		824	5000
+Mathlib.Data.Finset.Image#60-120	OK	57.1	60		2905	5000
+Mathlib.CategoryTheory.Comma.Over.Basic#60-99	OK	79.9	39		3253	5000
+Mathlib.CategoryTheory.Comma.StructuredArrow.Basic#60-117	OK	274.7	57		4795	5000
+Mathlib.Data.List.Prime	OK	13.3	6		1425	5000
+Mathlib.Tactic.Positivity.Basic	OK	6.5	7		689	5000
+Mathlib.Algebra.NoZeroSMulDivisors.Basic	OK	4.8	1		637	5000
+Mathlib.CategoryTheory.Comma.Over.Basic#0-60	OK	132.3	60		4128	5000
+Mathlib.Data.Finset.BooleanAlgebra	OK	12.9	41		1197	5000
+Mathlib.Algebra.Module.Torsion.Free	OK	43.5	34		2009	5000
+Mathlib.Data.Finset.Fold	OK	21.5	20		1875	5000
+Mathlib.Data.Finset.Basic#60-84	OK	15.9	24		1288	5000
+Mathlib.Data.Finset.Piecewise	OK	12.0	21		1326	5000
+Mathlib.Algebra.CharP.Subring	OK	12.9	3		1328	5000
+Mathlib.Data.Fintype.Sets	OK	12.4	38		954	5000
+Mathlib.Algebra.Module.Pi	OK	11.5	8		1543	5000
+Mathlib.Data.Finset.Basic#0-60	OK	57.1	60		3182	5000
+Mathlib.Order.Filter.Bases.Basic#180-194	OK	11.3	14		1212	5000
+Mathlib.Order.Filter.Bases.Basic#120-180	OK	29.1	60		1854	5000
+Mathlib.Order.Filter.Bases.Basic#0-60	OK	40.9	60		1985	5000
+Mathlib.Algebra.GCDMonoid.Nat	OK	20.9	29		2170	5000
+Mathlib.Order.Filter.Bases.Basic#60-120	OK	40.7	60		1838	5000
+Mathlib.Algebra.Order.Group.Indicator	OK	8.0	14		990	5000
+Mathlib.Algebra.Order.Archimedean.Defs	OK	32.5	24		1722	5000
+Mathlib.Algebra.Module.Congruence.Defs	OK	41.0	41		2277	5000
+Mathlib.Algebra.Order.GroupWithZero.Canonical#120-153	OK	19.0	33		1554	5000
+Mathlib.Algebra.Order.GroupWithZero.Canonical#0-60	OK	44.4	60		2590	5000
+Mathlib.Data.Nat.Count	OK	11.7	5		1610	5000
+Mathlib.GroupTheory.GroupAction.Pointwise	OK	8.4	8		1087	5000
+Mathlib.Algebra.Module.Torsion.Field	OK	4.8	1		649	5000
+Mathlib.LinearAlgebra.Matrix.Symmetric	OK	4.1	6		613	5000
+Mathlib.Algebra.Order.GroupWithZero.Canonical#60-120	OK	43.2	60		2250	5000
+Mathlib.Order.Filter.Extr	OK	9.1	30		895	5000
+Mathlib.Algebra.Group.Submonoid.Basic#0-60	OK	22.1	60		1934	5000
+Mathlib.Algebra.Group.Submonoid.Basic#60-92	OK	17.0	32		1084	5000
+Mathlib.Data.Finset.Fin	OK	7.5	9		790	5000
+Mathlib.Data.Nat.Choose.Bounds	OK	15.9	7		1835	5000
+Mathlib.Algebra.Order.Nonneg.Basic	OK	34.3	53		2453	5000
+Mathlib.LinearAlgebra.Matrix.Defs#120-131	OK	6.2	11		556	5000
+Mathlib.LinearAlgebra.Matrix.Defs#0-60	OK	20.7	60		2128	5000
+Mathlib.Algebra.Order.GroupWithZero.WithZero	OK	18.6	11		2009	5000
+Mathlib.LinearAlgebra.Matrix.Defs#60-120	OK	25.2	60		1605	5000
+Mathlib.Algebra.Ring.AddAut	OK	9.1	5		1145	5000
+Mathlib.Algebra.Order.BigOperators.GroupWithZero.Multiset	OK	9.4	7		1140	5000
+Mathlib.Algebra.Order.Ring.Nat	OK	5.6	3		636	5000
+Mathlib.Data.PNat.Prime	OK	4.5	2		637	5000
+Mathlib.Data.Fintype.Basic	OK	11.2	29		1249	5000
+Mathlib.Dynamics.PeriodicPts.Defs#60-85	OK	14.2	25		889	5000
+Mathlib.CategoryTheory.SmallObject.WellOrderInductionData	OK	265.9	49		4911	5000
+Mathlib.Algebra.Group.Pointwise.Set.Lattice	OK	6.6	15		743	5000
+Mathlib.Dynamics.PeriodicPts.Defs#0-60	OK	28.3	60		2415	5000
+Mathlib.Algebra.Order.Field.Pointwise	OK	6.0	1		670	5000
+Mathlib.Algebra.Order.Group.Pointwise.Bounds	OK	6.8	5		753	5000
+Mathlib.LinearAlgebra.Matrix.CharP	OK	4.4	1		615	5000
+Mathlib.GroupTheory.GroupAction.Transitive	OK	6.3	4		692	5000
+Mathlib.Algebra.Order.Module.Basic	OK	10.1	4		961	5000
+Mathlib.Algebra.Field.Subfield.Defs#60-87	OK	70.2	27		2320	5000
+Mathlib.Algebra.Field.Subfield.Defs#0-60	OK	80.8	60		3254	5000
+Mathlib.Algebra.Order.Hom.MonoidWithZero	OK	78.2	18		3093	5000
+Mathlib.CategoryTheory.WithTerminal.Basic#0-60	OK	127.5	60		4072	5000
+Mathlib.Data.Matrix.Diagonal#0-60	OK	22.5	60		2200	5000
+Mathlib.Data.Matrix.Diagonal#60-75	OK	8.5	15		695	5000
+Mathlib.Order.Filter.EventuallyConst	OK	4.4	10		623	5000
+Mathlib.Order.Filter.Subsingleton	OK	6.4	12		676	5000
+Mathlib.CategoryTheory.WithTerminal.Basic#60-120	OK	169.9	60		4671	5000
+Mathlib.GroupTheory.GroupAction.Defs#0-60	OK	22.8	60		1682	5000
+Mathlib.Algebra.Order.Hom.TypeTags	OK	16.7	6		1419	5000
+Mathlib.GroupTheory.GroupAction.Defs#60-94	OK	20.0	34		1527	5000
+Mathlib.Order.Filter.Ultrafilter.Defs#60-61	OK	2.9	1		329	5000
+Mathlib.Order.Filter.Ultrafilter.Defs#0-60	OK	33.8	60		1808	5000
+Mathlib.Algebra.Group.Submonoid.MulOpposite	OK	8.5	12		1177	5000
+Mathlib.Topology.Defs.Ultrafilter	OK	3.6	2		579	5000
+Mathlib.Data.PNat.Basic	OK	6.9	12		836	5000
+Mathlib.Algebra.Order.Ring.Int	OK	51.1	13		3239	5000
+Mathlib.Data.Nat.Prime.Pow	OK	4.7	2		625	5000
+Mathlib.Algebra.Ring.Submonoid.Basic	OK	6.4	2		704	5000
+Mathlib.Algebra.Order.Archimedean.Submonoid	OK	4.8	2		660	5000
+Mathlib.Data.Nat.Prime.Int	OK	8.2	6		1030	5000
+Mathlib.CategoryTheory.ConcreteCategory.Elementwise	OK	7.5	3		902	5000
+Mathlib.Data.Nat.Prime.Basic	OK	18.6	45		1969	5000
+Mathlib.Algebra.Order.BigOperators.Group.Multiset	OK	12.3	18		1028	5000
+Mathlib.CategoryTheory.Limits.Unit	OK	11.0	13		1411	5000
+Mathlib.CategoryTheory.ObjectProperty.LimitsOfShape	OK	27.7	13		750	5000
+Mathlib.CategoryTheory.Abelian.Monomorphisms	OK	3.7	1		582	5000
+Mathlib.Data.Nat.Prime.Factorial	OK	5.7	4		681	5000
+Mathlib.CategoryTheory.MorphismProperty.IsSmall	OK	27.1	5		1021	5000
+Mathlib.CategoryTheory.MorphismProperty.Factorization	OK	32.0	30		1187	5000
+Mathlib.GroupTheory.Submonoid.Inverses	OK	23.8	31		2019	5000
+Mathlib.CategoryTheory.MorphismProperty.IsInvertedBy	OK	11.2	15		1400	5000
+Mathlib.Data.Fintype.Card#60-85	OK	8.2	25		546	5000
+Mathlib.CategoryTheory.Limits.Preserves.Opposites	OK	7.8	2		1082	5000
+Mathlib.Data.Fintype.Card#0-60	OK	17.8	60		1499	5000
+Mathlib.Algebra.BigOperators.Group.Multiset.Basic	OK	26.2	38		2408	5000
+Mathlib.CategoryTheory.MorphismProperty.Composition	OK	46.6	49		1997	5000
+Mathlib.CategoryTheory.MorphismProperty.Retract	OK	31.4	18		1528	5000
+Mathlib.Data.Nat.Choose.Dvd	OK	5.0	3		623	5000
+Mathlib.CategoryTheory.Limits.Preserves.Limits	OK	19.5	9		2059	5000
+Mathlib.Data.Fintype.Parity	OK	4.6	1		592	5000
+Mathlib.CategoryTheory.Limits.Types.Limits	OK	51.9	34		2941	5000
+Mathlib.Data.Finset.Card#120-142	OK	23.8	22		1620	5000
+Mathlib.Data.Finset.Card#0-60	OK	191.2	60		4737	5000
+Mathlib.Data.Finset.Card#60-120	OK	185.3	60		4523	5000
+Mathlib.CategoryTheory.WithTerminal.Basic#120-142	OK	683.6	22		5039	5000
+Mathlib.CategoryTheory.MorphismProperty.Basic#120-122	OK	5.1	2		499	5000
+Mathlib.CategoryTheory.MorphismProperty.Basic#0-60	OK	64.8	60		3116	5000
+Mathlib.CategoryTheory.Limits.HasLimits#0-60	OK	51.7	60		2758	5000
+Mathlib.CategoryTheory.MorphismProperty.Basic#60-120	OK	67.8	60		2996	5000
+Mathlib.NumberTheory.PrimeCounting	OK	3.9	4		610	5000
+Mathlib.Data.List.Pi	OK	4.4	6		649	5000
+Mathlib.Data.Finset.CastCard	OK	3.9	1		617	5000
+Mathlib.CategoryTheory.Limits.HasLimits#120-178	OK	81.8	58		3543	5000
+Mathlib.CategoryTheory.Limits.HasLimits#60-120	OK	65.7	60		2852	5000
+Mathlib.CategoryTheory.Limits.Types.Colimits	OK	47.2	34		2929	5000
+Mathlib.Algebra.Module.Basic	OK	19.2	12		2067	5000
+Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape	OK	28.2	15		1239	5000
+Mathlib.Data.Multiset.Pi	OK	23.9	23		2131	5000
+Mathlib.CategoryTheory.Limits.Shapes.Terminal	OK	18.5	34		1912	5000
+Mathlib.Algebra.Order.Group.Pointwise.CompleteLattice	OK	4.8	1		670	5000
+Mathlib.Data.Finset.NatAntidiagonal	OK	6.2	5		753	5000
+Mathlib.CategoryTheory.Limits.Types.Equalizers	OK	13.4	5		1579	5000
+Mathlib.Data.Fintype.Pigeonhole	OK	5.7	4		679	5000
+Mathlib.Data.Multiset.Bind	OK	35.6	58		2489	5000
+Mathlib.CategoryTheory.Adjunction.FullyFaithful	OK	25.7	25		2295	5000
+Mathlib.Data.Set.Finite.Range	OK	5.2	5		689	5000
+Mathlib.Algebra.Group.Action.Pointwise.Set.Basic	OK	21.7	47		2268	5000
+Mathlib.Basic.Finite.Set	OK	3.2	1		581	5000
+Mathlib.Algebra.Ring.Action.Submonoid	OK	5.4	5		735	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal	OK	8.9	17		1265	5000
+Mathlib.Algebra.Order.Antidiag.Prod	OK	34.0	22		1932	5000
+Mathlib.CategoryTheory.Limits.Preserves.Basic#120-122	OK	4.5	2		482	5000
+Mathlib.CategoryTheory.Limits.Shapes.StrictInitial	OK	62.2	13		2139	5000
+Mathlib.CategoryTheory.Limits.Preserves.Basic#0-60	OK	63.8	60		2579	5000
+Mathlib.Data.Fintype.EquivFin#0-60	OK	18.2	60		1790	5000
+Mathlib.Data.Fintype.EquivFin#60-97	OK	7.8	37		550	5000
+Mathlib.Algebra.Order.Ring.Rat	OK	4.4	2		665	5000
+Mathlib.CategoryTheory.Limits.Preserves.Ulift	OK	24.2	9		2255	5000
+Mathlib.CategoryTheory.Localization.Bousfield	OK	13.2	8		1409	5000
+Mathlib.Algebra.Group.TypeTags.Finite	OK	4.9	6		617	5000
+Mathlib.Order.Interval.Set.Infinite	OK	4.6	5		609	5000
+Mathlib.Topology.VectorBundle.Basic	OK	4.4	1		624	5000
+Mathlib.Data.Fintype.Option	OK	8.5	9		1014	5000
+Mathlib.Algebra.CharP.Pi	OK	4.3	4		641	5000
+Mathlib.Logic.Equiv.Fintype	OK	20.3	25		2097	5000
+Mathlib.CategoryTheory.Limits.Preserves.Basic#60-120	OK	125.5	60		3861	5000
+Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryFan#60-77	OK	20.6	17		1385	5000
+Mathlib.Logic.Equiv.List	OK	10.0	22		1218	5000
+Mathlib.CategoryTheory.Limits.Types.Coproducts	OK	17.5	13		1951	5000
+Mathlib.Algebra.Notation.FiniteSupport	OK	3.3	1		588	5000
+Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryFan#0-60	OK	61.5	60		3281	5000
+Mathlib.CategoryTheory.Localization.HasLocalization	OK	21.9	12		672	5000
+Mathlib.CategoryTheory.Localization.Opposite	OK	13.6	6		1461	5000
+Mathlib.CategoryTheory.Localization.Equivalence	OK	12.4	3		1888	5000
+Mathlib.Algebra.Ring.Action.Invariant	OK	55.8	20		2639	5000
+Mathlib.CategoryTheory.Limits.Shapes.WidePullbacks#0-60	OK	112.6	60		3738	5000
+Mathlib.Data.Set.Finite.Basic#0-60	OK	12.2	60		1010	5000
+Mathlib.Data.Set.Finite.Basic#120-149	OK	14.1	29		1189	5000
+Mathlib.Data.Set.Finite.Basic#60-120	OK	13.7	60		1000	5000
+Mathlib.CategoryTheory.Limits.Shapes.WidePullbacks#60-116	OK	169.7	56		4453	5000
+Mathlib.Tactic.Bound	OK	4.0	2		616	5000
+Mathlib.CategoryTheory.Limits.Shapes.Pullback.Cospan	OK	106.6	44		3658	5000
+Mathlib.CategoryTheory.Adjunction.Reflective	OK	37.5	19		1955	5000
+Mathlib.Order.Preorder.Finite	OK	14.8	18		1324	5000
+Mathlib.RingTheory.Invariant.Defs	OK	22.6	4		672	5000
+Mathlib.CategoryTheory.Localization.Predicate#60-65	OK	11.5	5		1309	5000
+Mathlib.Data.Nat.Cast.Order.Ring	OK	11.9	23		1524	5000
+Mathlib.CategoryTheory.Localization.LocalizerMorphism	OK	38.7	24		2228	5000
+Mathlib.Algebra.Module.LinearMap.DivisionRing	OK	7.0	3		944	5000
+Mathlib.Tactic.Linarith.Lemmas	OK	12.6	20		1481	5000
+Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone#60-87	OK	23.6	27		1731	5000
+Mathlib.CategoryTheory.Localization.Predicate#0-60	OK	85.9	60		3474	5000
+Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone#0-60	OK	84.2	60		3526	5000
+Mathlib.CategoryTheory.Localization.Composition	OK	19.7	7		2423	5000
+Mathlib.CategoryTheory.Localization.Construction#0-60	OK	93.1	60		3559	5000
+Mathlib.CategoryTheory.Localization.Construction#60-72	OK	95.7	12		3656	5000
+Mathlib.CategoryTheory.Limits.Shapes.Equalizers#0-60	OK	67.6	60		3239	5000
+Mathlib.CategoryTheory.Limits.Shapes.Equalizers#180-219	OK	31.9	39		2158	5000
+Mathlib.CategoryTheory.Limits.Shapes.Equalizers#120-180	OK	52.5	60		2670	5000
+Mathlib.Algebra.Algebra.Defs#60-80	OK	16.6	20		1342	5000
+Mathlib.Algebra.Order.Invertible	OK	5.9	6		672	5000
+Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso	OK	16.6	15		1895	5000
+Mathlib.Order.Preorder.Finsupp	OK	7.3	22		946	5000
+Mathlib.Algebra.Algebra.Defs#0-60	OK	56.9	60		2885	5000
+Mathlib.CategoryTheory.Limits.Shapes.Equalizers#60-120	OK	81.2	60		3250	5000
+Mathlib.Algebra.Module.LinearMap.Defs#180-195	OK	23.6	15		1787	5000
+Mathlib.Algebra.Module.LinearMap.Defs#120-180	OK	74.6	60		3468	5000
+Mathlib.Algebra.Module.LinearMap.Prod	OK	5.9	2		755	5000
+Mathlib.Algebra.Module.LinearMap.Defs#0-60	OK	90.9	60		3560	5000
+Mathlib.Data.Finsupp.Indicator	OK	10.7	12		1316	5000
+Mathlib.Algebra.Module.Hom	OK	19.0	14		2002	5000
+Mathlib.Data.Finsupp.Fintype	OK	3.6	1		585	5000
+Mathlib.Algebra.CharZero.Infinite	OK	3.3	1		576	5000
+Mathlib.Data.Finset.Sum	OK	16.8	28		1770	5000
+Mathlib.CategoryTheory.Localization.HomEquiv	OK	56.6	19		3295	5000
+Mathlib.Algebra.Module.LinearMap.Defs#60-120	OK	106.6	60		3778	5000
+Mathlib.CategoryTheory.Comma.LocallySmall	OK	10.4	2		1521	5000
+Mathlib.Data.Finsupp.Fin	OK	6.4	8		811	5000
+Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback#60-88	OK	38.2	28		2063	5000
+Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback#0-60	OK	50.7	60		3074	5000
+Mathlib.CategoryTheory.Comma.StructuredArrow.Small	OK	7.6	7		875	5000
+Mathlib.Algebra.Order.Ring.Cast	OK	12.7	22		1706	5000
+Mathlib.Algebra.Group.Submonoid.Pointwise	OK	18.3	23		1849	5000
+Mathlib.Algebra.Algebra.Field	OK	5.0	1		668	5000
+Mathlib.CategoryTheory.Limits.Types.Pushouts	OK	3.3	1		590	5000
+Mathlib.Algebra.Order.Nonneg.Module	OK	12.6	9		1687	5000
+Mathlib.CategoryTheory.Monad.Adjunction	OK	48.8	27		2169	5000
+Mathlib.Tactic.FieldSimp.Lemmas#60-64	OK	19.6	4		1348	5000
+Mathlib.CategoryTheory.Limits.EssentiallySmall	OK	3.9	1		610	5000
+Mathlib.GroupTheory.DedekindFinite	OK	4.3	2		619	5000
+Mathlib.Data.Fintype.Quotient	OK	31.5	25		2214	5000
+Mathlib.Data.Multiset.Antidiagonal	OK	11.5	11		1182	5000
+Mathlib.Data.Nat.Factors	OK	20.3	37		2157	5000
+Mathlib.Logic.Equiv.Multiset	OK	4.4	11		642	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks	OK	51.2	30		3269	5000
+Mathlib.Tactic.FieldSimp.Lemmas#0-60	OK	93.1	60		3841	5000
+Mathlib.Data.Finsupp.Defs#60-116	OK	28.9	56		1769	5000
+Mathlib.Data.Finsupp.Defs#0-60	OK	55.8	60		2985	5000
+Mathlib.CategoryTheory.ObjectProperty.ContainsZero	OK	20.0	8		655	5000
+Mathlib.Data.Finset.Functor	OK	4.0	4		628	5000
+Mathlib.CategoryTheory.Preadditive.Injective.Basic	OK	25.0	26		829	5000
+Mathlib.Tactic.NormNum.Abs	OK	7.6	7		1071	5000
+Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting	OK	82.0	58		3748	5000
+Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects	OK	28.8	51		1480	5000
+Mathlib.CategoryTheory.Limits.Shapes.Products#120-121	OK	4.9	1		522	5000
+Mathlib.CategoryTheory.Localization.SmallHom	OK	125.2	27		4113	5000
+Mathlib.Tactic.Positivity.Core	OK	6.4	6		840	5000
+Mathlib.CategoryTheory.Limits.Shapes.Products#0-60	OK	35.4	60		3072	5000
+Mathlib.GroupTheory.Coset.Defs#60-90	OK	13.6	30		1157	5000
+Mathlib.GroupTheory.Coset.Defs#0-60	OK	29.1	60		2395	5000
+Mathlib.Data.Multiset.Powerset#60-61	OK	3.7	1		382	5000
+Mathlib.Tactic.Algebra.Lemmas	OK	6.1	3		834	5000
+Mathlib.CategoryTheory.Limits.Shapes.Products#60-120	OK	47.9	60		2776	5000
+Mathlib.Data.Multiset.Powerset#0-60	OK	25.9	60		2227	5000
+Mathlib.Data.Finsupp.Single#60-83	OK	13.3	23		1094	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products	OK	15.5	12		2017	5000
+Mathlib.Data.Finsupp.Single#0-60	OK	36.5	60		2755	5000
+Mathlib.CategoryTheory.Limits.Types.Coequalizers	OK	17.3	6		1999	5000
+Mathlib.Algebra.Order.Ring.Opposite	OK	4.3	1		671	5000
+Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms	OK	36.4	39		2097	5000
+Mathlib.CategoryTheory.Localization.CalculusOfFractions.Fractions	OK	73.1	47		3183	5000
+Mathlib.CategoryTheory.Limits.Creates#0-60	OK	54.0	60		2476	5000
+Mathlib.RingTheory.Coprime.Basic#60-65	OK	6.0	5		553	5000
+Mathlib.RingTheory.Coprime.Basic#0-60	OK	37.8	60		2556	5000
+Mathlib.Algebra.CharP.Basic	OK	10.3	16		1390	5000
+Mathlib.Algebra.Order.Floor.Defs#60-67	OK	7.9	7		733	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers	OK	19.3	14		2147	5000
+Mathlib.CategoryTheory.Limits.Creates#60-111	OK	79.3	51		3239	5000
+Mathlib.Algebra.Order.Floor.Defs#0-60	OK	41.5	60		2331	5000
+Mathlib.Algebra.GCDMonoid.Multiset	OK	9.0	24		926	5000
+Mathlib.Algebra.Star.MonoidHom	OK	33.8	33		1932	5000
+Mathlib.Algebra.Star.Basic#0-60	OK	39.4	60		2229	5000
+Mathlib.Algebra.Star.Basic#120-163	OK	36.0	43		1470	5000
+Mathlib.Algebra.Pointwise.Stabilizer	OK	5.6	4		704	5000
+Mathlib.Algebra.Star.Basic#60-120	OK	37.3	60		1458	5000
+Mathlib.CategoryTheory.Adjunction.Comma	OK	30.4	14		2492	5000
+Mathlib.Algebra.Star.Prod	OK	7.5	10		1036	5000
+Mathlib.Algebra.Star.StarRingHom	OK	50.9	45		2429	5000
+Mathlib.Data.Finsupp.Pointwise	OK	3.5	3		619	5000
+Mathlib.Data.Finset.Lattice.Fold#0-60	OK	33.8	60		2898	5000
+Mathlib.CategoryTheory.Functor.KanExtension.Basic	OK	63.7	35		3352	5000
+Mathlib.CategoryTheory.Adjunction.Limits	OK	82.9	42		3779	5000
+Mathlib.Data.Finset.Lattice.Fold#120-138	OK	19.0	18		1498	5000
+Mathlib.CategoryTheory.Limits.FullSubcategory	OK	6.9	13		907	5000
+Mathlib.Algebra.Ring.NegOnePow	OK	17.5	14		1896	5000
+Mathlib.Data.Finset.Lattice.Fold#60-120	OK	41.8	60		2488	5000
+Mathlib.Algebra.Order.Floor.Semiring	OK	26.9	47		2239	5000
+Mathlib.Data.Fintype.Sum	OK	9.9	7		1410	5000
+Mathlib.Order.Atoms.Finite	OK	3.0	1		587	5000
+Mathlib.CategoryTheory.Functor.KanExtension.Adjunction	OK	34.3	11		2889	5000
+Mathlib.CategoryTheory.Limits.Shapes.Equivalence	OK	3.3	2		604	5000
+Mathlib.Data.Finset.Max	OK	23.9	59		2328	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero	OK	37.6	26		2210	5000
+Mathlib.Basic.Sign.Defs#60-93	OK	22.6	33		1566	5000
+Mathlib.Basic.Sign.Defs#0-60	OK	60.9	60		2916	5000
+Mathlib.CategoryTheory.Localization.CalculusOfFractions#60-117	OK	92.2	57		3707	5000
+Mathlib.CategoryTheory.Localization.CalculusOfFractions#0-60	OK	138.0	60		4061	5000
+Mathlib.CategoryTheory.Functor.KanExtension.Pointwise	OK	93.8	40		4063	5000
+Mathlib.CategoryTheory.Limits.ColimitLimit	OK	69.8	17		3670	5000
+Mathlib.CategoryTheory.Limits.FunctorCategory.Basic#60-86	OK	51.4	26		2893	5000
+Mathlib.CategoryTheory.Limits.Types.Products	OK	36.1	28		2759	5000
+Mathlib.Data.Finset.Pi	OK	10.8	18		1595	5000
+Mathlib.Data.Int.Log	OK	40.5	30		2750	5000
+Mathlib.Algebra.Order.Ring.Prod	OK	5.7	1		831	5000
+Mathlib.Data.Fintype.Lattice	OK	4.5	3		664	5000
+Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison	OK	6.1	8		856	5000
+Mathlib.Data.Finset.Union	OK	20.7	38		2303	5000
+Mathlib.Algebra.Homology.ShortComplex.Basic#120-126	OK	6.9	6		626	5000
+Mathlib.CategoryTheory.Limits.FunctorCategory.Basic#0-60	OK	126.5	60		4548	5000
+Mathlib.Basic.Finite.Sum	OK	3.1	1		587	5000
+Mathlib.Algebra.Homology.ShortComplex.Basic#0-60	OK	47.5	60		2401	5000
+Mathlib.Algebra.Star.Subsemiring	OK	30.2	14		1854	5000
+Mathlib.Algebra.Homology.ShortComplex.Basic#60-120	OK	57.8	60		3010	5000
+Mathlib.Algebra.Group.Submonoid.Operations#0-60	OK	41.9	60		3236	5000
+Mathlib.CategoryTheory.Functor.KanExtension.Preserves	OK	71.5	25		3434	5000
+Mathlib.Algebra.Group.Submonoid.Operations#180-218	OK	31.4	38		2314	5000
+Mathlib.Algebra.Group.Submonoid.Operations#120-180	OK	56.5	60		3138	5000
+Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts#60-84	OK	17.7	24		1505	5000
+Mathlib.Algebra.Group.Submonoid.Operations#60-120	OK	45.4	60		2847	5000
+Mathlib.CategoryTheory.Limits.Shapes.Connected	OK	3.8	2		625	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts	OK	19.9	11		2177	5000
+Mathlib.Algebra.Order.Nonneg.Floor	OK	5.5	4		760	5000
+Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts#0-60	OK	67.4	60		3519	5000
+Mathlib.CategoryTheory.Limits.Yoneda	OK	35.3	20		2988	5000
+Mathlib.Algebra.Module.Torsion.Pi	OK	3.9	1		638	5000
+Mathlib.Algebra.Ring.SumsOfSquares	OK	29.1	18		1415	5000
+Mathlib.Algebra.Order.BigOperators.Ring.List	OK	6.0	5		826	5000
+Mathlib.Algebra.Order.Ring.Basic	OK	18.0	12		1937	5000
+Mathlib.Order.Filter.AtTopBot.Map	OK	5.9	7		763	5000
+Mathlib.Algebra.Order.Ring.Canonical	OK	11.0	15		1460	5000
+Mathlib.Order.Filter.Tendsto#60-78	OK	5.8	18		534	5000
+Mathlib.Order.Filter.Tendsto#0-60	OK	15.0	60		1619	5000
+Mathlib.Order.Filter.AtTopBot.Tendsto	OK	8.7	21		1239	5000
+Mathlib.Data.NNRat.Defs#0-60	OK	22.1	60		2197	5000
+Mathlib.CategoryTheory.Monad.Products	OK	54.1	28		3149	5000
+Mathlib.Data.NNRat.Defs#60-105	OK	21.1	45		1569	5000
+Mathlib.Order.Filter.Curry	OK	5.4	7		701	5000
+Mathlib.Algebra.Order.Field.Power	OK	7.2	2		950	5000
+Mathlib.Algebra.GroupWithZero.Submonoid.Instances	OK	36.6	37		2604	5000
+Mathlib.Algebra.Order.Ring.Pow	OK	31.0	8		2309	5000
+Mathlib.Data.Finset.Prod	OK	47.4	30		3308	5000
+Mathlib.CategoryTheory.FinCategory.Basic	OK	20.3	13		671	5000
+Mathlib.Data.Set.Pointwise.Support	OK	5.2	2		677	5000
+Mathlib.Algebra.GroupWithZero.Action.Pointwise.Set	OK	9.2	15		1145	5000
+Mathlib.Algebra.Field.Rat	OK	17.8	29		1912	5000
+Mathlib.CategoryTheory.FinCategory.AsType	OK	28.4	21		2409	5000
+Mathlib.CategoryTheory.Limits.ConeCategory	OK	58.3	27		3487	5000
+Mathlib.Algebra.Group.Subgroup.Map#120-138	OK	16.1	18		1477	5000
+Mathlib.CategoryTheory.Limits.Shapes.Opposites.Kernels	OK	31.0	24		2390	5000
+Mathlib.Data.Fintype.Sort	OK	8.1	4		1214	5000
+Mathlib.Algebra.Group.Subgroup.Map#0-60	OK	35.4	60		2811	5000
+Mathlib.Algebra.Group.Subgroup.ZPowers.Basic	OK	17.2	50		1376	5000
+Mathlib.Algebra.Group.Subgroup.Map#60-120	OK	40.5	60		2353	5000
+Mathlib.Algebra.Star.Pi	OK	6.7	12		958	5000
+Mathlib.CategoryTheory.Abelian.Injective.Resolution	OK	3.9	1		625	5000
+Mathlib.Data.Finset.Sort	OK	17.6	32		1994	5000
+Mathlib.CategoryTheory.Abelian.Images	OK	46.4	26		2802	5000
+Mathlib.CategoryTheory.Limits.Connected	OK	7.8	7		1058	5000
+Mathlib.Order.Filter.AtTopBot.CompleteLattice	OK	5.9	4		803	5000
+Mathlib.Algebra.Ring.Action.Pointwise.Set	OK	12.9	6		1468	5000
+Mathlib.Order.Filter.Prod#0-60	OK	39.7	60		3226	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels	OK	53.7	34		3273	5000
+Mathlib.Algebra.Group.Subgroup.Lattice#0-60	OK	20.8	60		1531	5000
+Mathlib.Order.Filter.Prod#60-114	OK	86.2	54		3704	5000
+Mathlib.Algebra.Group.Subgroup.Lattice#120-171	OK	51.7	51		2649	5000
+Mathlib.Algebra.Module.LinearMap.End#120-122	OK	6.7	2		667	5000
+Mathlib.Algebra.Group.Subgroup.Lattice#60-120	OK	50.1	60		2768	5000
+Mathlib.Topology.Basic	OK	13.8	60		1350	5000
+Mathlib.Tactic.NormNum.Ineq	OK	24.0	16		2183	5000
+Mathlib.Data.Finset.Powerset	OK	12.4	21		1507	5000
+Mathlib.Algebra.Module.LinearMap.End#0-60	OK	75.1	60		3723	5000
+Mathlib.CategoryTheory.Limits.Preserves.Shapes.AbelianImages	OK	28.3	15		2447	5000
+Mathlib.Order.Filter.AtTopBot.Basic	OK	19.6	53		2171	5000
+Mathlib.Data.Set.Finite.Lemmas	OK	6.4	7		854	5000
+Mathlib.Algebra.Group.Subgroup.Actions	OK	10.5	21		1434	5000
+Mathlib.Algebra.Module.LinearMap.End#60-120	OK	104.9	60		4001	5000
+Mathlib.CategoryTheory.Limits.Shapes.Kernels#180-196	OK	21.3	16		1647	5000
+Mathlib.CategoryTheory.Limits.Shapes.Kernels#0-60	OK	56.3	60		2969	5000
+Mathlib.Topology.WithTopology	OK	3.3	4		600	5000

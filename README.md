@@ -27,6 +27,9 @@ npm run check:slow   # heavier exports, ~7 min
 
 Lean exports: `tools/export-lean.sh Init Nat.add_comm` (see exports/README.md).
 
+**Want to help make it faster?** See [docs/optimizing.md](docs/optimizing.md): setup, checking
+parts of the proof, A/B timing and profiling, what we know, and open ideas.
+
 ## Progress (2026-11-25)
 
 Lean kernel in TS types modeled on nano-lean (levels, whnf/defeq/infer, inductives with iota/K/structure eta, Nat literals; inductive blocks not yet validated) → `tools/lean2ts.mjs` converts lean4export exports → verified real Lean core and Mathlib lemmas and 30/32 nano-lean fixtures with one patched `tsc` (TypeScript 6.0.3) → built the riemann-hypothesis proof locally (59,828 modules, 11.4 h), ranked its 1.41M constants by dependency closure, and checked the 9,307 smallest as incremental `tsc -b` projects (`tools/batch.mjs`, persistent `tools/ExportServer.lean`) → replaced the single-session exporter with a resumable per-module one (`tools/ModExport.lean`, 77 GB in ~45 min) and a compact deterministic TS format (`tools/modts.mjs` v2: 64,290 files, 23.6 GB, 4.89 GB compressed) → switched to the new 806-file edition of the proof (git submodule `lean/riemann-hypothesis`): built locally in 74 min, 222,119 constants, whole closure committed as TypeScript in `proof/` (5,394 files, 1.43 GB, ~0.30 GB compressed).
