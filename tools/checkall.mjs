@@ -29,6 +29,8 @@ const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] :
 const PROOF = resolve(args[0]);
 const JOBS = Number(opt("--jobs", 5)), TIMEOUT = Number(opt("--timeout", 7200)), HEAP = opt("--heap", "8000");
 const CHUNK = Number(opt("--chunk", 120));
+// --light-chunk K --light-mb M: ranges an earlier kernel measured below M MB get units of K.
+const LIGHT_CHUNK = Number(opt("--light-chunk", 0)), LIGHT_MB = Number(opt("--light-mb", 2500));
 // Single declarations get a longer timeout (they cannot be split further).
 const SINGLE_TIMEOUT = Number(opt("--single-timeout", 4 * Number(opt("--timeout", 7200))));
 const RETRY_SINGLES = args.includes("--retry-singles");
@@ -137,6 +139,12 @@ for (const x of Object.keys(m)) {
     for (let a = g.a; a < g.b;) {
       // largest allowed size here: CHUNK, halved below any failed range containing a
       let size = CHUNK;
+      // Light there (every earlier measurement of [a, a + LIGHT_CHUNK) below LIGHT_MB): a
+      // larger unit, fewer environment loads (each a few seconds of a Mathlib unit).
+      if (LIGHT_CHUNK > CHUNK) {
+        const rows = (prior.rows.get(x) ?? []).filter((r) => r.a < a + LIGHT_CHUNK && a < r.b);
+        if (covers(prior.ok.get(x), a, Math.min(g.b, a + LIGHT_CHUNK)) && rows.length && rows.every((r) => (r.peak ?? Infinity) < LIGHT_MB)) size = LIGHT_CHUNK;
+      }
       for (const f of fails) if (f.a <= a && a < f.b) size = Math.min(size, Math.max(1, Math.floor((f.b - f.a) / 2)));
       // an earlier kernel's failures: start at the size they were bisected to there
       for (const f of prior.fail.get(x) ?? []) if (f.a <= a && a < f.b) size = Math.min(size, f.b - f.a);
