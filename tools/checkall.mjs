@@ -184,7 +184,12 @@ const t0 = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const running = new Map(); // process group -> { u, need, rss, t, big, evicted }
 let bigWaiting = false, evictions = 0, normalDone = false;
-const inUse = () => { let s = 0; for (const j of running.values()) s += Math.max(j.need, j.rss); return s; };
+// A job counts with its estimated need while it starts, then (after a minute, measured)
+// with its memory plus GROW_MB of headroom: estimates (a percentile of recent peaks) left
+// cores idle while the jobs in hand used far less. The watchdog still evicts the newest
+// job if the measured total exceeds the budget.
+const GROW_MB = 700;
+const inUse = () => { let s = 0; const now = Date.now(); for (const j of running.values()) s += (START_MB && !j.big && now - j.t > 60000 && j.rss > 0) ? Math.max(j.rss + GROW_MB, 1000) : Math.max(j.need, j.rss); return s; };
 const normalsRunning = () => [...running.values()].filter((j) => !j.big).length;
 // A first attempt's need: the 75th percentile of the last 20 measured peaks (+300 MB), at
 // least --start-mb and at most the full reservation.
