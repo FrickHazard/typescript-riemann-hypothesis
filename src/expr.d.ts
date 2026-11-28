@@ -43,7 +43,7 @@ export type NatLit<V extends string> = { e: "nat"; v: V; r: []; m: [] };
 export type StrLit<V extends string> = { e: "str"; v: V; r: []; m: [] };
 
 /** Cached loose-bvar range of a node; unknown nodes get a range no depth reaches. */
-export type R<X> = "r" extends keyof X ? (G<X, "r"> extends infer Q extends Nat ? Q : Unbounded) : Unbounded;
+export type R<X> = G<X, "r"> extends infer Q extends Nat ? Q : Unbounded;
 /** Does the term contain a free local? (true when unknown) */
 export type H<X> = Mm<X> extends [] ? false : true;
 /**
@@ -58,7 +58,7 @@ export type H<X> = Mm<X> extends [] ? false : true;
 export type NFor<N extends Nat, E> = Mm<E> extends infer M extends Nat ? M : N;
 export type NFor2<N extends Nat, T, U> = MaxM<T, U> extends infer M extends Nat ? M : N;
 /** Cached local range of a node; null when unknown (then the caller's counter is kept). */
-type Mm<X> = "m" extends keyof X ? (G<X, "m"> extends infer Q extends Nat ? (number extends Q["length"] ? null : Q) : null) : null;
+type Mm<X> = G<X, "m"> extends infer Q extends Nat ? (number extends Q["length"] ? null : Q) : null;
 type MaxN<A, B> = A extends Nat ? (B extends Nat ? Max<A, B> : null) : null;
 type MaxM<X, Y> = MaxN<Mm<X>, Mm<Y>>;
 /**
@@ -66,10 +66,16 @@ type MaxM<X, Y> = MaxN<Mm<X>, Mm<Y>>;
  * (E extends { f: infer F }) makes tsc build a new object type per match, infer into it and
  * check assignability: most of the kernel's time (getObjectTypeInstantiation, GC).
  */
-// Only for terms (nodes always have their fields; well-formed input, kernel-built terms).
-// For values that may be null or a declaration (DeclOf results), match a pattern instead:
-// G<null, K> is never, which would pass any `extends` test.
-export type G<E, K extends string> = E[K & keyof E];
+// Plain E[K], not E[K & keyof E]: keyof of every kernel-built node (a fresh object type)
+// and the intersection with it were ~25% of check time (getIndexType, getIntersectionType).
+// tsc rejects E[K] on an unconstrained E at the declaration (hence the ts-ignore; proof
+// checks load the kernel with skipLibCheck) but evaluates it on instantiation: E's field K,
+// or unknown when E has no field K (also for null), never for never. unknown fails the
+// kernel's tests on fields (extends Nat, string, a tag), where the old never passed them all,
+// so a missing field cannot pass for a present one. Fields that are optional (a local's let value "v") are tested
+// with "v" extends keyof E first.
+// @ts-ignore
+export type G<E, K extends string> = E[K];
 type Or<A, B> = A extends true ? true : B;
 type Max<X extends Nat, Y extends Nat> = X extends [...Y, ...0[]] ? X : Y;
 type Unbounded = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

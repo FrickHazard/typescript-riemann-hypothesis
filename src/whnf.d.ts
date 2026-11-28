@@ -31,9 +31,9 @@ export type DeclOf<S extends St, Name> =
     S["env"][Name] extends infer D ?
       // (D is a declaration: field access, not an object pattern, which tsc would build
       // anew per lookup.)
-      "idx" extends keyof D ? (G<D, "idx"> extends infer I extends number ?
+      G<D, "idx"> extends infer I extends number ?
         S["limit"] extends number ? (IsTrue<Earlier<I, S["limit"]>> extends true ? D : null) : D
-      : D) : D
+      : D
     : never
   : null;
 
