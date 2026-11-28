@@ -8,6 +8,11 @@ tsc="$here/node_modules/typescript/lib/_tsc.js"
 if ! head -1 "$tsc" | grep -q "limits lifted"; then
   node "$here/tools/patch-typescript.mjs"
 fi
+# macOS caps the main thread's stack (and has no GNU time): run tsc in a worker thread with
+# a stack of its own size instead (tools/tscw.mjs; always reports peak memory).
+if [ "$(uname)" = Darwin ]; then
+  exec node "$here/tools/tscw.mjs" "$@"
+fi
 ulimit -s unlimited
 # A larger young generation: fewer scavenges for the kernel's allocation-heavy work (~4%).
 # TSC_PEAK=1: report the peak resident memory at exit ("tsc peak RSS: N KB", stderr).

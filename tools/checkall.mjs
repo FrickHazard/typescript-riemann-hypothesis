@@ -131,7 +131,12 @@ function nextStage(f) {
   if (f.st === "CRASH" && (f.heap ?? 0) < BIG_HEAP) return { heap: BIG_HEAP };
   return { heap: BIG_HEAP, cp: true };
 }
+// --modules RE / --skip RE: only modules whose name matches RE / none that match (to split
+// the proof between machines without overlap, e.g. --modules '^New\.' on one, --skip '^New\.'
+// on the other; then copy one machine's results.k*.tsv into the other's proof/).
+const ONLY = opt("--modules") ? new RegExp(opt("--modules")) : null, SKIP = opt("--skip") ? new RegExp(opt("--skip")) : null;
 for (const x of Object.keys(m)) {
+  if ((ONLY && !ONLY.test(x)) || (SKIP && SKIP.test(x))) continue;
   const n = count(x);
   if (n === 0) continue;
   const fails = (R.failR.get(x) ?? []).filter((f) => f.st === "TIMEOUT" || f.st === "CRASH");
