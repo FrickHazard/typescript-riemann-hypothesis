@@ -27,8 +27,8 @@ npm run check:slow   # heavier exports, ~7 min
 
 Lean exports: `tools/export-lean.sh Init Nat.add_comm` (see exports/README.md).
 
-**Want to help make it faster?** See [docs/optimizing.md](docs/optimizing.md): setup, checking
-parts of the proof, A/B timing and profiling, what we know, and open ideas.
+**Want to help make it faster?** See [CONTRIBUTING.md](CONTRIBUTING.md): setup, checking
+parts of the proof, A/B timing and profiling, recipes, a map of the files, and open ideas.
 
 ## Progress (2026-11-25)
 

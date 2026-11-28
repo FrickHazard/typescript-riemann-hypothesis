@@ -1,14 +1,14 @@
-# Helping make the kernel faster
+# Contributing: making the kernel faster
 
 The goal: `tsc` alone verifies the whole Riemann Hypothesis proof (222,121 Lean
 declarations, exported to TypeScript in `proof/`) in about a day on one machine, with every
 check unit fitting a 16 GB PC (one `tsc` with a 12 GB heap). The kernel is a Lean kernel
 written in TypeScript types (`src/*.d.ts`). TypeScript 6.0.3 is patched only to lift its
-instantiation and depth limits (`tools/patch-typescript.mjs`, `docs/scaling.md`). Nothing
+instantiation and depth limits (`tools/patch-typescript.mjs`, [docs/scaling.md](docs/scaling.md)). Nothing
 else in `tsc` may change, so all speed has to come from how the kernel is written (and,
 later, from how the proof is exported).
 
-Where it stands: [PROGRESS.md](../PROGRESS.md). On 2026-11-28 the current kernel
+Where it stands: [PROGRESS.md](PROGRESS.md). On 2026-11-28 the current kernel
 (`k380dfcf2baba`) had verified 17.5% of the declarations in 53.5 core-hours, with no
 declaration rejected. At about 4 s per declaration (8.5 s in the Riemann Hypothesis part),
 the rest needs about 260 core-hours. That is too slow: we want 5-10x.
@@ -158,6 +158,120 @@ Soundness comes first. A change must not let the kernel accept anything Lean's k
 reject. Keep the rejection tests passing, and add one for any new shortcut.
 `node tools/negtest.mjs MODULE` is a probe on real proof data: it pairs each theorem's
 statement with another theorem's proof, and every pair must be rejected.
+
+## Recipes
+
+**Try a kernel change.**
+
+```sh
+git worktree add ../kB && (cd ../kB && npm install)   # edit ../kB/src/*.d.ts
+(cd ../kB && npm run check)                           # tests, including rejection tests
+tools/ab.sh . ../kB Mathlib.RingTheory.Flat.Equalizer 30:35 3      # typical
+HEAP=6000 tools/ab.sh . ../kB Mathlib.RingTheory.Flat.Equalizer 35:37 2   # heavy
+tools/bench.sh quick                                  # fixed benchmark declarations (run in each checkout)
+```
+
+**Find slow or heavy units in earlier results.** Columns: key, status, seconds,
+declarations, error, peak MB, heap.
+
+```sh
+sort -t$'\t' -k3 -rn results/results.k380dfcf2baba.tsv | head -20   # slowest
+sort -t$'\t' -k6 -rn results/results.k380dfcf2baba.tsv | head -20   # most memory
+awk -F'\t' '$2!="OK"' results/results.k380dfcf2baba.tsv             # crashes / timeouts
+awk -F'\t' '$1 ~ /^(Lib|New|Main)\./' results/results.k380dfcf2baba.tsv | sort -t$'\t' -k3 -rn | head   # RH part
+```
+
+**Look at one declaration.** A key `MODULE#A-B` means declarations A..B-1 of MODULE.
+
+```sh
+node tools/modcheck.mjs proof Lib.GLn.SchurModule.MinorBasis --range 48:49 --prune --no-run
+grep 'C48 =' proof/check/Lib/GLn/SchurModule/MinorBasis.r48-49.pruned.check.ts   # its Lean name
+node tools/statement.mjs proof NAME            # readable Lean-like statement (--defs: bodies too)
+node tools/checkall.mjs proof --plan Lib.GLn.SchurModule.MinorBasis   # how checkall would split it
+```
+
+**Profile it.**
+
+```sh
+node tools/proftsc.mjs                          # once per npm install
+TS_PROF_OUT=/tmp/p TS_PROF_LIVE=30 node --stack-size=262144 --max-old-space-size=12000 \
+  node_modules/typescript/lib/_tsc.prof.js -p proof/check/Lib/GLn/SchurModule/tsconfig.Lib.GLn.SchurModule.MinorBasis.r48-49.pruned.json
+head -30 /tmp/p.live; head -30 /tmp/p           # by kernel alias (live dump, then final)
+node --cpu-prof --cpu-prof-dir=/tmp/cpu --cpu-prof-interval 2000 --stack-size=262144 \
+  --max-old-space-size=12000 node_modules/typescript/lib/_tsc.js -p ...   # by tsc function
+```
+
+**Probe soundness on real data.**
+
+```sh
+node tools/negtest.mjs Mathlib.Logic.Relation 50          # wrong proofs: every pair must be rejected
+node tools/negtest.mjs Mathlib.Logic.Relation 50 --self   # control: right proofs, all accepted
+```
+
+**Run the whole proof (or keep it running).** See "Checking parts of the proof" above. It is
+resumable: rerun the same command after a stop and it continues. To lend or reclaim memory
+while it runs, pass `--budget-file F` and write a number of MB into F. Generated check files
+(`proof/check/**/*.r*`, `*.pruned*`, `*.env.ts`) and `proof/results*.tsv` are git-ignored.
+
+## Files
+
+The kernel (`src/`, TypeScript types only; each file follows a part of nano-lean's Rust
+checker, see the comment at its top):
+
+| File | What it is |
+|---|---|
+| `src/expr.d.ts` | terms: de Bruijn bound variables, locals, constants, app/lam/pi/let, projections, literals; cached ranges `r` (loose bound variables) and `m` (locals) on every node; field access `G` |
+| `src/level.d.ts` | universe levels, substitution, a complete decision procedure for `<=` and `=` |
+| `src/whnf.d.ts` | weak head normalization: beta, delta (unfolding), iota (recursors), projections, Nat literal arithmetic, Quot |
+| `src/defeq.d.ts` | definitional equality, lazy delta reduction by definitional height, eta, proof irrelevance |
+| `src/infer.d.ts` | type inference (and `infer only` mode) |
+| `src/check.d.ts` | checking a declaration against an environment (`CheckDeclAt`, `Verified`) |
+| `src/inductive.d.ts` | validating inductive types (positivity, universes), regenerating and comparing recursors |
+| `src/quot.d.ts`, `src/prim.d.ts` | the Quot primitives and reserved names (Nat, String, Bool, ...) the kernel computes with, accepted only in their exact expected form |
+| `src/wf.d.ts` | well-formedness of input: rejects terms not built by the kernel's constructors |
+| `src/decl.d.ts` | declaration shapes and reducibility hints |
+| `src/nat.d.ts`, `src/natlit.d.ts` | unary naturals (indices), decimal-string big-number arithmetic (Nat literals) |
+| `src/util.d.ts`, `src/short.d.ts`, `src/index.d.ts` | helpers, the short names used by generated proof files, public exports |
+
+Tests: `tests/*.test.ts` (run by `npm run check`): `core`, `inductive`, `level`, `natlit`,
+`prim`, `quot`, `wf` (rejection of malformed input), `limit` (a declaration can't see itself
+or later ones), `exports` (real Lean exports and nano-lean's fixtures with recorded
+verdicts). `tests-slow/` holds heavier exports (`npm run check:slow`).
+
+The proof data (`proof/`):
+
+| Path | What it is |
+|---|---|
+| `proof/ts/<Module path>.ts`, `.api.ts` | each Lean module's declarations; its interface for importers (theorems as statements only, so each proof is checked once) |
+| `proof/check/` | committed per-module check files and tsconfigs; range and pruned variants are generated |
+| `proof/manifest.json` | modules, their declarations and imports |
+| `proof/names.d.ts` | global name table (name -> owning module), checked for duplicates |
+| `results/` | per-unit results of earlier kernels (copy to `proof/` to use them) |
+
+Tools (`tools/`):
+
+| Tool | What it does |
+|---|---|
+| `checkall.mjs` | checks the whole proof in parallel within a memory budget, resumably; splits heavy units |
+| `modcheck.mjs` | writes (and runs) the check of one module or a declaration range |
+| `prune.mjs`, `apirefs.mjs` | the pruned environment a range needs (`--prune`) |
+| `status.mjs` | progress summary; `--md PROGRESS.md` writes the page |
+| `ranges.mjs` | result keys and declaration ranges |
+| `ab.sh` | alternating A/B timing of two kernel checkouts on one unit |
+| `bench.sh` | fixed benchmark declarations (`quick`, `big`, `all`) |
+| `proftsc.mjs` | builds the profiling tsc (time per kernel alias) |
+| `negtest.mjs` | soundness probe: theorems paired with other theorems' proofs must be rejected |
+| `statement.mjs` | prints a declaration as readable Lean-like text |
+| `tsc.sh` | runs the patched tsc with an unlimited stack and a large heap |
+| `patch-typescript.mjs` | the only change to TypeScript: lifting its instantiation guard limits (runs on `npm install`) |
+| `atomic.mjs` | atomic writes for files shared by parallel jobs |
+| `ModExport.lean`, `modts.mjs`, `names.mjs` | the exporter: Lean modules -> NDJSON -> `proof/ts` (needs a Lean build of the proof) |
+| `lean2ts.mjs`, `export-lean.sh` | single exports for tests (`exports/`) |
+| `batch.mjs`, `genall.mjs`, `lean2ts-split.mjs`, `closure.mjs`, `ExportServer.lean`, `deps.lean` | earlier pipeline for the 59,869-file edition (kept for reference) |
+
+Docs: [docs/scaling.md](docs/scaling.md) (how and why tsc's limits are lifted, cost
+measurements), [README.md](README.md) (history and design notes),
+[PROGRESS.md](PROGRESS.md) (live status).
 
 ## Sending results back
 
