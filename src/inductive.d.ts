@@ -636,6 +636,11 @@ type IhTerms<F extends Fam, RUs extends string[], Pre extends unknown[], Rs exte
     Bind<F, Ys, MkApps<Const<RecName<F, O>, { [J in keyof RUs]: LParam<RUs[J]> }>, [...Pre, ...Is, MkApps<X, Ys>]>, true> : never
 };
 
+// CheckRec is split into stages (each a separate alias, a few conditionals deep): tsc
+// re-derives the constraints implied by every enclosing conditional each time it resolves a
+// type node in a true branch (getConditionalFlowTypeOfType, uncached), so one deeply nested
+// alias costs superlinearly in its depth; as one 32-deep alias this was most of the time of
+// typical modules.
 export type CheckRec<S0 extends St, D> =
   D extends { kind: "rec"; name: infer RN extends string; lparams: infer RUs extends string[]; type: infer RT;
               numParams: infer NP; numIndices: infer NI; numMotives: infer NMo; numMinors: infer NMi; k: infer K; rules: infer Rules } ?
@@ -643,55 +648,69 @@ export type CheckRec<S0 extends St, D> =
     (D extends { all: infer All extends string[] } ? All[0] : RN extends `${infer A}.rec` ? A : null) extends infer IN extends string ?
       DeclOf<S0, IN> extends infer I ?
         I extends { kind: "induct"; lparams: infer IUs extends string[] } ?
-          OpenBlock<S0, I> extends infer B ?
-            B extends Err ? B :
-            B extends { fam: infer F0 extends Fam; indices: infer Indices extends unknown[]; n: infer N0 extends Nat } ?
-              (D extends { all: infer All } ? ([All] extends [F0["names"]] ? true : false) : true) extends false ? Err<"incorrect recursor metadata", RN> :
-              Process<S0, N0, F0, PickAll<S0, F0["names"]>, NeedsExpand<S0, F0>, IsZeroLevel<F0["level"]>> extends infer P ?
-                P extends Err ? P :
-                P extends { shapes: infer Shs extends unknown[]; fam: infer F extends Fam; n: infer N1 extends Nat } ?
-                  MetaOk<S0, F, Shs, F["names"]> extends false ? Err<"incorrect inductive recursion metadata", IN> :
-                  OwnerOf<F, RN> extends infer Owner ?
-                    [Owner] extends [null] ? Err<"missing recursor", RN> :
-                    Owner extends number ?
-                      LargeElim<S0, N1, F, Shs> extends infer Large ?
-                        (Large extends true ?
-                          (RUs extends [infer U0 extends string, ...infer Rest] ?
-                            ([Rest] extends [IUs] ? ([IUs] extends [Rest] ? (U0 extends IUs[number] ? null : LParam<U0>) : null) : null) : null) :
-                          ([RUs] extends [IUs] ? ([IUs] extends [RUs] ? LZero : null) : null)) extends infer Elim ?
-                          [Elim] extends [null] ? Err<"incorrect recursor universe parameters", RN> :
-                          ([NP] extends [F["params"]["length"]] ? [NI] extends [LengthOf<MemberIndices<F, Indices, Owner>>] ?
-                            [NMo] extends [Members<F>] ? [NMi] extends [Shs["length"]] ? [K] extends [KLike<F, Shs>] ? true : false : false : false : false : false) extends false ?
-                            Err<"incorrect recursor metadata", RN> :
-                          { env: S0["env"]; us: RUs; limit: S0["limit"] } extends infer S extends St ?
-                            Motives<F, Indices, Elim, N1> extends { motives: infer Mos extends unknown[]; n: infer N2 extends Nat } ?
-                              Minors<S, N2, F, Mos, Shs> extends { minors: infer Ms extends unknown[]; n: infer N3 extends Nat } ?
-                                [...F["params"], ...Mos, ...MinorLocals<Ms>] extends infer Pre extends unknown[] ?
-                                  MemberIndices<F, Indices, Owner> extends infer Is extends unknown[] ?
-                                    Fresh<N3, MkApps<MemberHead<F, Owner>, Is>> extends infer Major ?
-                                      Bind<F, [...Pre, ...Is, Major], MkApps<Mos[Owner], [...Is, Major]>> extends infer Want ?
-                                        (IsTrue<Same<RT, Want>> extends true ? true : Defeq<S, [...N3, 0], RT, Want>) extends true ?
-                                          RulesOk<S, [...N3, 0], F, RUs, Pre, OwnedBy<Ms, Owner>, Rules, RN>
-                                        : Err<"incorrect recursor type", RN>
-                                      : never
-                                    : never
-                                  : never
-                                : never
-                              : never
-                            : never
-                          : never
-                        : never
-                      : never
-                    : never
-                  : never
-                : never
-              : never
-            : never
-          : never
+          CheckRecBlock<S0, D, RN, RUs, RT, [NP, NI, NMo, NMi, K], Rules, IN, I, IUs>
         : Err<"recursor of an unknown inductive", IN>
       : never
     : Err<"recursor of an unknown inductive", RN>
   : Err<"not a recursor", D>;
+
+/** Stage 2: open the inductive block and process its constructors. Meta: [NP, NI, NMo, NMi, K]. */
+type CheckRecBlock<S0 extends St, D, RN extends string, RUs extends string[], RT, Meta, Rules, IN extends string, I, IUs extends string[]> =
+  OpenBlock<S0, I> extends infer B ?
+    B extends Err ? B :
+    B extends { fam: infer F0 extends Fam; indices: infer Indices extends unknown[]; n: infer N0 extends Nat } ?
+      (D extends { all: infer All } ? ([All] extends [F0["names"]] ? true : false) : true) extends false ? Err<"incorrect recursor metadata", RN> :
+      Process<S0, N0, F0, PickAll<S0, F0["names"]>, NeedsExpand<S0, F0>, IsZeroLevel<F0["level"]>> extends infer P ?
+        P extends Err ? P :
+        P extends { shapes: infer Shs extends unknown[]; fam: infer F extends Fam; n: infer N1 extends Nat } ?
+          MetaOk<S0, F, Shs, F["names"]> extends false ? Err<"incorrect inductive recursion metadata", IN> :
+          OwnerOf<F, RN> extends infer Owner ?
+            [Owner] extends [null] ? Err<"missing recursor", RN> :
+            Owner extends number ? CheckRecElim<S0, RN, RUs, RT, Meta, Rules, IUs, Indices, Shs, F, N1, Owner> : never
+          : never
+        : never
+      : never
+    : never
+  : never;
+
+/** Stage 3: the elimination universe and the recursor's metadata. */
+type CheckRecElim<S0 extends St, RN extends string, RUs extends string[], RT, Meta, Rules, IUs extends string[],
+                  Indices extends unknown[], Shs extends unknown[], F extends Fam, N1 extends Nat, Owner extends number> =
+  LargeElim<S0, N1, F, Shs> extends infer Large ?
+    (Large extends true ?
+      (RUs extends [infer U0 extends string, ...infer Rest] ?
+        ([Rest] extends [IUs] ? ([IUs] extends [Rest] ? (U0 extends IUs[number] ? null : LParam<U0>) : null) : null) : null) :
+      ([RUs] extends [IUs] ? ([IUs] extends [RUs] ? LZero : null) : null)) extends infer Elim ?
+      [Elim] extends [null] ? Err<"incorrect recursor universe parameters", RN> :
+      (Meta extends [infer NP, infer NI, infer NMo, infer NMi, infer K] ?
+        ([NP] extends [F["params"]["length"]] ? [NI] extends [LengthOf<MemberIndices<F, Indices, Owner>>] ?
+          [NMo] extends [Members<F>] ? [NMi] extends [Shs["length"]] ? [K] extends [KLike<F, Shs>] ? true : false : false : false : false : false)
+      : false) extends false ?
+        Err<"incorrect recursor metadata", RN> :
+      { env: S0["env"]; us: RUs; limit: S0["limit"] } extends infer S extends St ?
+        CheckRecType<S, RN, RUs, RT, Rules, Indices, Shs, F, N1, Owner, Elim>
+      : never
+    : never
+  : never;
+
+/** Stage 4: the recursor's type and its computation rules. */
+type CheckRecType<S extends St, RN extends string, RUs extends string[], RT, Rules,
+                  Indices extends unknown[], Shs extends unknown[], F extends Fam, N1 extends Nat, Owner extends number, Elim> =
+  Motives<F, Indices, Elim, N1> extends { motives: infer Mos extends unknown[]; n: infer N2 extends Nat } ?
+    Minors<S, N2, F, Mos, Shs> extends { minors: infer Ms extends unknown[]; n: infer N3 extends Nat } ?
+      [...F["params"], ...Mos, ...MinorLocals<Ms>] extends infer Pre extends unknown[] ?
+        MemberIndices<F, Indices, Owner> extends infer Is extends unknown[] ?
+          Fresh<N3, MkApps<MemberHead<F, Owner>, Is>> extends infer Major ?
+            Bind<F, [...Pre, ...Is, Major], MkApps<Mos[Owner], [...Is, Major]>> extends infer Want ?
+              (IsTrue<Same<RT, Want>> extends true ? true : Defeq<S, [...N3, 0], RT, Want>) extends true ?
+                RulesOk<S, [...N3, 0], F, RUs, Pre, OwnedBy<Ms, Owner>, Rules, RN>
+              : Err<"incorrect recursor type", RN>
+            : never
+          : never
+        : never
+      : never
+    : never
+  : never;
 
 // Only the declarations marked export are exported (a .d.ts module exports all otherwise).
 export {};
