@@ -1,15 +1,32 @@
-# typescript-riemann-hypothesis
+# Proving the Riemman Hypothesis in TypeScript
 
-Proving the Riemann Hypothesis in Typescript type system
+Requirements: all files in .ts, a single tsc call verifies that the Riemann Hypothesis is true
 
-Requirements all files in .ts, a single tsc call verifies the Riemann Hypothesis is true
+#Why
 
-Task Break down:
-1. Implement LEAN kernel in Typescript types (Calculus of Inductive Construction)
-3. Add hook to a LEAN compiler to intercept base types received by LEAN kernel during Riemann hypothesis proof
-4. Convert hook interception to ts file
-5. Come up with DAG structure to not OOM tsc, maybe compression as well
-6. Import code from MathLib, or dedupe from hook. Riemman proof uses some libraries from MathLib.
+Sometimes a intrusive thought compels you do to something silly. The TypeScript compiler was not designed to prove theorems however it is Turing complete which means you can use it to do anything (including run [DOOM](https://github.com/MichiganTypeScript/typescript-types-only-wasm-runtime)).  Just because you can do something doesn't mean you should, this project is an example of something you should not do.  Probably. Most definitely no do. 
+
+Tired of feeling like you can can't participate in Mathematics ? Know some Javascript and want to get in on that AI math proof action? Want to recklessly burn compute to do something tremendously inefficient ?  This project is for you!  Using nothing more than the TypeScript type system you can verify the proof of one of mathematics most seminal problems.
+
+#Requirments
+
+16gb of ram 
+A lot of patience it will take several days depending on how many cores you have.
+
+#How to run
+
+```sh
+git clone https://github.com/FrickHazard/typescript-riemann-hypothesis.git
+cd typescript-riemann-hypothesis
+npm install
+npm run verify
+```
+
+Project Break down:
+1. Implement LEAN kernel in Typescript types (Calculus of Inductive Construction) [kernel](/src)
+2. Add hook to a LEAN compiler to intercept base types received by LEAN kernel during Riemann hypothesis proof (including MathLib code)
+3. Convert inductive type to ts file via export
+4. Come up with DAG structure, and project splitting to not OOM tsc
 
 Helpful resources:
 * A repo that implements WASM in Typescript Types: https://github.com/MichiganTypeScript/typescript-types-only-wasm-runtime
