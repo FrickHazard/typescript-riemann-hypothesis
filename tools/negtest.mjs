@@ -39,3 +39,8 @@ const r = spawnSync("tools/tsc.sh", ["-p", f.replace(/[^/]+$/, "") + "tsconfig."
 const out = r.stdout + r.stderr;
 const accepted = (out.match(/"rejected"' is not assignable to type '"ACCEPTED"'/g) ?? []).length;
 console.log(`${mod}: ${pairs.length} ${self ? "matching" : "mismatched"} (statement, proof) pairs; accepted ${accepted}, other errors ${(out.match(/error TS/g) ?? []).length - accepted}`);
+// tsc exits 0 with no errors only if every probe was rejected (or, with --self, if none was
+// accepted and none failed); a crash (out of memory) prints no TS errors at all, which would
+// otherwise read as "all rejected".
+if (r.signal || (r.status !== 0 && !/error TS/.test(out)) || (self && accepted === 0))
+  console.log(`  tsc ${r.signal ? "killed by " + r.signal : "exit " + r.status}: probe inconclusive${self && accepted === 0 ? " (the control accepted nothing)" : ""}\n  ${out.trim().split("\n").slice(-3).join("\n  ")}`);
