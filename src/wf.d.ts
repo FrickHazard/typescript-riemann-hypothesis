@@ -79,10 +79,11 @@ export type WFLevels<Ls> =
 // same term.
 export type WF<E> = G<E, "e"> extends infer K ? (IsTrue<LitStr<K>> extends true ? WFK<K, E> : false) : false;
 
-type NodeIs<E, C> =
-  IsTrue<Ident<keyof E, keyof C>> extends true ?
-    IsTrue<Ident<G<E, "r">, G<C, "r">>> extends true ? Ident<G<E, "m">, G<C, "m">> : false
-  : false;
+// One identity check of the node against its constructor instance: on kernel-built input
+// they are the same tsc type (the constructor's instantiation is cached by its fields), so
+// tsc decides it without walking (identical types relate at once); a node that differs in
+// any way (keys, optionality, r, m) is not identical. Three checks (keys, r, m) cost 3x.
+type NodeIs<E, C> = Ident<E, C>;
 
 type WFK<K, E> =
   K extends "app" ? And<NodeIs<E, App<G<E, "f">, G<E, "a">>>, And<WF<G<E, "f">>, WF<G<E, "a">>>> :
