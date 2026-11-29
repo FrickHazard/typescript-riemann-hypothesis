@@ -123,6 +123,16 @@ How tsc behaves with this kernel (details in `docs/scaling.md` and in the commen
   binding that sits behind a branch must stay behind it.
 - Which aliases pay for that walk: count it per alias with a measuring copy of tsc (wrap
   `getConditionalFlowTypeOfType`, attribute the steps to the enclosing statement's name).
+- Which `infer`s pay most: the cost of a fix is the number of active mapper levels it clears
+  (often ~80 deep, since alias arguments are evaluated eagerly and nest), so count fixes per
+  alias *weighted by that depth* (wrap the `clearActiveMapperCaches()` call in
+  `getInferredType`, attribute to the type parameter's declaring alias). On MinorBasis 50:55
+  the three `infer`s of `InstMany`'s bound-variable case were half of the total; with them,
+  the recursor (`ReduceIndRec`/`ApplyRule`), `ArgsEq`, the defeq loop, `DeclOf` and `WF`
+  bound through helpers, the total fell from ~55M to ~12M cleared levels and
+  DenseComplexPoints 20:26 from ~180 to ~125 s. Arithmetic on small values (two Nats, one
+  recursor) belongs in aliases keyed by those values only (`Minus`, `RecPre`): tsc caches
+  them per value, so their `infer` runs once per pair, not once per term.
   On FibreMeasure `InferAppP` had 8.6M of the steps (its per-argument recursion sat seven
   true branches deep); flattened into helper aliases, ~4-6% faster. On DenseComplexPoints
   the count led with `DeltaHint`, `Unfold`, `InstManyK`, `ReduceNat`; flattening the first,
@@ -157,6 +167,12 @@ On typical units, `DeclOf` (looking up environment entries) is about a quarter o
 and every unit pays about 5 s of fixed cost for loading its environment.
 
 Tried and measured, no gain or worse (please don't repeat without a new angle):
+- `ClosedAbove` keyed by the range (`ClosedR<R<E>, D>` at the call sites) instead of the node:
+  MinorBasis 50:55 +1.5% instantiations, +6% memory, same time (the extra `R<E>` lookup per
+  call costs more than the per-node conditional it saves).
+- `InferK`'s const/sort/proj branches, `InferConst`, `InferLam`, `InferPi`, `SortLevel` and
+  `IsProp` through helper aliases: MinorBasis 50:55 slightly slower (52/54 -> 54/55 s), light
+  units mixed. Inference is ~5% of the time; its `infer`s are few and shallow.
 - `G` as a conditional (`K extends keyof E ? E[K] : never`): 43% slower on heavy units.
 - `R`/`Mm` reading the field again instead of `infer Q` (`G<X,"m"> extends Nat ? G<X,"m"> : null`): 13-40% slower on `MinorBasis` 50:55 (3 rounds); `infer` binds once, the repeats re-instantiate.
 - Helper aliases instead of `infer` in `DeclOf`, `Unfold`, `ReduceProj`, `WhnfCoreK`'s projection and app branches (a third batch after `R`/`Mm`/`NFor`/`Whnf`): neutral on FibreMeasure and MinorBasis, 6% slower on DenseComplexPoints 20:26 (more alias layers than bindings saved).
