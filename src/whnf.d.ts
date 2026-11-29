@@ -27,15 +27,18 @@ export type St = { env: any; us: string[]; limit?: number; cp?: boolean };
  * environment object holds a whole batch.
  */
 export type DeclOf<S extends St, Name> =
-  Name extends keyof S["env"] ?
-    S["env"][Name] extends infer D ?
+  [Name] extends [never] ? never :
+  // Plain indexing, no `keyof` of the environment (a union of every constant's name): a
+  // missing name reads as unknown, which is turned into null.
+  // @ts-ignore
+  S["env"][Name] extends infer D ?
+    unknown extends D ? null :
       // (D is a declaration: field access, not an object pattern, which tsc would build
       // anew per lookup.)
       G<D, "idx"> extends infer I extends number ?
         S["limit"] extends number ? (IsTrue<Earlier<I, S["limit"]>> extends true ? D : null) : D
       : D
-    : never
-  : null;
+    : never;
 
 type Earlier<I extends number, L extends number> = NatCmp<`${I}`, `${L}`> extends "lt" ? true : false;
 
