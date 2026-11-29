@@ -115,6 +115,12 @@ How tsc behaves with this kernel (details in `docs/scaling.md` and in the commen
   the live heap by 30% (MinorBasis 50:55: 3.04 to 2.12 GB after full GC; `node --trace-gc`).
   In heap profiles (`node --heap-prof`), look for `instantiateSymbol` /
   `createInstantiatedSymbolTable`: those are object and tuple members being materialized.
+- `clearActiveMapperCaches` (~9% of CPU on typical units): tsc clears every active mapper
+  cache each time it fixes an inferred type, so `X extends infer V ? ... : ...` used only to
+  bind a value costs more than a helper alias taking V as a type parameter. `R`, `Mm`, `NFor`
+  and the `Whnf` loop use helpers now (5-12% faster). Many more such bindings remain
+  (`grep -c "extends infer" src/*.d.ts`); a helper's argument is evaluated eagerly, so a
+  binding that sits behind a branch must stay behind it.
 - `getConditionalFlowTypeOfType` walks all enclosing conditional types without caching, so
   deeply nested conditionals cost superlinear time. Split big conditionals into separate
   aliases (see `CheckRec*` in `src/inductive.d.ts`).

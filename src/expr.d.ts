@@ -43,7 +43,10 @@ export type NatLit<V extends string> = { e: "nat"; v: V; r: []; m: [] };
 export type StrLit<V extends string> = { e: "str"; v: V; r: []; m: [] };
 
 /** Cached loose-bvar range of a node; unknown nodes get a range no depth reaches. */
-export type R<X> = G<X, "r"> extends infer Q extends Nat ? Q : Unbounded;
+// (A helper alias binds the field once, as `infer` would, without the inference: tsc clears
+// every active mapper cache each time it fixes an inferred type, ~9% of check time.)
+export type R<X> = RK<G<X, "r">>;
+type RK<Q> = Q extends Nat ? Q : Unbounded;
 /** Does the term contain a free local? (true when unknown) */
 export type H<X> = Mm<X> extends [] ? false : true;
 /**
@@ -55,10 +58,12 @@ export type H<X> = Mm<X> extends [] ? false : true;
  * modules), where Lean's caches key on the term alone. A node without a known m keeps the
  * caller's counter (every local in hand is below it).
  */
-export type NFor<N extends Nat, E> = Mm<E> extends infer M extends Nat ? M : N;
-export type NFor2<N extends Nat, T, U> = MaxM<T, U> extends infer M extends Nat ? M : N;
+export type NFor<N extends Nat, E> = NForK<N, Mm<E>>;
+export type NFor2<N extends Nat, T, U> = NForK<N, MaxM<T, U>>;
+type NForK<N extends Nat, M> = M extends Nat ? M : N;
 /** Cached local range of a node; null when unknown (then the caller's counter is kept). */
-type Mm<X> = G<X, "m"> extends infer Q extends Nat ? (number extends Q["length"] ? null : Q) : null;
+type Mm<X> = MmK<G<X, "m">>;
+type MmK<Q> = Q extends Nat ? (number extends Q["length"] ? null : Q) : null;
 type MaxN<A, B> = A extends Nat ? (B extends Nat ? Max<A, B> : null) : null;
 type MaxM<X, Y> = MaxN<Mm<X>, Mm<Y>>;
 /**

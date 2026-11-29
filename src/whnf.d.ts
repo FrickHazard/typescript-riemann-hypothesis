@@ -46,7 +46,12 @@ type Earlier<I extends number, L extends number> = NatCmp<`${I}`, `${L}`> extend
 // whnf_core: beta, zeta, iota (recursors, quotients), projections. No delta.
 
 export type WhnfCore<S extends St, N extends Nat, E, C extends boolean = false> =
-  WhnfCoreN<S, NFor<N, E>, E, C> extends infer R ? ([R] extends [null] ? E : R) : never;
+  OrSelf<WhnfCoreN<S, NFor<N, E>, E, C>, E>;
+// Results are bound by helper aliases (a type parameter), not `extends infer R`: tsc clears
+// every active mapper cache each time it fixes an inferred type (clearActiveMapperCaches).
+// A helper's argument is evaluated when it is instantiated, so each helper is reached only
+// in the branch that needs its value.
+type OrSelf<R, E> = [R] extends [null] ? E : R;
 
 /**
  * whnf_core, reporting "no change" as null. Callers that need to know whether reduction
@@ -93,13 +98,10 @@ export type Whnf<S extends St, N extends Nat, E> = WhnfN<S, NFor<N, E>, E>;
 type WhnfN<S extends St, N extends Nat, E> =
   G<E, "e"> extends "sort" | "pi" | "lam" | "nat" | "str" ? E :
   G<E, "e"> extends "local" ? ("v" extends keyof E ? Whnf<S, N, G<E, "v">> : E) :
-  WhnfCore<S, N, E> extends infer T1 ?
-    ReduceNat<S, N, T1> extends infer V ?
-      [V] extends [null] ?
-        (Unfold<S, T1> extends infer U ? ([U] extends [null] ? T1 : Whnf<S, N, U>) : never) :
-      V
-    : never
-  : never;
+  WhnfStep<S, N, WhnfCore<S, N, E>>;
+type WhnfStep<S extends St, N extends Nat, T1> = WhnfNat<S, N, T1, ReduceNat<S, N, T1>>;
+type WhnfNat<S extends St, N extends Nat, T1, V> = [V] extends [null] ? WhnfDelta<S, N, T1, Unfold<S, T1>> : V;
+type WhnfDelta<S extends St, N extends Nat, T1, U> = [U] extends [null] ? T1 : Whnf<S, N, U>;
 
 /** Delta: unfold the head constant (definitions and theorems, not opaques). */
 export type Unfold<S extends St, E> =
