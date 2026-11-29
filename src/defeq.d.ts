@@ -157,10 +157,13 @@ type SameConstHead<T, U> =
       (IsTrue<LitEq<G<HT, "n">, G<HU, "n">>> extends true ? LevelsEq<G<HT, "ls">, G<HU, "ls">> : false) : false) : false)
   : never : never;
 
+// By index, not by `[infer A, ...infer AR]` (four inference fixes per argument, each
+// clearing every active instantiation cache; and no tuple of the rest per step).
 type ArgsEq<S extends St, N extends Nat, As, Bs> =
-  As extends [infer A, ...infer AR] ?
-    Bs extends [infer Bx, ...infer BR] ? (IsTrue<Defeq<S, N, A, Bx>> extends true ? ArgsEq<S, N, AR, BR> : false) : false
-  : Bs extends [] ? true : false;
+  As extends unknown[] ? Bs extends unknown[] ? (As["length"] extends Bs["length"] ? ArgsEqI<S, N, As, Bs, []> : false) : false : false;
+type ArgsEqI<S extends St, N extends Nat, As extends unknown[], Bs extends unknown[], I extends Nat> =
+  I["length"] extends As["length"] ? true :
+  IsTrue<Defeq<S, N, As[I["length"]], Bs[I["length"]]>> extends true ? ArgsEqI<S, N, As, Bs, [...I, 0]> : false;
 
 type DefeqApp<S extends St, N extends Nat, T, U> =
   G<T, "e"> extends "app" ? G<U, "e"> extends "app" ?

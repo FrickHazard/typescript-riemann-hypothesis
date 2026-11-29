@@ -156,37 +156,40 @@ type MajorIdx<R> =
   R extends { numParams: infer A extends number; numMotives: infer B extends number; numMinors: infer C extends number; numIndices: infer D extends number } ?
     NAdd<NAdd<A, B>, NAdd<C, D>> : never;
 
+// Flat (values bound by helper aliases, not `infer`): each `infer` clears the instantiation
+// caches of every active level, and these ran once per recursor step. What depends only on
+// the recursor R (its arity, levels) is an alias of R alone, computed once per recursor.
 type ReduceIndRec<S extends St, N extends Nat, R, Ls extends unknown[], As extends unknown[]> =
-  MajorIdx<R> extends infer MI extends number ?
-    At<As, MI> extends infer Major0 ?
-      [Major0] extends [null] ? null :
-      (R extends { k: true } ? ExposeK<S, N, R, Major0> : Major0) extends infer Major1 ?
-        Whnf<S, N, Major1> extends infer Major2 ?
-          (Major2 extends { e: "nat"; v: infer V extends string } ? NatToCtor<V> :
-            RecInduct<S, R> extends infer Ind extends string ? ExposeStruct<S, N, Ind, Major2> : Major2
-          ) extends infer Major ?
-            ApplyRule<R, Ls, As, MI, Major>
-          : never
-        : never
-      : never
-    : never
-  : never;
+  RIRMajor<S, N, R, Ls, As, MajorIdx<R>>;
+type RIRMajor<S extends St, N extends Nat, R, Ls extends unknown[], As extends unknown[], MI> =
+  MI extends number ? RIRMajor0<S, N, R, Ls, As, MI, At<As, MI>> : never;
+type RIRMajor0<S extends St, N extends Nat, R, Ls extends unknown[], As extends unknown[], MI extends number, Major0> =
+  [Major0] extends [null] ? null :
+  RIRMajor2<S, N, R, Ls, As, MI, Whnf<S, N, R extends { k: true } ? ExposeK<S, N, R, Major0> : Major0>>;
+type RIRMajor2<S extends St, N extends Nat, R, Ls extends unknown[], As extends unknown[], MI extends number, Major2> =
+  ApplyRule<R, Ls, As, MI, G<Major2, "e"> extends "nat" ? NatLitCtor<G<Major2, "v">> : RIRStruct<S, N, Major2, RecInduct<S, R>>>;
+type NatLitCtor<V> = V extends string ? NatToCtor<V> : never;
+type RIRStruct<S extends St, N extends Nat, Major2, Ind> = Ind extends string ? ExposeStruct<S, N, Ind, Major2> : Major2;
 
 type ApplyRule<R, Ls extends unknown[], As extends unknown[], MI extends number, Major> =
-  Head<Major> extends { e: "const"; n: infer CName } ?
-    R extends { rules: infer Rules; lparams: infer Ps extends unknown[]; numParams: infer NP extends number;
-                numMotives: infer NM extends number; numMinors: infer NMin extends number } ?
-      FindRule<Rules, CName> extends { nfields: infer NF extends number; rhs: infer Rhs } ?
-        Args<Major> extends infer MA extends unknown[] ?
-          Take<MA, NF>["length"] extends NF ? // margs.len() >= nfields (Take saturates)
-            Ls["length"] extends Ps["length"] ?
-              MkApps<MkApps<MkApps<InstLevels<Rhs, Ps, Ls>, Take<As, NAdd<NAdd<NP, NM>, NMin>>>, TakeLast<MA, NF>>, Drop<As, NAdd<MI, 1>>>
-            : null
-          : null
-        : never
-      : null
-    : never
-  : null;
+  ApplyRuleC<R, Ls, As, MI, Major, Head<Major>>;
+type ApplyRuleC<R, Ls extends unknown[], As extends unknown[], MI extends number, Major, H> =
+  G<H, "e"> extends "const" ? ApplyRuleF<R, Ls, As, MI, Major, FindRule<G<R, "rules">, G<H, "n">>> : null;
+type ApplyRuleF<R, Ls extends unknown[], As extends unknown[], MI extends number, Major, Rule> =
+  [Rule] extends [null] ? null : ApplyRuleM<R, Ls, As, MI, G<Rule, "nfields">, G<Rule, "rhs">, Args<Major>>;
+type ApplyRuleM<R, Ls extends unknown[], As extends unknown[], MI extends number, NF, Rhs, MA> =
+  NF extends number ? MA extends unknown[] ?
+    (Take<MA, NF>["length"] extends NF ? // margs.len() >= nfields (Take saturates)
+      (Ls["length"] extends RecPs<R>["length"] ?
+        MkApps<MkApps<MkApps<InstLevels<Rhs, RecPs<R>, Ls>, Take<As, RecPre<R>>>, TakeLast<MA, NF>>, Drop<As, NAdd<MI, 1>>>
+      : null)
+    : null)
+  : null : null;
+/** A recursor's universe parameters, and its parameter + motive + minor count (per recursor). */
+type RecPs<R> = R extends { lparams: infer Ps extends unknown[] } ? Ps : [];
+type RecPre<R> =
+  R extends { numParams: infer NP extends number; numMotives: infer NM extends number; numMinors: infer NMin extends number } ?
+    NAdd<NAdd<NP, NM>, NMin> : 0;
 
 type FindRule<Rules, C> =
   Rules extends [infer R, ...infer Rest] ? (R extends { ctor: C } ? R : FindRule<Rest, C>) : null;
