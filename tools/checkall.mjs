@@ -9,7 +9,7 @@
 //
 // Modules with more than K declarations (default 120) are checked in chunks of K
 // (modcheck --range), each its own tsc run: bounded memory, and big modules spread over
-// cores. A unit that times out or crashes (out of memory) is split in quarters or halves
+// cores. A unit that times out or crashes (out of memory) is split in quarters, halves or singles
 // and its parts are checked next, down to single declarations (which get --single-timeout). Result keys are
 // MODULE or MODULE#A-B; a module is verified when its OK ranges cover all its declarations
 // (tools/ranges.mjs).
@@ -292,8 +292,11 @@ function check(u, big) {
       }
       // Quarters for 8+ declarations: memory adds up over a unit's declarations and a
       // crash comes only after many minutes, so one split level less saves a crash.
+      // Units of up to 5 go straight to single declarations: a small unit that fails
+      // usually holds one heavy declaration, which would otherwise time out again at
+      // every halving (900 s each) before it runs alone with the single timeout.
       if ((status === "TIMEOUT" || status === "CRASH") && u.mod && u.decls > 1) {
-        const k = u.decls >= 8 ? 4 : 2, cuts = [...Array(k + 1).keys()].map((i) => u.a + Math.floor((u.decls * i) / k));
+        const k = u.decls >= 8 ? 4 : u.decls <= 5 ? u.decls : 2, cuts = [...Array(k + 1).keys()].map((i) => u.a + Math.floor((u.decls * i) / k));
         todo.splice(next, 0, ...cuts.slice(0, -1).map((c, i) => unitFor(u.mod, c, cuts[i + 1])));
         console.error(`  split ${mod} into ${cuts.slice(0, -1).map((c, i) => c + "-" + cuts[i + 1]).join(", ")}`);
       }
