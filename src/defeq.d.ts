@@ -32,23 +32,27 @@ type DefeqBinding<S extends St, N extends Nat, T, U> =
 type EitherChanged<TN, UN> = [TN] extends [null] ? ([UN] extends [null] ? false : true) : true;
 type OrSelf<X, E> = [X] extends [null] ? E : X;
 
-type DefeqCore<S extends St, N extends Nat, T, U> =
-  Quick<S, N, T, U> extends infer Q extends boolean ? Q :
-  (T extends { e: "sort" | "pi" | "nat" | "str" } ? null : ProofIrrel<S, N, T, U>) extends infer P extends boolean ? P :
+// The defeq loop binds its intermediate values through helper aliases' type parameters,
+// not `extends infer`: every inference fix clears the instantiation caches of all active
+// levels, and this loop runs on every conversion step. (A helper's arguments are evaluated
+// eagerly, so each helper sits in the branch that needs its value.)
+type DefeqCore<S extends St, N extends Nat, T, U> = DefeqCoreQ<S, N, T, U, Quick<S, N, T, U>>;
+type DefeqCoreQ<S extends St, N extends Nat, T, U, Q> =
+  [Q] extends [boolean] ? Q :
+  DefeqCoreP<S, N, T, U, T extends { e: "sort" | "pi" | "nat" | "str" } ? null : ProofIrrel<S, N, T, U>>;
+type DefeqCoreP<S extends St, N extends Nat, T, U, P> =
+  [P] extends [boolean] ? P :
   DefeqAfterCore<S, N, WhnfCoreN<S, N, T, Cheap<S>>, WhnfCoreN<S, N, U, Cheap<S>>, T, U>;
 
 type DefeqAfterCore<S extends St, N extends Nat, TN0, UN0, T, U> =
-  OrSelf<TN0, T> extends infer TN ? OrSelf<UN0, U> extends infer UN ?
-    EitherChanged<TN0, UN0> extends true ?
-      (Quick<S, N, TN, UN> extends infer Q extends boolean ? Q : DefeqLazy<S, N, TN, UN>) :
-    DefeqLazy<S, N, TN, UN>
-  : never : never;
+  DefeqAC<S, N, OrSelf<TN0, T>, OrSelf<UN0, U>, EitherChanged<TN0, UN0>>;
+type DefeqAC<S extends St, N extends Nat, TN, UN, Changed> =
+  Changed extends true ? DefeqQL<S, N, TN, UN, Quick<S, N, TN, UN>> : DefeqLazy<S, N, TN, UN>;
+type DefeqQL<S extends St, N extends Nat, T, U, Q> = [Q] extends [boolean] ? Q : DefeqLazy<S, N, T, U>;
 
-type DefeqLazy<S extends St, N extends Nat, T, U> =
-  LazyDelta<S, N, T, U> extends infer R ?
-    R extends boolean ? R :
-    R extends [infer T2, infer U2] ? DefeqStuck<S, N, T2, U2> : never
-  : never;
+type DefeqLazy<S extends St, N extends Nat, T, U> = DefeqLazyR<S, N, LazyDelta<S, N, T, U>>;
+type DefeqLazyR<S extends St, N extends Nat, R> =
+  [R] extends [boolean] ? R : R extends [unknown, unknown] ? DefeqStuck<S, N, R[0], R[1]> : never;
 
 // Both sides are delta-stuck.
 // Same constant (levels equal), or the same projection of defeq structures.
@@ -84,16 +88,13 @@ type ProofIrrel<S extends St, N extends Nat, T, U> =
 // ---------------------------------------------------------------------------
 // Lazy delta reduction: unfold the side with the greater definitional height first.
 
-type LazyDelta<S extends St, N extends Nat, T, U> =
-  Offset<S, N, T, U> extends infer O extends boolean ? O :
-  ReduceNat<S, N, T> extends infer TV ?
-    [TV] extends [null] ?
-      (ReduceNat<S, N, U> extends infer UV ?
-        [UV] extends [null] ? LazyDeltaStep<S, N, T, U, DeltaHint<S, T>, DeltaHint<S, U>> :
-        DefeqCore<S, N, T, UV>
-      : never) :
-    DefeqCore<S, N, TV, U>
-  : never;
+type LazyDelta<S extends St, N extends Nat, T, U> = LazyDeltaO<S, N, T, U, Offset<S, N, T, U>>;
+type LazyDeltaO<S extends St, N extends Nat, T, U, O> =
+  [O] extends [boolean] ? O : LazyDeltaT<S, N, T, U, ReduceNat<S, N, T>>;
+type LazyDeltaT<S extends St, N extends Nat, T, U, TV> =
+  [TV] extends [null] ? LazyDeltaU<S, N, T, U, ReduceNat<S, N, U>> : DefeqCore<S, N, TV, U>;
+type LazyDeltaU<S extends St, N extends Nat, T, U, UV> =
+  [UV] extends [null] ? LazyDeltaStep<S, N, T, U, DeltaHint<S, T>, DeltaHint<S, U>> : DefeqCore<S, N, T, UV>;
 
 type LazyDeltaStep<S extends St, N extends Nat, T, U, HT, HU> =
   [HT] extends [null] ?
@@ -107,8 +108,8 @@ type LazyDeltaStep<S extends St, N extends Nat, T, U, HT, HU> =
   : false : false : false) extends true ? true :
   Continue<S, N, UnfoldCore<S, N, T>, UnfoldCore<S, N, U>>;
 
-type Continue<S extends St, N extends Nat, T, U> =
-  Quick<S, N, T, U> extends infer Q extends boolean ? Q : LazyDelta<S, N, T, U>;
+type Continue<S extends St, N extends Nat, T, U> = ContinueQ<S, N, T, U, Quick<S, N, T, U>>;
+type ContinueQ<S extends St, N extends Nat, T, U, Q> = [Q] extends [boolean] ? Q : LazyDelta<S, N, T, U>;
 
 type UnfoldCore<S extends St, N extends Nat, E> = WhnfCore<S, N, Unfold<S, E>, Cheap<S>>;
 /** Lean's strategy (cheap projections in the first core step and in lazy delta steps) if S.cp. */
@@ -136,8 +137,9 @@ type HeightOrder<C> = C extends "lt" ? "lt" : C extends "gt" ? "gt" : "eq";
 // Nat offsets: zero =?= zero, succ a =?= succ b (literals included).
 type Offset<S extends St, N extends Nat, T, U> =
   IsTrue<IsNatZero<T>> extends true ? (IsTrue<IsNatZero<U>> extends true ? true : null) :
-  NatPredOf<T> extends infer A ? ([A] extends [null] ? null :
-    NatPredOf<U> extends infer Bp ? ([Bp] extends [null] ? null : DefeqCore<S, N, A, Bp>) : never) : never;
+  OffsetA<S, N, U, NatPredOf<T>>;
+type OffsetA<S extends St, N extends Nat, U, A> = [A] extends [null] ? null : OffsetB<S, N, A, NatPredOf<U>>;
+type OffsetB<S extends St, N extends Nat, A, Bp> = [Bp] extends [null] ? null : DefeqCore<S, N, A, Bp>;
 
 type IsNatZero<E> =
   G<E, "e"> extends "nat" ? (G<E, "v"> extends "0" ? true : false) :
