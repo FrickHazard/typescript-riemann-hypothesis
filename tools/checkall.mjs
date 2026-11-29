@@ -215,19 +215,25 @@ async function run() {
     await sleep(1000); // let its memory show before the next start
   }
 }
-// The big-heap slot: single declarations that ran out of memory with the normal heap, one
-// at a time, each once its memory is free.
+// The big-heap slots: single declarations that ran out of memory with the normal heap, up
+// to --big-jobs at a time (default 2: two 12 GB heaps fit a 30 GB budget), each once its
+// memory is free. Heavy stretches of the proof (many 10 GB declarations in a row) queued
+// here one at a time before.
+const BIG_JOBS = Number(opt("--big-jobs", 2));
 async function runBig() {
+  let bigRunning = 0;
   for (;;) {
-    if (bigQ.length) {
+    if (bigQ.length && bigRunning < BIG_JOBS) {
       bigWaiting = true;
       while (inUse() + needOf(bigQ[0]) > BUDGET) await sleep(3000);
       bigWaiting = false;
-      await check(bigQ.shift(), true);
+      bigRunning++;
+      check(bigQ.shift(), true).finally(() => { bigRunning--; });
+      await sleep(1000); // let its memory show before the next start
       continue;
     }
-    if (normalDone) return;
-    await sleep(20000);
+    if (normalDone && !bigQ.length && bigRunning === 0) return;
+    await sleep(bigQ.length ? 3000 : 20000);
   }
 }
 // The memory watchdog (only with --start-mb: otherwise every job reserves its full heap).
