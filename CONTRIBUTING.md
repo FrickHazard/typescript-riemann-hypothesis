@@ -163,6 +163,7 @@ Tried and measured, no gain or worse (please don't repeat without a new angle):
 - Sharing reduction caches across the declarations of a unit (timing test: `limit` dropped from `S`, unsound as such): no gain on FibreMeasure (19.4 vs 19.6 s) or MinorBasis 50:55 (134 vs 139 s). Declarations share little whnf/defeq work, so per-declaration `S` costs nothing measurable.
 - Flattening `ReduceIndRec` and `ApplyRule` (recursor reduction) into helper aliases: MinorBasis 50:55 ~10% faster (75/67 -> 62/65 s), DenseComplexPoints 20:26 ~5% slower over 4 runs per side (avg 199 -> 210 s). Mixed, not deployed.
 - Flattening `LazyDelta` and `Continue`: neutral (DenseComplexPoints 207/195 -> 207/198 s, MinorBasis 79/84 -> 79/72 s).
+- Inlining `ClosedAbove` into `Inst`/`InstMany` (`[D] extends [[...R<E>, ...0[]]]` instead of `IsTrue<ClosedAbove<E, D>>`): slightly slower (DenseComplexPoints 233/223 -> 256/220 s, MinorBasis 79/78 -> 89/83 s).
 - Table dispatch for `InferK`; app-first dispatch order.
 - Lazy environment values (`() => V`).
 - Dropping the `number extends Q["length"]` guard in `Mm`: no measurable change.
