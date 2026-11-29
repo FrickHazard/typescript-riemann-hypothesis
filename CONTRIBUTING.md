@@ -121,6 +121,12 @@ How tsc behaves with this kernel (details in `docs/scaling.md` and in the commen
   and the `Whnf` loop use helpers now (5-12% faster). Many more such bindings remain
   (`grep -c "extends infer" src/*.d.ts`); a helper's argument is evaluated eagerly, so a
   binding that sits behind a branch must stay behind it.
+- Which aliases pay for that walk: count it per alias with a measuring copy of tsc (wrap
+  `getConditionalFlowTypeOfType`, attribute the steps to the enclosing statement's name).
+  On FibreMeasure `InferAppP` had 8.6M of the steps (its per-argument recursion sat seven
+  true branches deep); flattened into helper aliases, ~4-6% faster. Next in that count:
+  `InstManyK`, `DeltaHint`, `Same`, `Unfold`, `ReduceNat`.
+- A/B order matters on a loaded machine: alternate which checkout runs first (`ab.sh B A`).
 - `getConditionalFlowTypeOfType` walks all enclosing conditional types without caching, so
   deeply nested conditionals cost superlinear time. Split big conditionals into separate
   aliases (see `CheckRec*` in `src/inductive.d.ts`).

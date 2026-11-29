@@ -56,23 +56,25 @@ type InferApp<S extends St, N extends Nat, As, FT, O extends boolean> =
   FT extends Err ? FT : As extends unknown[] ? InferAppP<S, N, As, FT, [], O> : never;
 
 // As[0..K) are pending (consumed by FT's binders, not yet substituted); As[K] is next.
+// Flat: each step's values are bound by helper aliases, not nested `extends infer`. tsc walks
+// every enclosing conditional of a branch on each evaluation step (getConditionalFlowTypeOfType,
+// getImpliedConstraint per enclosing true branch); the recursive call here, one per argument
+// of every application, sat seven true branches deep (most of those walks on FibreMeasure).
 type InferAppP<S extends St, N extends Nat, As extends unknown[], FT, K extends Nat, O extends boolean> =
   K["length"] extends As["length"] ? InstMany<FT, As, K> :
-  As[K["length"]] extends infer A ?
-    G<FT, "e"> extends "pi" ? G<FT, "t"> extends infer Dom ? G<FT, "b"> extends infer Bd ?
-      (O extends true ? InferAppP<S, N, As, Bd, [...K, 0], O> :
-        Infer<S, N, A, false> extends infer AT ?
-          AT extends Err ? AT :
-          InstMany<Dom, As, K> extends infer D ?
-            IsTrue<Defeq<S, N, AT, D>> extends true ? InferAppP<S, N, As, Bd, [...K, 0], O> :
-            Err<"application type mismatch", { expected: D; got: AT }>
-          : never
-        : never) : never : never :
-    // Not syntactically a Pi: substitute what is pending, then whnf to expose one.
-    K extends [] ?
-      (Whnf<S, N, FT> extends infer W ? (W extends { e: "pi" } ? InferAppP<S, N, As, W, [], O> : Err<"function expected", W>) : never) :
-      InferAppP<S, N, Drop<As, K["length"]>, InstMany<FT, As, K>, [], O>
-  : never;
+  G<FT, "e"> extends "pi" ? InferAppPi<S, N, As, FT, K, O, As[K["length"]]> :
+  // Not syntactically a Pi: substitute what is pending, then whnf to expose one.
+  K extends [] ? InferAppW<S, N, As, O, Whnf<S, N, FT>> :
+  InferAppP<S, N, Drop<As, K["length"]>, InstMany<FT, As, K>, [], O>;
+type InferAppPi<S extends St, N extends Nat, As extends unknown[], FT, K extends Nat, O extends boolean, A> =
+  O extends true ? InferAppP<S, N, As, G<FT, "b">, [...K, 0], O> : InferAppArg<S, N, As, FT, K, O, Infer<S, N, A, false>>;
+type InferAppArg<S extends St, N extends Nat, As extends unknown[], FT, K extends Nat, O extends boolean, AT> =
+  AT extends Err ? AT : InferAppDom<S, N, As, FT, K, O, AT, InstMany<G<FT, "t">, As, K>>;
+type InferAppDom<S extends St, N extends Nat, As extends unknown[], FT, K extends Nat, O extends boolean, AT, D> =
+  IsTrue<Defeq<S, N, AT, D>> extends true ? InferAppP<S, N, As, G<FT, "b">, [...K, 0], O> :
+  Err<"application type mismatch", { expected: D; got: AT }>;
+type InferAppW<S extends St, N extends Nat, As extends unknown[], O extends boolean, W> =
+  W extends { e: "pi" } ? InferAppP<S, N, As, W, [], O> : Err<"function expected", W>;
 
 /** The level of a type's sort, or an error. */
 export type SortLevel<S extends St, N extends Nat, TT> =
