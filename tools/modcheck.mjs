@@ -69,7 +69,16 @@ for (const mod of mods) {
     // Only the reachable declarations, copied from the interfaces into one file.
     const envFile = join(PROOF, "check", modPath(mod) + ".env.ts");
     envInfo = writeEnv(PROOF, mod, readFileSync(join(PROOF, "ts", modPath(mod) + ".ts"), "utf8"), envFile, modPath, closure);
-    let r = relative(dirname(file), envFile).replace(/\.ts$/, ""); if (!r.startsWith(".")) r = "./" + r;
+    // A range after the first imports a byte-identical declaration-file copy (<Module>.envd.d.ts):
+    // tsc then resolves only the environment entries the checks reach, instead of
+    // type-checking every one of them (~2.5 s of each unit on Mathlib modules). The copy is
+    // checked as a .ts file by the module's first range (or whole-module) unit, which every
+    // module verdict includes, so a malformed environment (an unresolved name would be a
+    // silent `any` in a declaration file) still fails the module.
+    const asDecl = RANGE && RANGE[0] > 0 && ONLY === null;
+    const envUsed = asDecl ? envFile.replace(/\.env\.ts$/, ".envd.d.ts") : envFile;
+    if (asDecl) writeAtomic(envUsed, readFileSync(envFile, "utf8"));
+    let r = relative(dirname(file), envUsed).replace(/(\.d)?\.ts$/, ""); if (!r.startsWith(".")) r = "./" + r;
     lines.push(`import type { Env as Imported } from "${r}";`);
   } else {
     // Imported modules through their interfaces (theorems as statements only): their proofs
