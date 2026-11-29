@@ -121,6 +121,27 @@ const unitFor = (x, a, b) => {
 };
 let skippedSingles = 0;
 const bigQ = [];
+// Size-aware packing of never-checked ranges (no measurement to go by): a declaration's
+// size is the number of term nodes of its value and type with sharing (each shared alias of
+// the generated file counted once). Measured: below 3k nodes 2-10% of single declarations
+// need more than a 5 GB heap, above 20k over half, above 40k 80%. --dag-max N: a unit's
+// declarations total at most N nodes; --dag-alone A: a declaration of A nodes or more runs
+// alone; --dag-big B: one of B nodes or more goes straight to the big heap, without first
+// crashing the normal one. 0 (default): off.
+const DAG_MAX = Number(opt("--dag-max", 0)), DAG_ALONE = Number(opt("--dag-alone", 0)), DAG_BIG = Number(opt("--dag-big", 0));
+const dagMemo = new Map();
+function dagSizes(x) {
+  if (dagMemo.has(x)) return dagMemo.get(x);
+  const src = readFileSync(join(PROOF, m[x].ts), "utf8"), def = new Map();
+  for (const l of src.split("\n")) { const d = l.match(/^type (\$\w+) = (.*);$/); if (d) def.set(d[1], d[2]); }
+  const alias = new Map([...src.matchAll(/^"([^"]+)": (\$\w+);$/gm)].map((d) => [d[1], d[2]]));
+  const sizes = m[x].decls.map((n) => {
+    const seen = new Set(), st = [alias.get(n)]; let s = 0;
+    while (st.length) { const y = st.pop(); if (!y || seen.has(y)) continue; seen.add(y); const b = def.get(y); if (!b) continue; s += (b.match(/</g) || []).length; for (const r of b.match(/\$\w+/g) || []) st.push(r); }
+    return s;
+  });
+  dagMemo.set(x, sizes); return sizes;
+}
 // A single declaration that fails for resources (not a verdict) is retried in the big-heap
 // slot: out of memory -> the big heap; still failing, or timed out -> the big heap with
 // Lean's conversion strategy (modcheck --cheap-proj; sound either way). Then it is a
@@ -158,6 +179,12 @@ for (const x of Object.keys(m)) {
       let b = Math.min(g.b, a + size);
       for (const f of prior.fail.get(x) ?? []) for (const c of [f.a, f.b]) if (a < c && c < b) b = c;
       for (const r of prior.rows.get(x) ?? []) if (HEAVY(r)) for (const c of [r.a, r.b]) if (a < c && c < b) b = c;
+      if ((DAG_MAX || DAG_ALONE || DAG_BIG) && priority(x, a, b) === 1 && !fails.some((f) => f.a < b && a < f.b)) {
+        const d = dagSizes(x), alone = (i) => (DAG_ALONE && d[i] >= DAG_ALONE) || (DAG_BIG && d[i] >= DAG_BIG);
+        if (alone(a)) b = a + 1;
+        else { let s = d[a]; for (let i = a + 1; i < b; i++) { if (alone(i) || (DAG_MAX && s + d[i] > DAG_MAX)) { b = i; break; } s += d[i]; } }
+        if (b - a === 1 && DAG_BIG && d[a] >= DAG_BIG) { bigQ.push({ ...unitFor(x, a, b), heap: BIG_HEAP }); a = b; continue; }
+      }
       const f1 = fails.find((f) => f.a === a && f.b === a + 1);
       if (b - a === 1 && f1 && !RETRY_SINGLES) {
         const nx = nextStage(f1);
@@ -176,11 +203,11 @@ if (opt("--plan")) { for (const u of units.filter((u) => u.mod === opt("--plan")
 for (const u of units) if (u.pri === 2) u.est = priorTime(u.mod, u.a, u.b);
 units.sort((a, b) => (a.pri ?? -1) - (b.pri ?? -1) || (a.pri === 2 ? b.est - a.est : 0) || a.cost - b.cost || (a.key < b.key ? -1 : 1));
 // --dry: print the order of work (key, priority, earlier measured seconds) and exit.
-if (args.includes("--dry")) { for (const u of units) console.log(`${u.key}\t${u.pri ?? ""}\t${u.est?.toFixed(0) ?? ""}`); process.exit(0); }
+if (args.includes("--dry")) { for (const u of bigQ) console.log(`${u.key}\tbig`); for (const u of units) console.log(`${u.key}\t${u.pri ?? ""}\t${u.est?.toFixed(0) ?? ""}`); process.exit(0); }
 const todo = units;
 const modsLeft = new Set(units.filter((u) => u.mod).map((u) => u.mod)).size;
 const byPri = [0, 1, 2].map((p) => units.filter((u) => u.pri === p).length);
-console.error(`order: ${byPri[0]} units that failed with an earlier kernel, ${byPri[1]} never checked, ${byPri[2]} verified by an earlier kernel`);
+console.error(`order: ${byPri[0]} units that failed with an earlier kernel, ${byPri[1]} never checked, ${byPri[2]} verified by an earlier kernel; ${bigQ.length} single declarations queued for the big heap`);
 console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsLeft} without unchecked ranges, ${todo.length} units (<= ${CHUNK} declarations) to check, up to ${JOBS} at a time within ${BUDGET} MB${START_MB ? ` (first attempts counted at ${START_MB} MB, then measured)` : ""}` +
   (skippedSingles ? `; ${skippedSingles} single declarations that failed before skipped (--retry-singles)` : ""));
 
