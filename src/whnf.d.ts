@@ -30,15 +30,16 @@ export type DeclOf<S extends St, Name> =
   [Name] extends [never] ? never :
   // Plain indexing, no `keyof` of the environment (a union of every constant's name): a
   // missing name reads as unknown, which is turned into null.
-  // @ts-ignore
-  S["env"][Name] extends infer D ?
-    unknown extends D ? null :
-      // (D is a declaration: field access, not an object pattern, which tsc would build
-      // anew per lookup.)
-      G<D, "idx"> extends infer I extends number ?
-        S["limit"] extends number ? (IsTrue<Earlier<I, S["limit"]>> extends true ? D : null) : D
-      : D
-    : never;
+  // (Values bound by helper aliases, not `infer`: each inference fix clears every active
+  // instantiation cache.)
+  DeclOfD<S,
+    // @ts-ignore
+    S["env"][Name]>;
+// (D is a declaration: field access, not an object pattern, which tsc would build anew per
+// lookup.)
+type DeclOfD<S extends St, D> = unknown extends D ? null : DeclOfI<S, D, G<D, "idx">>;
+type DeclOfI<S extends St, D, I> =
+  [I] extends [number] ? (S["limit"] extends number ? (IsTrue<Earlier<I, S["limit"]>> extends true ? D : null) : D) : D;
 
 type Earlier<I extends number, L extends number> = NatCmp<`${I}`, `${L}`> extends "lt" ? true : false;
 

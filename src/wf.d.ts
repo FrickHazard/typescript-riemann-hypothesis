@@ -77,7 +77,12 @@ export type WFLevels<Ls> =
 // rejected where its members first differ: at a literal leaf (a kind, name, index, value
 // or universe level), where the union is not Single; members that never differ are the
 // same term.
-export type WF<E> = G<E, "e"> extends infer K ? (IsTrue<LitStr<K>> extends true ? WFK<K, E> : false) : false;
+// Field values are bound by helper aliases' parameters, not `infer` (each inference fix
+// clears every active instantiation cache; WF runs once per input node). The helpers test
+// with [X] extends [T], never a naked X: that would distribute over a union input and
+// could accept it member by member.
+export type WF<E> = WFL<E, G<E, "e">>;
+type WFL<E, K> = IsTrue<LitStr<K>> extends true ? WFK<K, E> : false;
 
 // One identity check of the node against its constructor instance: on kernel-built input
 // they are the same tsc type (the constructor's instantiation is cached by its fields), so
@@ -87,26 +92,26 @@ type NodeIs<E, C> = Ident<E, C>;
 
 type WFK<K, E> =
   K extends "app" ? And<NodeIs<E, App<G<E, "f">, G<E, "a">>>, And<WF<G<E, "f">>, WF<G<E, "a">>>> :
-  K extends "var" ?
-    (G<E, "i"> extends infer I extends 0[] ?
-      (IsTrue<Single<I>> extends true ? (number extends I["length"] ? false : NodeIs<E, BVar<I>>) : false) : false) :
-  K extends "const" ?
-    (G<E, "n"> extends infer N extends string ? G<E, "ls"> extends infer Ls extends unknown[] ?
-      And<NodeIs<E, Const<N, Ls>>, And<LitStr<N>, WFLevels<Ls>>> : false : false) :
+  K extends "var" ? WFVar<E, G<E, "i">> :
+  K extends "const" ? WFConst<E, G<E, "n">, G<E, "ls">> :
   K extends "lam" ? And<NodeIs<E, Lam<G<E, "t">, G<E, "b">>>, And<WF<G<E, "t">>, WF<G<E, "b">>>> :
   K extends "pi" ? And<NodeIs<E, Pi<G<E, "t">, G<E, "b">>>, And<WF<G<E, "t">>, WF<G<E, "b">>>> :
   K extends "sort" ? And<NodeIs<E, Sort<G<E, "l">>>, WFLevel<G<E, "l">>> :
   K extends "let" ?
     And<NodeIs<E, Let<G<E, "t">, G<E, "v">, G<E, "b">>>, And<WF<G<E, "t">>, And<WF<G<E, "v">>, WF<G<E, "b">>>>> :
-  K extends "proj" ?
-    (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ?
-      And<NodeIs<E, Proj<S, I, G<E, "x">>>, And<LitStr<S>, And<LitNat<I>, WF<G<E, "x">>>>> : false : false) :
-  K extends "nat" ?
-    (G<E, "v"> extends infer V extends string ?
-      And<NodeIs<E, NatLit<V>>, And<LitStr<V>, (V extends NatNorm<V> ? true : false)>> : false) :
-  K extends "str" ? (G<E, "v"> extends infer V extends string ? And<NodeIs<E, StrLit<V>>, LitStr<V>> : false) :
+  K extends "proj" ? WFProj<E, G<E, "s">, G<E, "i">> :
+  K extends "nat" ? WFNat<E, G<E, "v">> :
+  K extends "str" ? WFStr<E, G<E, "v">> :
   // "local" and anything else: not an input term
   false;
+type WFVar<E, I> =
+  [I] extends [0[]] ? (IsTrue<Single<I>> extends true ? (number extends I["length"] ? false : NodeIs<E, BVar<I>>) : false) : false;
+type WFConst<E, N, Ls> =
+  [N] extends [string] ? [Ls] extends [unknown[]] ? And<NodeIs<E, Const<N, Ls>>, And<LitStr<N>, WFLevels<Ls>>> : false : false;
+type WFProj<E, S, I> =
+  [S] extends [string] ? [I] extends [number] ? And<NodeIs<E, Proj<S, I, G<E, "x">>>, And<LitStr<S>, And<LitNat<I>, WF<G<E, "x">>>>> : false : false;
+type WFNat<E, V> = [V] extends [string] ? And<NodeIs<E, NatLit<V>>, And<LitStr<V>, (V extends NatNorm<V> ? true : false)>> : false;
+type WFStr<E, V> = [V] extends [string] ? And<NodeIs<E, StrLit<V>>, LitStr<V>> : false;
 
 // ---------------------------------------------------------------------------
 // Declarations
