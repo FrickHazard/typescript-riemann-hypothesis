@@ -68,19 +68,21 @@ type WhnfCoreK<S extends St, N extends Nat, E, K, C extends boolean> =
   // zeta-delta: a let-bound local unfolds to its value
   K extends "local" ? ("v" extends keyof E ? WhnfCore<S, N, G<E, "v">, C> : null) :
   K extends "proj" ?
-    (G<E, "i"> extends infer I extends number ?
-      (ReduceProj<S, N, I, G<E, "x">, C> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R, C>) : never) : null) :
+    ProjStep<S, N, G<E, "x">, C, G<E, "i">> :
   null;
+type ProjStep<S extends St, N extends Nat, X, C extends boolean, I> =
+  I extends number ? ThenCore<S, N, ReduceProj<S, N, I, X, C>, C> : null;
+/** whnf_core of R, or null if R is null (no reduction). */
+type ThenCore<S extends St, N extends Nat, R, C extends boolean> = [R] extends [null] ? null : WhnfCore<S, N, R, C>;
 
 type WhnfCoreAppN<S extends St, N extends Nat, F0, As extends unknown[], C extends boolean> =
-  WhnfCoreN<S, N, F0, C> extends infer F1 ?
-    [F1] extends [null] ?
-      // Head already normal.
-      (G<F0, "e"> extends "lam" ? WhnfCore<S, N, Beta<F0, As>, C> :
-        ReduceRec<S, N, F0, As> extends infer R ? ([R] extends [null] ? null : WhnfCore<S, N, R, C>) : never) :
-    // Head reduced to F1.
-    G<F1, "e"> extends "lam" ? WhnfCore<S, N, Beta<F1, As>, C> : WhnfCore<S, N, MkApps<F1, As>, C>
-  : never;
+  WhnfCoreApp1<S, N, F0, As, C, WhnfCoreN<S, N, F0, C>>;
+type WhnfCoreApp1<S extends St, N extends Nat, F0, As extends unknown[], C extends boolean, F1> =
+  [F1] extends [null] ?
+    // Head already normal.
+    (G<F0, "e"> extends "lam" ? WhnfCore<S, N, Beta<F0, As>, C> : ThenCore<S, N, ReduceRec<S, N, F0, As>, C>) :
+  // Head reduced to F1.
+  G<F1, "e"> extends "lam" ? WhnfCore<S, N, Beta<F1, As>, C> : WhnfCore<S, N, MkApps<F1, As>, C>;
 
 /**
  * Apply a lambda to as many arguments as it has binders: peel the binders, collecting the
@@ -117,13 +119,12 @@ type UnfoldP<E, Ls, D, Ps> =
 // Projections
 
 type ReduceProj<S extends St, N extends Nat, I extends number, X, Cheap extends boolean = false> =
-  (Cheap extends true ? WhnfCore<S, N, X, true> : Whnf<S, N, X>) extends infer C ?
-    Head<C> extends { e: "const"; n: infer Nm } ?
-      DeclOf<S, Nm> extends infer D ? ([D] extends [null] ? null :
-        G<D, "kind"> extends "ctor" ? (G<D, "numParams"> extends infer NP extends number ? At<Args<C>, NAdd<NP, I>> : null) : null)
-      : never
-    : null
-  : never;
+  ProjC<S, I, Cheap extends true ? WhnfCore<S, N, X, true> : Whnf<S, N, X>>;
+type ProjC<S extends St, I extends number, C> = ProjH<S, I, C, Head<C>>;
+type ProjH<S extends St, I extends number, C, H> = G<H, "e"> extends "const" ? ProjD<I, C, DeclOf<S, G<H, "n">>> : null;
+type ProjD<I extends number, C, D> =
+  [D] extends [null] ? null : G<D, "kind"> extends "ctor" ? ProjNP<I, C, G<D, "numParams">> : null;
+type ProjNP<I extends number, C, NP> = NP extends number ? At<Args<C>, NAdd<NP, I>> : null;
 
 // ---------------------------------------------------------------------------
 // Recursors (iota) and quotients

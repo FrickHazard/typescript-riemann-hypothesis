@@ -19,8 +19,10 @@ export type Args<E> =
 export type Fixed<N extends number, Acc extends unknown[] = []> = Acc["length"] extends N ? Acc : Fixed<N, [...Acc, unknown]>;
 
 /** f a1 .. an, indexing the arguments. */
-export type MkApps<F, As, I extends 0[] = []> =
-  As extends unknown[] ? (I["length"] extends As["length"] ? F : MkApps<App<F, As[I["length"]]>, As, [...I, 0]>) : F;
+export type MkApps<F, As, I extends 0[] = []> = As extends unknown[] ? MkAppsK<F, As, I> : F;
+// (The recursion one conditional deep: tsc walks every enclosing conditional per step.)
+type MkAppsK<F, As extends unknown[], I extends 0[]> =
+  I["length"] extends As["length"] ? F : MkAppsK<App<F, As[I["length"]]>, As, [...I, 0]>;
 
 /** The first N elements (all of T if it is shorter). */
 export type Take<T extends unknown[], N extends number> =
