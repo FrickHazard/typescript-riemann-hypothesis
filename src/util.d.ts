@@ -24,6 +24,12 @@ export type MkApps<F, As, I extends 0[] = []> = As extends unknown[] ? MkAppsK<F
 type MkAppsK<F, As extends unknown[], I extends 0[]> =
   I["length"] extends As["length"] ? F : MkAppsK<App<F, As[I["length"]]>, As, [...I, 0]>;
 
+/** F applied to As[I..End) (or to the end of As if it is shorter), without slicing As: a Take
+ * or Drop builds a new tuple per call, through an `infer` (which clears every active
+ * instantiation cache). */
+export type MkAppsSlice<F, As extends unknown[], I extends 0[], End extends number> =
+  I["length"] extends End ? F : I["length"] extends As["length"] ? F : MkAppsSlice<App<F, As[I["length"]]>, As, [...I, 0], End>;
+
 /** The first N elements (all of T if it is shorter). */
 export type Take<T extends unknown[], N extends number> =
   NGeq<T["length"], N> extends true ? TakeK<T, Fixed<N>> : T;

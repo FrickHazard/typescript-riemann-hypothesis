@@ -5,9 +5,9 @@
 //   N : Nat tuple    fresh-local counter; every local in hand has id < N["length"]
 
 import type { IsTrue } from "./wf";
-import type { Nat } from "./nat";
+import type { Nat, ToNat } from "./nat";
 import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj, G, NFor } from "./expr";
-import type { Head, Args, MkApps, Take, Drop, At, NAdd, TakeLast, Range } from "./util";
+import type { Head, Args, MkApps, MkAppsSlice, Take, Drop, At, NAdd, NSub, TakeLast, Range } from "./util";
 import type { NatAdd, NatSub, NatMul, NatDiv, NatMod, NatPow, NatGcd, NatCmp, NatSucc, NatPred } from "./natlit";
 import type { Infer, IsProp } from "./infer";
 import type { Defeq } from "./defeq";
@@ -92,7 +92,7 @@ type WhnfCoreApp1<S extends St, N extends Nat, F0, As extends unknown[], C exten
 type Beta<F, As extends unknown[], K extends Nat = []> =
   K["length"] extends As["length"] ? InstMany<F, As, K> :
   G<F, "e"> extends "lam" ? Beta<G<F, "b">, As, [...K, 0]> :
-  MkApps<InstMany<F, As, K>, Drop<As, K["length"]>>;
+  MkAppsSlice<InstMany<F, As, K>, As, K, As["length"]>;
 
 // ---------------------------------------------------------------------------
 // whnf: whnf_core, then Nat literal folding, then delta, until stuck.
@@ -182,7 +182,8 @@ type ApplyRuleM<R, Ls extends unknown[], As extends unknown[], MI extends number
   NF extends number ? MA extends unknown[] ?
     (Take<MA, NF>["length"] extends NF ? // margs.len() >= nfields (Take saturates)
       (Ls["length"] extends RecPs<R>["length"] ?
-        MkApps<MkApps<MkApps<InstLevels<Rhs, RecPs<R>, Ls>, Take<As, RecPre<R>>>, TakeLast<MA, NF>>, Drop<As, NAdd<MI, 1>>>
+        MkAppsSlice<MkAppsSlice<MkAppsSlice<InstLevels<Rhs, RecPs<R>, Ls>, As, [], RecPre<R>>,
+          MA, ToNat<NSub<MA["length"], NF>>, MA["length"]>, As, ToNat<NAdd<MI, 1>>, As["length"]>
       : null)
     : null)
   : null : null;
