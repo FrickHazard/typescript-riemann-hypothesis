@@ -7,7 +7,8 @@ import { readResults, covered, gaps } from "./ranges.mjs";
 const PROOF = resolve(process.argv[2] ?? "proof");
 const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
 const newest = readdirSync(PROOF).filter((f) => /^results\..*\.tsv$/.test(f)).sort((a, b) => statSync(join(PROOF, b)).mtimeMs - statSync(join(PROOF, a)).mtimeMs)[0];
-const RES = process.argv[3] ? resolve(process.argv[3]) : join(PROOF, newest ?? "results.tsv");
+const resArg = process.argv[3] && !process.argv[3].startsWith("--") ? process.argv[3] : null; // (not the --md flag)
+const RES = resArg ? resolve(resArg) : join(PROOF, newest ?? "results.tsv");
 console.log(`results: ${RES}`);
 const count = (x) => m[x]?.decls.length ?? 0;
 const text = existsSync(RES) ? readFileSync(RES, "utf8") : "";
