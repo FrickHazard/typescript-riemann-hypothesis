@@ -151,6 +151,7 @@ and every unit pays about 5 s of fixed cost for loading its environment.
 Tried and measured, no gain or worse (please don't repeat without a new angle):
 - `G` as a conditional (`K extends keyof E ? E[K] : never`): 43% slower on heavy units.
 - `R`/`Mm` reading the field again instead of `infer Q` (`G<X,"m"> extends Nat ? G<X,"m"> : null`): 13-40% slower on `MinorBasis` 50:55 (3 rounds); `infer` binds once, the repeats re-instantiate.
+- Helper aliases instead of `infer` in `DeclOf`, `Unfold`, `ReduceProj`, `WhnfCoreK`'s projection and app branches (a third batch after `R`/`Mm`/`NFor`/`Whnf`): neutral on FibreMeasure and MinorBasis, 6% slower on DenseComplexPoints 20:26 (more alias layers than bindings saved).
 - Table dispatch for `InferK`; app-first dispatch order.
 - Lazy environment values (`() => V`).
 - Dropping the `number extends Q["length"]` guard in `Mm`: no measurable change.
