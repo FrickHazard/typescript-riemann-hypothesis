@@ -6,6 +6,7 @@
 //   node tools/negtest.mjs MODULE [MAX_PAIRS] [--self]
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
+import { dirname, relative } from "node:path";
 const argv = process.argv.slice(2);
 const self = argv.includes("--self");
 const [mod, maxPairs = "12"] = argv.filter((a) => a !== "--self");
@@ -31,7 +32,8 @@ pairs.forEach(([a, b], k) => {
 const f = `proof/check/${p}.neg.check.ts`;
 writeFileSync(f, lines.join("\n") + "\n");
 writeFileSync(f.replace(/\.neg\.check\.ts$/, ".neg.tsconfig.json").replace(/\/([^/]+)$/, "/tsconfig.$1"),
-  JSON.stringify({ compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, types: [], moduleResolution: "bundler", module: "esnext", target: "esnext" }, files: ["./" + f.split("/").pop()] }));
+  JSON.stringify({ compilerOptions: { strict: true, noEmit: true, skipLibCheck: true, noLib: true, types: [], moduleResolution: "bundler", module: "esnext", target: "esnext" },
+    files: [relative(dirname(f), "src/lib.d.ts"), "./" + f.split("/").pop()] }));
 const cfg = f.replace(/[^/]+$/, "") + "tsconfig." + f.split("/").pop().replace(/\.neg\.check\.ts$/, ".neg.tsconfig.json");
 const r = spawnSync("tools/tsc.sh", ["-p", f.replace(/[^/]+$/, "") + "tsconfig." + p.split("/").pop() + ".neg.tsconfig.json"], { encoding: "utf8", env: { ...process.env, TSC_HEAP_MB: "6000" } });
 const out = r.stdout + r.stderr;

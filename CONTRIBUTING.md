@@ -108,6 +108,13 @@ How tsc behaves with this kernel (details in `docs/scaling.md` and in the commen
 - Types that tsc flags as "possibly generic" get re-instantiated over and over. Sources we
   found and removed: deferred tuple-literal references in the generated proof files, object
   patterns with `infer` (use indexed access, `G<E, K>`), and mapped-type intersections.
+- Memory: resolving a tuple's members (on `T["length"]`, `T[N]`, `T extends unknown[]`)
+  also instantiates its base type `Array<E1 | E2 | ...>` with all of the lib's array methods,
+  once for every distinct tuple of terms. Every check therefore runs with `noLib` and the
+  kernel's own `src/lib.d.ts` (arrays with only `length` and an index signature). That cut
+  the live heap by 30% (MinorBasis 50:55: 3.04 to 2.12 GB after full GC; `node --trace-gc`).
+  In heap profiles (`node --heap-prof`), look for `instantiateSymbol` /
+  `createInstantiatedSymbolTable`: those are object and tuple members being materialized.
 - `getConditionalFlowTypeOfType` walks all enclosing conditional types without caching, so
   deeply nested conditionals cost superlinear time. Split big conditionals into separate
   aliases (see `CheckRec*` in `src/inductive.d.ts`).
@@ -226,6 +233,7 @@ checker, see the comment at its top):
 |---|---|
 | `src/expr.d.ts` | terms: de Bruijn bound variables, locals, constants, app/lam/pi/let, projections, literals; cached ranges `r` (loose bound variables) and `m` (locals) on every node; field access `G` |
 | `src/level.d.ts` | universe levels, substitution, a complete decision procedure for `<=` and `=` |
+| `src/lib.d.ts` | the global lib for every check (configs set `noLib`): arrays, `Exclude`, `Record` and the interfaces tsc requires |
 | `src/whnf.d.ts` | weak head normalization: beta, delta (unfolding), iota (recursors), projections, Nat literal arithmetic, Quot |
 | `src/defeq.d.ts` | definitional equality, lazy delta reduction by definitional height, eta, proof irrelevance |
 | `src/infer.d.ts` | type inference (and `infer only` mode) |
