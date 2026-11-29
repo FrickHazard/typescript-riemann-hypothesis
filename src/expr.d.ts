@@ -122,12 +122,7 @@ export type InstMany<E, Vs extends unknown[], K extends Nat, D extends Nat = []>
   IsTrue<ClosedAbove<E, D>> extends true ? E : InstManyK<E, Vs, K, D, G<E, "e">>;
 
 type InstManyK<E, Vs extends unknown[], K extends Nat, D extends Nat, Tag> =
-  Tag extends "var" ?
-    (G<E, "i"> extends infer I extends Nat ?
-      I extends [...D, ...infer J extends Nat] ?
-        (J extends [...K, ...infer Rest extends Nat] ? BVar<[...D, ...Rest]> :
-          K extends [...J, 0, ...infer P extends Nat] ? Vs[P["length"]] : E) :
-      E : E) :
+  Tag extends "var" ? InstManyVar<E, Vs, K, D, G<E, "i">> :
   Tag extends "app" ? App<InstMany<G<E, "f">, Vs, K, D>, InstMany<G<E, "a">, Vs, K, D>> :
   Tag extends "lam" ? Lam<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
   Tag extends "pi" ? Pi<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
@@ -135,6 +130,13 @@ type InstManyK<E, Vs extends unknown[], K extends Nat, D extends Nat, Tag> =
   Tag extends "proj" ?
     (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ? Proj<S, I, InstMany<G<E, "x">, Vs, K, D>> : E : E) :
   E;
+
+// A bvar (flat, in its own aliases: tsc walks every enclosing conditional per evaluation step).
+type InstManyVar<E, Vs extends unknown[], K extends Nat, D extends Nat, I> =
+  I extends [...D, ...infer J extends Nat] ? InstManyVarJ<E, Vs, K, D, J> : E;
+type InstManyVarJ<E, Vs extends unknown[], K extends Nat, D extends Nat, J extends Nat> =
+  J extends [...K, ...infer Rest extends Nat] ? BVar<[...D, ...Rest]> :
+  K extends [...J, 0, ...infer P extends Nat] ? Vs[P["length"]] : E;
 
 /** Abstract: replace local Id with bvar D (the inverse of Inst). */
 export type Abstract<E, Id extends number, D extends Nat = []> =
@@ -182,8 +184,8 @@ type SubstLs<Ls, M> = Ls extends [infer L, ...infer Rest] ? [SubstLevel<L, M>, .
 // Structural equality. Never use deep `[A] extends [B]` on terms: TS's
 // assignability check gives up on deeply nested types and may answer "related".
 
-export type Same<A, B> =
-  G<A, "e"> extends infer K ? (Single<K> extends true ? (LitEq<K, G<B, "e">> extends true ? SameK<K, A, B> : false) : false) : false;
+export type Same<A, B> = SameT<A, B, G<A, "e">>;
+type SameT<A, B, K> = Single<K> extends true ? (LitEq<K, G<B, "e">> extends true ? SameK<K, A, B> : false) : false;
 type Single<K> = [K] extends [never] ? false : [K] extends [string] ? (string extends K ? false : true) : false;
 
 // Tags agree; compare fields (dispatch on the tag literal; fields by indexed access).

@@ -129,14 +129,14 @@ type ReduceProj<S extends St, N extends Nat, I extends number, X, Cheap extends 
 // Recursors (iota) and quotients
 
 type ReduceRec<S extends St, N extends Nat, F, As extends unknown[]> =
-  G<F, "e"> extends "const" ? G<F, "n"> extends infer Nm ? G<F, "ls"> extends infer Ls extends unknown[] ?
-    DeclOf<S, Nm> extends infer D ?
-      D extends { kind: "quot" } ?
-        (Nm extends "Quot.lift" ? ReduceQuot<S, N, As, 5> : Nm extends "Quot.ind" ? ReduceQuot<S, N, As, 4> : null) :
-      D extends { kind: "rec" } ? ReduceIndRec<S, N, D, Ls, As> :
-      null
-    : never
-  : null : null : null;
+  G<F, "e"> extends "const" ? ReduceRecL<S, N, G<F, "n">, G<F, "ls">, As> : null;
+type ReduceRecL<S extends St, N extends Nat, Nm, Ls, As extends unknown[]> =
+  Ls extends unknown[] ? ReduceRecD<S, N, Nm, Ls, As, DeclOf<S, Nm>> : null;
+type ReduceRecD<S extends St, N extends Nat, Nm, Ls extends unknown[], As extends unknown[], D> =
+  D extends { kind: "quot" } ?
+    (Nm extends "Quot.lift" ? ReduceQuot<S, N, As, 5> : Nm extends "Quot.ind" ? ReduceQuot<S, N, As, 4> : null) :
+  D extends { kind: "rec" } ? ReduceIndRec<S, N, D, Ls, As> :
+  null;
 
 // Quot.lift f h (Quot.mk r a) ~> f a ; Quot.ind likewise. The function is argument 3.
 type ReduceQuot<S extends St, N extends Nat, As extends unknown[], Mk extends number> =

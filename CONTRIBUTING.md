@@ -126,8 +126,8 @@ How tsc behaves with this kernel (details in `docs/scaling.md` and in the commen
   On FibreMeasure `InferAppP` had 8.6M of the steps (its per-argument recursion sat seven
   true branches deep); flattened into helper aliases, ~4-6% faster. On DenseComplexPoints
   the count led with `DeltaHint`, `Unfold`, `InstManyK`, `ReduceNat`; flattening the first,
-  second and fourth gave another ~15% (both A/B orders). Left: `InstManyK`, `Same`, `ReduceRec`,
-  `WhnfCoreAppN`, `ReduceProj`.
+  second and fourth gave another ~15% (both A/B orders); then `InstManyK`'s bvar case, `Same`, `ReduceRec` another 6-14%. Left:
+  `WhnfCoreAppN`, `ReduceProj`, `SameK`, `LazyDelta`.
 - A/B order matters on a loaded machine: alternate which checkout runs first (`ab.sh B A`).
 - `getConditionalFlowTypeOfType` walks all enclosing conditional types without caching, so
   deeply nested conditionals cost superlinear time. Split big conditionals into separate
