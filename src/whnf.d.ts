@@ -104,15 +104,14 @@ type WhnfNat<S extends St, N extends Nat, T1, V> = [V] extends [null] ? WhnfDelt
 type WhnfDelta<S extends St, N extends Nat, T1, U> = [U] extends [null] ? T1 : Whnf<S, N, U>;
 
 /** Delta: unfold the head constant (definitions and theorems, not opaques). */
-export type Unfold<S extends St, E> =
-  Head<E> extends infer H ? G<H, "e"> extends "const" ? G<H, "ls"> extends infer Ls extends unknown[] ?
-    DeclOf<S, G<H, "n">> extends infer D ?
-      [D] extends [null] ? null :
-      G<D, "kind"> extends "defn" | "thm" ? G<D, "lparams"> extends infer Ps extends unknown[] ?
-        Ls["length"] extends Ps["length"] ? MkApps<InstLevels<G<D, "value">, Ps, Ls>, Args<E>> : null
-      : null : null
-    : never
-  : null : null : never;
+export type Unfold<S extends St, E> = UnfoldH<S, E, Head<E>>;
+type UnfoldH<S extends St, E, H> = G<H, "e"> extends "const" ? UnfoldD<E, G<H, "ls">, DeclOf<S, G<H, "n">>> : null;
+type UnfoldD<E, Ls, D> =
+  [D] extends [null] ? null : G<D, "kind"> extends "defn" | "thm" ? UnfoldP<E, Ls, D, G<D, "lparams">> : null;
+type UnfoldP<E, Ls, D, Ps> =
+  Ls extends unknown[] ? Ps extends unknown[] ?
+    (Ls["length"] extends Ps["length"] ? MkApps<InstLevels<G<D, "value">, Ps, Ls>, Args<E>> : null)
+  : null : null;
 
 // ---------------------------------------------------------------------------
 // Projections
@@ -264,19 +263,16 @@ type BinOps = "Nat.add" | "Nat.sub" | "Nat.mul" | "Nat.div" | "Nat.mod" | "Nat.p
 
 // By shape, without building the argument list: Nat.succ y, or op x y (a constant head
 // applied to exactly one or two arguments). Called on every application in whnf.
-export type ReduceNat<S extends St, N extends Nat, E> =
-  G<E, "e"> extends "app" ? G<E, "f"> extends infer F ?
-    G<F, "e"> extends "const" ?
-      (G<F, "n"> extends "Nat.succ" ? (NatVal<S, N, G<E, "a">> extends infer V extends string ? NatLit<NatSucc<V>> : null) : null) :
-    G<F, "e"> extends "app" ? G<F, "f"> extends infer H ?
-      (G<H, "e"> extends "const" ? G<H, "n"> extends infer Op ?
-        (Op extends BinOps ?
-          NatVal<S, N, G<F, "a">> extends infer VX extends string ?
-            NatVal<S, N, G<E, "a">> extends infer VY extends string ? BinOp<Op, VX, VY> : null
-          : null
-        : null) : null : null) : null :
-    null : null
-  : null;
+export type ReduceNat<S extends St, N extends Nat, E> = G<E, "e"> extends "app" ? ReduceNatF<S, N, E, G<E, "f">> : null;
+// (Flat: values bound by helper aliases; see OrSelf. ReduceNat runs on every whnf step.)
+type ReduceNatF<S extends St, N extends Nat, E, F> =
+  G<F, "e"> extends "const" ? (G<F, "n"> extends "Nat.succ" ? NatSuccOf<NatVal<S, N, G<E, "a">>> : null) :
+  G<F, "e"> extends "app" ? ReduceNatH<S, N, E, F, G<F, "f">> : null;
+type NatSuccOf<V> = V extends string ? NatLit<NatSucc<V>> : null;
+type ReduceNatH<S extends St, N extends Nat, E, F, H> = G<H, "e"> extends "const" ? ReduceNatOp<S, N, E, F, G<H, "n">> : null;
+type ReduceNatOp<S extends St, N extends Nat, E, F, Op> = Op extends BinOps ? ReduceNatX<S, N, E, Op, NatVal<S, N, G<F, "a">>> : null;
+type ReduceNatX<S extends St, N extends Nat, E, Op extends BinOps, VX> = VX extends string ? ReduceNatY<Op, VX, NatVal<S, N, G<E, "a">>> : null;
+type ReduceNatY<Op extends BinOps, VX extends string, VY> = VY extends string ? BinOp<Op, VX, VY> : null;
 
 // Only the declarations marked export are exported (a .d.ts module exports all otherwise).
 export {};

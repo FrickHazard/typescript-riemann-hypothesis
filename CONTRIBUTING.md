@@ -124,8 +124,10 @@ How tsc behaves with this kernel (details in `docs/scaling.md` and in the commen
 - Which aliases pay for that walk: count it per alias with a measuring copy of tsc (wrap
   `getConditionalFlowTypeOfType`, attribute the steps to the enclosing statement's name).
   On FibreMeasure `InferAppP` had 8.6M of the steps (its per-argument recursion sat seven
-  true branches deep); flattened into helper aliases, ~4-6% faster. Next in that count:
-  `InstManyK`, `DeltaHint`, `Same`, `Unfold`, `ReduceNat`.
+  true branches deep); flattened into helper aliases, ~4-6% faster. On DenseComplexPoints
+  the count led with `DeltaHint`, `Unfold`, `InstManyK`, `ReduceNat`; flattening the first,
+  second and fourth gave another ~15% (both A/B orders). Left: `InstManyK`, `Same`, `ReduceRec`,
+  `WhnfCoreAppN`, `ReduceProj`.
 - A/B order matters on a loaded machine: alternate which checkout runs first (`ab.sh B A`).
 - `getConditionalFlowTypeOfType` walks all enclosing conditional types without caching, so
   deeply nested conditionals cost superlinear time. Split big conditionals into separate

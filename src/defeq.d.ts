@@ -114,16 +114,15 @@ type UnfoldCore<S extends St, N extends Nat, E> = WhnfCore<S, N, Unfold<S, E>, C
 /** Lean's strategy (cheap projections in the first core step and in lazy delta steps) if S.cp. */
 type Cheap<S extends St> = S["cp"] extends true ? true : false;
 
-type DeltaHint<S extends St, E> =
-  Head<E> extends infer HE ? G<HE, "e"> extends "const" ? G<HE, "ls"> extends infer Ls extends unknown[] ?
-    DeclOf<S, G<HE, "n">> extends infer D ?
-      [D] extends [null] ? null :
-      G<D, "lparams"> extends infer Ps extends unknown[] ?
-        (Ls["length"] extends Ps["length"] ?
-          (G<D, "kind"> extends "defn" ? G<D, "hint"> : G<D, "kind"> extends "thm" ? "opaque" : null) : null)
-      : null
-    : never
-  : null : null : never;
+// (Flat: values bound by helper aliases, not nested `extends infer`; see whnf's OrSelf.)
+type DeltaHint<S extends St, E> = DeltaHintH<S, Head<E>>;
+type DeltaHintH<S extends St, HE> = G<HE, "e"> extends "const" ? DeltaHintD<G<HE, "ls">, DeclOf<S, G<HE, "n">>> : null;
+type DeltaHintD<Ls, D> = [D] extends [null] ? null : DeltaHintP<Ls, D, G<D, "lparams">>;
+type DeltaHintP<Ls, D, Ps> =
+  Ls extends unknown[] ? Ps extends unknown[] ?
+    (Ls["length"] extends Ps["length"] ?
+      (G<D, "kind"> extends "defn" ? G<D, "hint"> : G<D, "kind"> extends "thm" ? "opaque" : null) : null)
+  : null : null;
 
 /** Which side to unfold: "lt" unfolds the left. Mirrors nano-lean `unfold_order`. */
 type UnfoldOrder<HT, HU> =
