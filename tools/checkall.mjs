@@ -221,7 +221,11 @@ let bigWaiting = false, evictions = 0, normalDone = false;
 // cores idle while the jobs in hand used far less. The watchdog still evicts the newest
 // job if the measured total exceeds the budget.
 const GROW_MB = 700;
-const inUse = () => { let s = 0; const now = Date.now(); for (const j of running.values()) s += (START_MB && !j.big && now - j.t > 60000 && j.rss > 0) ? Math.max(j.rss + GROW_MB, 1000) : Math.max(j.need, j.rss); return s; };
+// Big-heap jobs too, with more headroom: they reserved their whole heap (12.5 GB) to the
+// end, though most peak at 8-10 GB, so two of them left room for one normal job in heavy
+// stretches. If one grows past its headroom, the watchdog requeues the newest normal job.
+const BIG_GROW_MB = 2000;
+const inUse = () => { let s = 0; const now = Date.now(); for (const j of running.values()) s += (START_MB && now - j.t > 60000 && j.rss > 0) ? Math.max(j.rss + (j.big ? BIG_GROW_MB : GROW_MB), 1000) : Math.max(j.need, j.rss); return s; };
 const normalsRunning = () => [...running.values()].filter((j) => !j.big).length;
 // A first attempt's need: the 75th percentile of the last 20 measured peaks (+300 MB), at
 // least --start-mb and at most the full reservation.
