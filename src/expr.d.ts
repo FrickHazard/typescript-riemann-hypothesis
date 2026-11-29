@@ -4,7 +4,7 @@
 //   - substituted values are always closed (no loose bvars), so they never need lifting
 
 import type { IsTrue } from "./wf";
-import type { Nat, ToNat, Pred } from "./nat";
+import type { Nat, ToNat, Pred, Minus, Gt } from "./nat";
 import type { LMap, SubstLevel } from "./level";
 
 // Every node carries two cached facts, computed lazily by these constructors (so by the
@@ -104,13 +104,16 @@ export type Ap<F, Args extends unknown[]> =
 export type Inst<E, V, D extends Nat = []> =
   IsTrue<ClosedAbove<E, D>> extends true ? E : InstK<G<E, "e">, E, V, D>;
 type InstK<K, E, V, D extends Nat> =
-  K extends "var" ? (G<E, "i"> extends infer I extends Nat ? (I extends D ? V : I extends [...D, 0, ...0[]] ? BVar<Pred<I>> : E) : E) :
+  K extends "var" ? InstVar<E, V, D, G<E, "i">> :
   K extends "app" ? App<Inst<G<E, "f">, V, D>, Inst<G<E, "a">, V, D>> :
   K extends "lam" ? Lam<Inst<G<E, "t">, V, D>, Inst<G<E, "b">, V, [...D, 0]>> :
   K extends "pi" ? Pi<Inst<G<E, "t">, V, D>, Inst<G<E, "b">, V, [...D, 0]>> :
   K extends "let" ? Let<Inst<G<E, "t">, V, D>, Inst<G<E, "v">, V, D>, Inst<G<E, "b">, V, [...D, 0]>> :
-  K extends "proj" ? (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ? Proj<S, I, Inst<G<E, "x">, V, D>> : E : E) :
+  K extends "proj" ? InstProj<E, G<E, "s">, G<E, "i">, Inst<G<E, "x">, V, D>> :
   E;
+type InstVar<E, V, D extends Nat, I> = I extends D ? V : I extends [...D, 0, ...0[]] ? BVar<Pred<I>> : E;
+// A projection with its field rebuilt (S, I bound by parameters, not `infer`).
+type InstProj<E, S, I, X> = S extends string ? I extends number ? Proj<S, I, X> : E : E;
 
 /**
  * Simultaneous instantiation (Lean's `instantiate_rev`): at depth D, bvar D+j becomes
@@ -127,16 +130,17 @@ type InstManyK<E, Vs extends unknown[], K extends Nat, D extends Nat, Tag> =
   Tag extends "lam" ? Lam<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
   Tag extends "pi" ? Pi<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
   Tag extends "let" ? Let<InstMany<G<E, "t">, Vs, K, D>, InstMany<G<E, "v">, Vs, K, D>, InstMany<G<E, "b">, Vs, K, [...D, 0]>> :
-  Tag extends "proj" ?
-    (G<E, "s"> extends infer S extends string ? G<E, "i"> extends infer I extends number ? Proj<S, I, InstMany<G<E, "x">, Vs, K, D>> : E : E) :
+  Tag extends "proj" ? InstProj<E, G<E, "s">, G<E, "i">, InstMany<G<E, "x">, Vs, K, D>> :
   E;
 
 // A bvar (flat, in its own aliases: tsc walks every enclosing conditional per evaluation step).
+// No `infer` here: the arithmetic goes through Minus/Gt, aliases of two Nats (cached per
+// pair). Three `infer`s per bound variable were half of all inference fixes on MinorBasis,
+// each clearing the instantiation caches of every active level (~80 deep).
 type InstManyVar<E, Vs extends unknown[], K extends Nat, D extends Nat, I> =
-  I extends [...D, ...infer J extends Nat] ? InstManyVarJ<E, Vs, K, D, J> : E;
-type InstManyVarJ<E, Vs extends unknown[], K extends Nat, D extends Nat, J extends Nat> =
-  J extends [...K, ...infer Rest extends Nat] ? BVar<[...D, ...Rest]> :
-  K extends [...J, 0, ...infer P extends Nat] ? Vs[P["length"]] : E;
+  I extends Nat ? (Gt<D, I> extends true ? E : InstManyVarJ<Vs, K, D, Minus<I, D>>) : E;
+type InstManyVarJ<Vs extends unknown[], K extends Nat, D extends Nat, J extends Nat> =
+  Gt<K, J> extends true ? Vs[Minus<K, [...J, 0]>["length"]] : BVar<[...D, ...Minus<J, K>]>;
 
 /** Abstract: replace local Id with bvar D (the inverse of Inst). */
 export type Abstract<E, Id extends number, D extends Nat = []> =
