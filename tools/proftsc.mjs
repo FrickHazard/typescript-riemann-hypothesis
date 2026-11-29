@@ -19,7 +19,9 @@ globalThis.__PROF_DUMP = (file) => { const rows = [...globalThis.__PROF].sort((a
   const tot = [...globalThis.__PROF.values()].reduce((a, x) => a + x[1], 0) || 1;
   require("fs").writeFileSync(file, rows.map(([n, [c, t]]) => \`\${(t/1000).toFixed(2).padStart(8)}s \${(100*t/tot).toFixed(1).padStart(5)}% \${String(c).padStart(10)}  \${n}\`).join("\\n") + "\\n"); };
 process.on("exit", () => globalThis.__PROF_DUMP(process.env.TS_PROF_OUT || "/dev/stderr"));
-if (process.env.TS_PROF_LIVE && process.env.TS_PROF_OUT) setInterval(() => globalThis.__PROF_DUMP(process.env.TS_PROF_OUT + ".live"), 1000 * Number(process.env.TS_PROF_LIVE)).unref();
+// (checked from the instantiation hook: tsc checks synchronously, so a timer would never fire)
+globalThis.__PROF_LIVE = process.env.TS_PROF_LIVE && process.env.TS_PROF_OUT ? 1000 * Number(process.env.TS_PROF_LIVE) : 0;
+globalThis.__PROF_NEXT = globalThis.__PROF_LIVE; globalThis.__PROF_N = 0;
 `;
 const open = `      if (!result) {
         const newMapper = createTypeMapper(root.outerTypeParameters, typeArguments);`;
@@ -42,6 +44,8 @@ const wrapped = `      if (!result) {
           __e[0]++; __e[1] += __d - __f.child; globalThis.__PROF.set(__f.name, __e);
           const __p = globalThis.__PROF_STACK[globalThis.__PROF_STACK.length - 1];
           if (__p) __p.child += __d;
+          if (globalThis.__PROF_LIVE && (++globalThis.__PROF_N & 0xfff) === 0 && performance.now() > globalThis.__PROF_NEXT) {
+            globalThis.__PROF_NEXT = performance.now() + globalThis.__PROF_LIVE; globalThis.__PROF_DUMP(process.env.TS_PROF_OUT + ".live"); }
         }
       }
       return result;`;
