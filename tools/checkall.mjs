@@ -34,6 +34,10 @@ const LIGHT_CHUNK = Number(opt("--light-chunk", 0)), LIGHT_MB = Number(opt("--li
 // Single declarations get a longer timeout (they cannot be split further).
 const SINGLE_TIMEOUT = Number(opt("--single-timeout", 4 * Number(opt("--timeout", 7200))));
 const RETRY_SINGLES = args.includes("--retry-singles");
+// --defer-big-crashes: a single declaration that ran out of memory in the big heap is set
+// aside (no cheap-projection retry in this run): it needs a leaner kernel, and its retry would
+// hold the big-heap slot for up to the single timeout. A later run without the flag retries it.
+const DEFER_BIG_CRASHES = args.includes("--defer-big-crashes");
 // Memory budget. Units run with --heap; a single declaration that crashes (out of memory)
 // with it is retried once with --big-heap (default 12000 MB: what one job gets on a 16 GB
 // PC), one at a time, in a slot of its own next to the --jobs normal ones. Peak memory of
@@ -149,6 +153,7 @@ function dagSizes(x) {
 function nextStage(f) {
   if (f.st !== "CRASH" && f.st !== "TIMEOUT") return null;
   if (f.cp) return null;
+  if (DEFER_BIG_CRASHES && f.st === "CRASH" && (f.heap ?? 0) >= BIG_HEAP) return null;
   if (f.st === "CRASH" && (f.heap ?? 0) < BIG_HEAP) return { heap: BIG_HEAP };
   return { heap: BIG_HEAP, cp: true };
 }
@@ -185,7 +190,8 @@ for (const x of Object.keys(m)) {
         else { let s = d[a]; for (let i = a + 1; i < b; i++) { if (alone(i) || (DAG_MAX && s + d[i] > DAG_MAX)) { b = i; break; } s += d[i]; } }
         if (b - a === 1 && DAG_BIG && d[a] >= DAG_BIG) { bigQ.push({ ...unitFor(x, a, b), heap: BIG_HEAP }); a = b; continue; }
       }
-      const f1 = fails.find((f) => f.a === a && f.b === a + 1);
+      // its furthest stage so far (cheap projections, else the largest heap), not its first
+      const f1 = fails.filter((f) => f.a === a && f.b === a + 1).sort((f, g) => (g.cp ? 1e9 : 0) + (g.heap ?? 0) - ((f.cp ? 1e9 : 0) + (f.heap ?? 0)))[0];
       if (b - a === 1 && f1 && !RETRY_SINGLES) {
         const nx = nextStage(f1);
         if (nx) bigQ.push({ ...unitFor(x, a, b), ...nx }); else skippedSingles++;
@@ -326,6 +332,7 @@ function check(u, big) {
       if (u.mod && u.decls === 1) {
         const nx = nextStage({ st: status, heap: Number(heap), cp: !!u.cp });
         if (nx) { bigQ.push({ ...u, ...nx }); console.error(`  ${mod}: retry with ${nx.heap} MB heap${nx.cp ? ", cheap projections" : ""}`); }
+        else if (status === "CRASH" || status === "TIMEOUT") console.error(`  ${mod}: set aside (kernel worklist)`);
       }
       // Quarters for 8+ declarations: memory adds up over a unit's declarations and a
       // crash comes only after many minutes, so one split level less saves a crash.
