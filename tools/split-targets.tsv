@@ -1,7 +1,7 @@
-# module	min_nodes	theorems... (tools/split.sh: re-export with these theorems split, tools/SplitExport.lean; THM=THM._split_alt: THM proved by that replacement, from the --import module of tools/alt)
+# module	min_nodes	[--expected] [--data] [--import ALT] theorems... (tools/split.sh, tools/SplitExport.lean: --expected states pieces by the type their position expects and lifts every have; --data moves data let values into definitions; with both, lets are replaced by their pieces. THM=THM._split_alt: a replacement proof from tools/alt)
 Lib.PadicComparison.HodgeTate.Map	1500	New.Variety.HodgeTatePair.cup_comp_tensorContractionCocycle_π_false	New.Variety.HodgeTatePair.cup_comp_tensorContractionCocycle_π_true
-Lib.Cohomology.ProjectiveLine.TiltedLineFormula	1500	New.Variety.isLerayHirschBasis_lineBasis_of_injective	New.Variety.hasLineFormula_of_isTodaCancellation
-Lib.PadicComparison.Duality.LineIntegration	1500	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_retract	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_integrate_params	New.Variety.ComparedTheory.isFiniteLerayHirsch_topPoints_of_surjective
+Lib.Cohomology.ProjectiveLine.TiltedLineFormula	1500	--expected	--data	New.Variety.isLerayHirschBasis_lineBasis_of_injective	New.Variety.hasLineFormula_of_isTodaCancellation
+Lib.PadicComparison.Duality.LineIntegration	1500	--expected	--data	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_retract	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_integrate_params	New.Variety.ComparedTheory.isFiniteLerayHirsch_topPoints_of_surjective
 Lib.PadicComparison.HodgeTate.GaloisWeight	1500	New.Variety.hodgeTateMap_galois_twist
 Lib.PadicComparison.Primitive.PeriodCoefficients	1500	New.Variety.CoeffCompBijective.periodAlg_of_almostCoeff
 Lib.Weil.Construction.AdelicRepresentation	1500	New.adelicSum._proof_12

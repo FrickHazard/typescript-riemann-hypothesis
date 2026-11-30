@@ -44,6 +44,14 @@ def dagSize (e : Expr) : Nat := Id.run do
   return n
 
 structure SplitState where
+  /-- --expected: state a piece by the type its position expects (the argument's domain), not
+  its own inferred type: the conversion between the two is then checked with the piece, not in
+  the proof that uses it (most of what remains after splitting, in instance-heavy proofs) -/
+  expected : Bool := false
+  /-- --data: also move the values of data lets (not proofs, not types) into auxiliary
+  definitions (unfolding to the same term, so the proof means the same), so that the let
+  can go (with --expected: its type is then checked once, as the definition's) -/
+  data : Bool := false
   next : Nat := 0
   made : Array Name := #[]
   /-- results per subterm (with its free locals, which are unique), so a shared subterm
@@ -65,24 +73,82 @@ partial def sizeOf' (e : Expr) : StateRefT SplitState MetaM Nat := do
   modify fun s => { s with size := s.size.insert e n }
   return n
 
+/-- Free variables of `e` (each subterm once). -/
+def fvarsOf (e : Expr) : Array FVarId := Id.run do
+  let mut seen : Std.HashSet Expr := {}
+  let mut out : Array FVarId := #[]
+  let mut todo := #[e]
+  while h : todo.size > 0 do
+    let x := todo[todo.size - 1]
+    todo := todo.pop
+    if !x.hasFVar || seen.contains x then continue
+    seen := seen.insert x
+    match x with
+    | .fvar i => out := out.push i
+    | .app f a => todo := todo.push f |>.push a
+    | .lam _ t b _ | .forallE _ t b _ => todo := todo.push t |>.push b
+    | .letE _ t v b _ => todo := todo.push t |>.push v |>.push b
+    | .mdata _ b | .proj _ _ b => todo := todo.push b
+    | _ => pure ()
+  return out
+
+/-- The closure of `value : type` with the let-bound locals it uses (and their types use)
+taken as plain parameters: each is replaced by a fresh local of its type, the closure made
+over those, and `back` puts the let variables in place of the fresh locals in the call. -/
+def generalizeLets (type value : Expr) : MetaM (Closure.MkValueTypeClosureResult × (Expr → Expr)) := do
+  let lctx ← getLCtx
+  -- the let locals used, in context order, with the ones their types use
+  let mut used : FVarIdSet := {}
+  let mut todo := fvarsOf type ++ fvarsOf value
+  while h : todo.size > 0 do
+    let x := todo[todo.size - 1]
+    todo := todo.pop
+    if used.contains x then continue
+    used := used.insert x
+    if let some d := lctx.find? x then
+      todo := todo ++ fvarsOf d.type
+  let lets := lctx.foldl (init := #[]) fun acc d => if d.isLet && used.contains d.fvarId then acc.push d else acc
+  let rec go (i : Nat) (xs ys : Array Expr) : MetaM (Closure.MkValueTypeClosureResult × (Expr → Expr)) := do
+    if h : i < lets.size then
+      let d := lets[i]
+      withLocalDeclD d.userName (d.type.replaceFVars xs ys) fun y => go (i + 1) (xs.push d.toExpr) (ys.push y)
+    else
+      let r ← Closure.mkValueTypeClosure (type.replaceFVars xs ys) (value.replaceFVars xs ys) (zetaDelta := false)
+      return (r, fun e => e.replaceFVars ys xs)
+  go 0 #[] #[]
+
 /-- The sub-proof `a` as a new auxiliary theorem, applied to the locals it uses; `a` itself
 if Lean's kernel rejects that theorem (the closure can miss a dependency, e.g. a local whose
 type mentions a let-bound one), which only means one cut less. -/
-def liftProof (base : Name) (a : Expr) : StateRefT SplitState MetaM Expr := do
+def liftProof (base : Name) (a : Expr) (expTy? : Option Expr := none) (asDef := false) : StateRefT SplitState MetaM Expr := do
   let s ← get
   let name := base ++ Name.mkSimple s!"_split_{s.next}"
-  try
-    let ty ← instantiateMVars (← inferType a)
-    -- let-bound locals (the proof's own `let`s) are inlined, so every auxiliary theorem and its
-    -- caller agree on them (as parameters, an inner theorem's statement would not match)
-    let r ← Closure.mkValueTypeClosure ty a (zetaDelta := true)
-    addDecl (.thmDecl { name, levelParams := r.levelParams.toList, type := r.type, value := r.value })
-    set { s with next := s.next + 1, made := s.made.push name }
-    return mkAppN (mkConst name r.levelArgs.toList) r.exprArgs
-  catch e =>
-    IO.eprintln s!"  kept inline (rejected as {name}, {← sizeOf' a} nodes): {(← e.toMessageData.toString).take 300}"
-    set { s with next := s.next + 1 }
-    return a
+  -- the expected type first (if asked for), then the piece's own type
+  let tys ← match expTy? with
+    | some t => pure [t, ← inferType a]
+    | none => pure [← inferType a]
+  -- With --expected, let-bound locals are first taken as parameters (the piece is applied to
+  -- the let variable itself, so its type matches the caller's syntactically: our kernel
+  -- checks a let body with the variable as a local, and comparing it with an inlined value
+  -- unfolds large terms); if the piece needs a let's value, Lean rejects that, and the
+  -- let values are inlined instead.
+  let modes := if s.expected then [false, true] else [true]
+  for ty in tys do
+   for inline in modes do
+    try
+      let ty ← instantiateMVars ty
+      let (r, back) ← if inline then pure ((← Closure.mkValueTypeClosure ty a (zetaDelta := true)), id) else generalizeLets ty a
+      if asDef then
+        let hints := ReducibilityHints.regular (getMaxHeight (← getEnv) r.value + 1)
+        addDecl (.defnDecl { name, levelParams := r.levelParams.toList, type := r.type, value := r.value, hints, safety := .safe, all := [name] })
+      else
+        addDecl (.thmDecl { name, levelParams := r.levelParams.toList, type := r.type, value := r.value })
+      set { (← get) with next := s.next + 1, made := s.made.push name }
+      return back (mkAppN (mkConst name r.levelArgs.toList) r.exprArgs)
+    catch e =>
+      IO.eprintln s!"  {name} not added ({← sizeOf' a} nodes): {(← e.toMessageData.toString).take 200}"
+  set { (← get) with next := s.next + 1 }
+  return a
 
 partial def splitProof (base : Name) (minNodes : Nat) (e : Expr) : StateRefT SplitState MetaM Expr := do
   if let some r := (← get).done[e]? then return r
@@ -90,18 +156,43 @@ partial def splitProof (base : Name) (minNodes : Nat) (e : Expr) : StateRefT Spl
     | .lam .. => lambdaTelescope e fun xs b => do mkLambdaFVars xs (← splitProof base minNodes b)
     | .letE n t v b nd =>
       let v ← splitProof base minNodes v
+      -- a large proof bound by `have` (or a let) is a piece too, stated with the let's type
+      -- (--expected): its own checks (an `erw ...; rfl` is one large conversion) leave the
+      -- proof that binds it
+      -- (--expected: every `have`, whatever its size; --data: every data let)
+      let v' ← if (← get).expected && (← isProof v) then liftProof base v (some t)
+        else if (← get).data && !(← isType v) && !(← isProof v) then liftProof base v (some t) (asDef := true)
+        else pure v
+      -- A lifted value replaces the let altogether: the piece applied to its locals stands for
+      -- the variable, so the let's type is checked once, as the piece's statement, not again
+      -- here (checking a large instance-heavy let type was most of what stayed in the proof).
+      if v' != v && v'.getAppFn.isConst then
+        splitProof base minNodes (b.instantiate1 v')
+      else
       -- generalizeNondepLet := false: by default a nondependent let (`have x := v; b`) comes
       -- back as `fun x => b`, a proof of a different statement
-      withLetDecl n t v (nondep := nd) fun x => do
+      withLetDecl n t v' (nondep := nd) fun x => do
         mkLetFVars #[x] (← splitProof base minNodes (b.instantiate1 x)) (generalizeNondepLet := false)
     | .mdata _ b => splitProof base minNodes b
     | .proj s i b => pure (.proj s i (← splitProof base minNodes b))
     | .app .. =>
       let f := e.getAppFn
       let mut args := e.getAppArgs
+      let st ← get
+      -- the function's type, to read each argument's expected type (--expected)
+      let mut fty? : Option Expr ← if st.expected then (try pure (some (← inferType f)) catch _ => pure none) else pure none
       for i in [:args.size] do
+        let mut expected : Option Expr := none
+        if let some fty := fty? then
+          let fty ← if fty.isForall then pure fty else whnf fty
+          if fty.isForall then expected := some fty.bindingDomain!
+          fty? := if fty.isForall then some fty else none
         let a ← splitProof base minNodes args[i]!
-        args := args.set! i (← if (← sizeOf' a) ≥ minNodes && (← isProof a) then liftProof base a else pure a)
+        let big := (← sizeOf' a) ≥ minNodes
+        let a' ← if big && (← isProof a) then liftProof base a expected
+          else pure a
+        args := args.set! i a'
+        if let some fty := fty? then fty? := some (fty.bindingBody!.instantiate1 a')
       pure (mkAppN f args)
     | _ => pure e
   modify fun s => { s with done := s.done.insert e r }
@@ -119,6 +210,9 @@ def main (args : List String) : IO Unit := do
     | a :: rest => let (i, r) := imports rest; (i, a :: r)
     | [] => ([], [])
   let (extra, args) := imports args
+  let expected := args.contains "--expected"
+  let data := args.contains "--data"
+  let args := args.filter (fun a => a != "--expected" && a != "--data")
   let mod :: namesPath :: out :: minS :: thms := args
     | throw <| IO.userError "usage: SplitExport MODULE NAMES.txt OUT.ndjson MIN_NODES [--import ALTMODULE]... THEOREM|THEOREM=REPLACEMENT..."
   let some minNodes := minS.toNat? | throw <| IO.userError "bad MIN_NODES"
@@ -158,7 +252,7 @@ def main (args : List String) : IO Unit := do
   for t in thms.filter (!·.contains '=') do
     let some n := table[t]? | throw <| IO.userError s!"theorem {t} not found"
     let some (.thmInfo val) := env.find? n | throw <| IO.userError s!"{t} is not a theorem"
-    let ((v, s), env') ← runMeta env ((splitProof n minNodes val.value).run {})
+    let ((v, s), env') ← runMeta env ((splitProof n minNodes val.value).run { expected, data })
     -- the new proof itself, by Lean's kernel too (under a scratch name, not exported): the
     -- auxiliary theorems were each checked when added, the proof that uses them was not
     let chk : Declaration := .thmDecl { val with name := n ++ `_split_check, value := v, all := [n ++ `_split_check] }
