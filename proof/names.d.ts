@@ -29194,10 +29194,6 @@ export type Names = {
 "New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine._split_6": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.mulClassOp._proof_1": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.mulClassOp._proof_2": "Lib.PadicComparison.Duality.GoodPairs";
-"New.Variety.ComparedTheory.mulClassOp._proof_3": "Lib.PadicComparison.Duality.GoodPairs";
-"New.Variety.ComparedTheory.mulClassOp._proof_4": "Lib.PadicComparison.Duality.GoodPairs";
-"New.Variety.ComparedTheory.mulClassOp._proof_5": "Lib.PadicComparison.Duality.GoodPairs";
-"New.Variety.ComparedTheory.mulClassOp._proof_6": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.mulClassOp": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine._split_7": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine._split_8": "Lib.PadicComparison.Duality.GoodPairs";
@@ -29265,6 +29261,9 @@ export type Names = {
 "New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine._split_70": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine._split_71": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine": "Lib.PadicComparison.Duality.GoodPairs";
+"New.Variety.ComparedTheory.mulClassOp._proof_3": "Lib.PadicComparison.Duality.GoodPairs";
+"New.Variety.ComparedTheory.mulClassOp._proof_4": "Lib.PadicComparison.Duality.GoodPairs";
+"New.Variety.ComparedTheory.mulClassOp._proof_5": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.mulClassOp._proof_6._split_0": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.mulClassOp._proof_6._split_1": "Lib.PadicComparison.Duality.GoodPairs";
 "New.Variety.ComparedTheory.mulClassOp._proof_6._split_2": "Lib.PadicComparison.Duality.GoodPairs";

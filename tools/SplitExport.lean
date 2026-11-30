@@ -184,8 +184,20 @@ def main (args : List String) : IO Unit := do
       dumpMetadata
       -- the split theorems first (their auxiliary theorems and other dependencies before
       -- them), so no other constant pulls in the original
-      for (c, val) in replaced do
-        modify fun st => { st with noMDataExprs := {}, visitedConstants := st.visitedConstants.insert c }
+      -- in dependency order among themselves: one that uses another (GoodPairs) would
+      -- otherwise pull in that one's original proof (and the name would be declared twice)
+      let mut order : Array (Name × TheoremVal) := #[]
+      let mut left := replaced.toList
+      while !left.isEmpty do
+        let ready := left.filter fun (_, v) => (v.type.getUsedConstants ++ v.value.getUsedConstants).all
+          fun d => !(left.any (·.1 == d))
+        if ready.isEmpty then throw <| IO.userError "replaced theorems depend on each other cyclically"
+        order := order ++ ready.toArray
+        left := left.filter fun (c, _) => !ready.any (·.1 == c)
+      for (c, _) in order do
+        modify fun st => { st with visitedConstants := st.visitedConstants.insert c }
+      for (c, val) in order do
+        modify fun st => { st with noMDataExprs := {} }
         for d in val.type.getUsedConstants ++ val.value.getUsedConstants do dumpConstant d
         let obj := Json.mkObj [("thm", Json.mkObj [
           ("name", ← dumpName val.name),
