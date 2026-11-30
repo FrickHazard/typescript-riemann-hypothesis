@@ -23638,6 +23638,8 @@ export type Names = {
 "New.IsWeakBaseChange.isCompatibleAt_of_attached": "Lib.GaloisRep.Main.OddRank";
 "New.GaloisRep.sphericalCompat_of_odd": "Lib.GaloisRep.Main.OddRank";
 "New.GaloisRep.DescendsAt.hasJumpsAt": "Lib.GaloisRep.Main.OddRank";
+"New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_13._split_alt": "Lib.GaloisRep.Main.QuadraticStep";
+"New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_13": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_10": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.IsQuadraticStep": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.IsQuadraticStep.mk": "Lib.GaloisRep.Main.QuadraticStep";
@@ -23675,7 +23677,6 @@ export type Names = {
 "New.GaloisRep.symmetrise_apply_eq_zero_iff": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.exists_mul_mem_ker_symmetrise_inf_ker": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.exists_isQuadraticStep._simp_1_10": "Lib.GaloisRep.Main.QuadraticStep";
-"New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_13": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_9": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_12": "Lib.GaloisRep.Main.QuadraticStep";
 "New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_14": "Lib.GaloisRep.Main.QuadraticStep";

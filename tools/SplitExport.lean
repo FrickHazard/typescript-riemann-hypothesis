@@ -110,12 +110,20 @@ def runMeta (env : Environment) (x : MetaM α) : IO (α × Environment) := do
   return (a, st.env)
 
 def main (args : List String) : IO Unit := do
+  -- --import MOD (repeatable): modules with replacement proofs (tools/alt)
+  let rec imports : List String → List String × List String
+    | "--import" :: m :: rest => let (i, r) := imports rest; (m :: i, r)
+    | a :: rest => let (i, r) := imports rest; (i, a :: r)
+    | [] => ([], [])
+  let (extra, args) := imports args
   let mod :: namesPath :: out :: minS :: thms := args
-    | throw <| IO.userError "usage: SplitExport MODULE NAMES.txt OUT.ndjson MIN_NODES THEOREM..."
+    | throw <| IO.userError "usage: SplitExport MODULE NAMES.txt OUT.ndjson MIN_NODES [--import ALTMODULE]... THEOREM|THEOREM=REPLACEMENT..."
   let some minNodes := minS.toNat? | throw <| IO.userError "bad MIN_NODES"
   initSearchPath (← findSysroot)
-  let modName := Syntax.decodeNameLit ("`" ++ mod) |>.get!
-  let env ← importModules #[{ module := modName }] {}
+  let nameOf (m : String) : Name := Syntax.decodeNameLit ("`" ++ m) |>.get!
+  let modName := nameOf mod
+  let env ← importModules (#[{ module := modName }] ++ (extra.map fun m => { module := nameOf m }).toArray) {}
+  let extraIdx := extra.filterMap (env.getModuleIdx? <| nameOf ·)
   let some modIdx := env.getModuleIdx? modName | throw <| IO.userError s!"module {mod} not loaded"
   let table : Std.HashMap String Name := env.constants.toList.foldl (fun t (n, _) => t.insert n.toString n) {}
   -- the module's exported constants: exactly those of its original export (NAMES.txt, e.g.
@@ -130,7 +138,21 @@ def main (args : List String) : IO Unit := do
   let mut env := env
   let mut replaced : NameMap TheoremVal := {}
   let mut aux : NameSet := {}
-  for t in thms do
+  -- THEOREM=REPLACEMENT: THEOREM's proof becomes the theorem REPLACEMENT (same statement, a
+  -- proof cheap for the TypeScript kernel, from an --import module); it and the constants Lean
+  -- made for it there (its _proof/_simp lemmas) are exported with THEOREM's module
+  for t in thms.filter (·.contains '=') do
+    let [tn, rn] := t.splitOn "=" | throw <| IO.userError s!"bad replacement {t}"
+    let some n := table[tn]? | throw <| IO.userError s!"theorem {tn} not found"
+    let some (.thmInfo val) := env.find? n | throw <| IO.userError s!"{tn} is not a theorem"
+    let some (.thmInfo rv) := env.find? (nameOf rn) | throw <| IO.userError s!"replacement {rn} is not a theorem"
+    if rv.levelParams.length != val.levelParams.length then throw <| IO.userError s!"{rn}: universe parameters differ from {tn}'s"
+    replaced := replaced.insert n { val with value := mkConst rv.name (val.levelParams.map Level.param) }
+    IO.eprintln s!"{tn}: proof replaced by {rn} ({dagSize val.value} -> {dagSize rv.value} nodes)"
+  for (c, _) in env.constants.toList do
+    if let some i := env.getModuleIdxFor? c then
+      if extraIdx.contains i then aux := aux.insert c
+  for t in thms.filter (!·.contains '=') do
     let some n := table[t]? | throw <| IO.userError s!"theorem {t} not found"
     let some (.thmInfo val) := env.find? n | throw <| IO.userError s!"{t} is not a theorem"
     let ((v, s), env') ← runMeta env ((splitProof n minNodes val.value).run {})

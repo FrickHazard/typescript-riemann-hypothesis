@@ -150,6 +150,8 @@ cut -f1 ../rh2-deps.tsv > ../rh2-names.txt
 node --max-old-space-size=16000 tools/modts.mjs ../rh2-ndjson proof
 # Heavy theorems (tools/split-targets.tsv: their check does not fit a 12 GB heap) re-exported
 # with large sub-proofs as auxiliary theorems THM._split_<i>, then modts, names, apirefs (7 min).
+# A theorem can also be given a replacement proof of the same statement (tools/alt, e.g. a
+# `decide` over Nat for one over ZMod 80: 22 s / 4 GB instead of 535 s / 16 GB).
 # Statements are unchanged and the kernel checks every piece: a wrong split can only fail.
 cp tools/SplitExport.lean ../lean4export-v435/ && printf '\n[[lean_exe]]\nname = "splitexport"\nroot = "SplitExport"\n' >> ../lean4export-v435/lakefile.toml
 (cd ../lean4export-v435 && lake build splitexport)

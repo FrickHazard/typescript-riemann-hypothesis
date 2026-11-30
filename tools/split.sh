@@ -8,11 +8,19 @@
 # replaced (the originals are kept as <Module>.ndjson.orig). Each module's declaration list
 # is read from the original export, so the re-export contains exactly those declarations plus
 # the auxiliary theorems. LEAN4EXPORT is the lean4export checkout with SplitExport.lean copied
-# in and built as `splitexport` (like modexport, see README). Then modts, names and apirefs.
+# in and built as `splitexport` (like modexport, see README). Replacement proofs (tools/alt) are
+# compiled first. Then modts, names and apirefs.
 set -euo pipefail
 ND=$(cd "$1" && pwd); PROOF=$(cd "$2" && pwd); LP_DIR=$(cd "$3" && pwd); LX=$(cd "$4" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
-LEAN_PATH="$(cd "$LP_DIR" && lake env printenv LEAN_PATH):$LX/.lake/build/lib/lean"; export LEAN_PATH
+# replacement proofs (tools/alt: the same statements, proved cheaply for the TypeScript kernel),
+# compiled against the proof's Lean project
+ALT=$(mktemp -d)
+(cd "$HERE/alt" && find . -name '*.lean') | while read -r f; do
+  m=${f#./}; mkdir -p "$ALT/$(dirname "$m")"
+  (cd "$LP_DIR" && lake env lean --root="$HERE/alt" "$HERE/alt/$m" -o "$ALT/${m%.lean}.olean")
+done
+LEAN_PATH="$(cd "$LP_DIR" && lake env printenv LEAN_PATH):$LX/.lake/build/lib/lean:$ALT"; export LEAN_PATH
 grep -v '^#' "$HERE/split-targets.tsv" | while IFS=$'\t' read -r mod min thms; do
   orig="$ND/$mod.ndjson.orig"; [ -e "$orig" ] || mv "$ND/$mod.ndjson" "$orig"
   names=$(mktemp)
