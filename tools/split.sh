@@ -42,3 +42,4 @@ done
 node --max-old-space-size=6000 "$HERE/modts.mjs" "$ND" "$PROOF"
 node --max-old-space-size=8000 "$HERE/names.mjs" "$PROOF"
 node --max-old-space-size=8000 "$HERE/apirefs.mjs" "$PROOF"
+node --stack-size=65000 "$HERE/splitorder.mjs" "$PROOF"

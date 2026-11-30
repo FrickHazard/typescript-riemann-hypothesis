@@ -184,16 +184,45 @@ def main (args : List String) : IO Unit := do
       dumpMetadata
       -- the split theorems first (their auxiliary theorems and other dependencies before
       -- them), so no other constant pulls in the original
-      -- in dependency order among themselves: one that uses another (GoodPairs) would
-      -- otherwise pull in that one's original proof (and the name would be declared twice)
+      -- Every split theorem is marked written up front, so no constant pulls in its original
+      -- proof; so each one must be written before anything that depends on it, also through
+      -- constants in between (GoodPairs: one split theorem uses mulClassOp, which uses the
+      -- other). Before a split theorem, the split theorems its proof reaches are written first.
+      let usedOf (ci : ConstantInfo) : Array Name := Id.run do
+        let mut xs := ci.type.getUsedConstants
+        if let some v := ci.value? (allowOpaque := true) then xs := xs ++ v.getUsedConstants
+        if let .inductInfo iv := ci then
+          for k in iv.ctors do
+            if let some kc := env.find? k then xs := xs ++ kc.type.getUsedConstants
+        return xs
+      let depsOf (c : Name) : Array Name :=
+        match replaced.find? c with
+        | some v => v.type.getUsedConstants ++ v.value.getUsedConstants
+        | none => (env.find? c).map usedOf |>.getD #[]
+      -- the split theorems reachable from c through constants of this export (not through
+      -- other split theorems, which handle their own)
+      let reach (c : Name) : NameSet := Id.run do
+        let mut seen : NameSet := {}
+        let mut out : NameSet := {}
+        let mut todo := depsOf c
+        while h : todo.size > 0 do
+          let d := todo[todo.size - 1]
+          todo := todo.pop
+          if seen.contains d || !only.contains d then continue
+          seen := seen.insert d
+          if replaced.contains d then out := out.insert d
+          else todo := todo ++ depsOf d
+        return out
       let mut order : Array (Name × TheoremVal) := #[]
-      let mut left := replaced.toList
-      while !left.isEmpty do
-        let ready := left.filter fun (_, v) => (v.type.getUsedConstants ++ v.value.getUsedConstants).all
-          fun d => !(left.any (·.1 == d))
-        if ready.isEmpty then throw <| IO.userError "replaced theorems depend on each other cyclically"
-        order := order ++ ready.toArray
-        left := left.filter fun (c, _) => !ready.any (·.1 == c)
+      let mut placed : NameSet := {}
+      let mut pending := replaced.toList.map (·.1)
+      while !pending.isEmpty do
+        let ready := pending.filter fun c => (reach c).toList.all fun d => d == c || placed.contains d
+        if ready.isEmpty then throw <| IO.userError "split theorems depend on each other cyclically"
+        for c in ready do
+          order := order.push (c, (replaced.find? c).get!)
+          placed := placed.insert c
+        pending := pending.filter fun c => !ready.contains c
       for (c, _) in order do
         modify fun st => { st with visitedConstants := st.visitedConstants.insert c }
       for (c, val) in order do
