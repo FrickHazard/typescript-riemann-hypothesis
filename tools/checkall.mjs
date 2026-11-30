@@ -23,7 +23,7 @@ import { readFileSync, appendFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readResults, gaps, union, editionOf } from "./ranges.mjs";
+import { readResults, gaps, union, editionOf, covered } from "./ranges.mjs";
 
 const args = process.argv.slice(2);
 const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : d; };
@@ -226,6 +226,18 @@ console.error(`${Object.keys(m).length} modules, ${Object.keys(m).length - modsL
   (skippedSingles ? `; ${skippedSingles} single declarations that failed before skipped (--retry-singles)` : ""));
 
 let next = 0, done = 0, okNow = 0, bad = 0;
+// Progress over the whole proof: declarations verified by this kernel (its results file,
+// this run's verdicts included) out of all declarations of the manifest, kept per module.
+const ALL = Object.keys(m).reduce((s, x) => s + count(x), 0);
+const okIv = new Map([...R.okR].map(([x, iv]) => [x, [...iv]]));
+const covMod = new Map([...okIv].map(([x, iv]) => [x, Math.min(count(x), covered(count(x), iv))]));
+let verified = [...covMod.values()].reduce((a, b) => a + b, 0), verifiedAtStart = verified;
+const addOk = (x, a, b) => {
+  const iv = okIv.get(x) ?? okIv.set(x, []).get(x); iv.push({ a, b });
+  const c = Math.min(count(x), covered(count(x), iv)); verified += c - (covMod.get(x) ?? 0); covMod.set(x, c);
+};
+const progress = () => `verified ${verified.toLocaleString("en")}/${ALL.toLocaleString("en")} declarations (${(100 * verified / ALL).toFixed(1)}%, +${(verified - verifiedAtStart).toLocaleString("en")} in this run)`;
+console.error(`[0.0 min] ${progress()}`);
 const t0 = Date.now();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const running = new Map(); // process group -> { u, need, rss, t, big, evicted }
@@ -285,8 +297,13 @@ async function runBig() {
 // Always on (also without --start-mb, where every job counts with its full heap): it records
 // peaks, stops a job that thrashes at its heap limit, and requeues the newest job if the
 // processes still outgrow the budget (V8 can use some memory beyond its heap).
+let lastBeat = Date.now();
 const watch = setInterval(() => {
   readBudget();
+  if (Date.now() - lastBeat >= 300000) {
+    lastBeat = Date.now();
+    console.error(`[${((Date.now() - t0) / 60000).toFixed(1)} min] ${progress()}; units ${done}/${todo.length}, ${running.size} running (${Math.round(inUse())} MB of ${BUDGET}), ${bigQ.length} waiting for the big heap`);
+  }
   if (!running.size) return;
   let ps; try { ps = execFileSync("ps", ["-eo", "pgid=,rss="], { encoding: "utf8" }); } catch { return; }
   const rss = new Map(), top = new Map();
@@ -336,6 +353,7 @@ function check(u, big) {
       const status = job.early ? "CRASH" : sig ? "TIMEOUT" : code === 0 ? "OK" : / error TS\d+/.test(out) ? "FAILED" : "CRASH";
       const errLine = out.split("\n").find((l) => / error TS\d+:/.test(l))?.replace(/^.*error TS\d+: /, "");
       const err = job.early ? `stopped early: at the heap limit for ${EARLY_S} s` : status === "OK" ? "" : (errLine ?? out.split("\n").filter((l) => l && !l.startsWith("tsc peak RSS")).pop() ?? "").trim().slice(0, 300);
+      if (status === "OK" && u.mod) addOk(u.mod, u.a, u.b);
       if (status === "OK" && peakOf(out)) recentPeaks.push(peakOf(out)), recentPeaks.length > 20 && recentPeaks.shift();
       const peakMB = peakOf(out) ?? (job.maxRss ? Math.round(job.maxRss) : "");
       appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\t${u.mod ? edition(u.mod)?.ed ?? "" : u.ed ?? ""}\n`);
@@ -358,7 +376,7 @@ function check(u, big) {
         console.error(`  split ${mod} into ${cuts.slice(0, -1).map((c, i) => c + "-" + cuts[i + 1]).join(", ")}`);
       }
       if (done % 50 === 0 || status !== "OK")
-        console.error(`[${((Date.now() - t0) / 60000).toFixed(1)} min] ${done}/${todo.length} checked (${okNow} OK, ${bad} not): ${mod} ${status} ${secs}s ${err.slice(0, 120)}`);
+        console.error(`[${((Date.now() - t0) / 60000).toFixed(1)} min] ${progress()}; units ${done}/${todo.length} (${okNow} OK, ${bad} not): ${mod} ${status} ${secs}s ${err.slice(0, 120)}`);
       res();
     });
   });
@@ -367,4 +385,4 @@ function check(u, big) {
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => { for (const g of running.keys()) try { process.kill(-g, "SIGKILL"); } catch {} process.exit(130); });
 await Promise.all([run(), runBig()]);
 if (watch) clearInterval(watch);
-console.error(`done: ${okNow} OK, ${bad} not OK of ${todo.length} in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+console.error(`done: ${okNow} OK, ${bad} not OK of ${todo.length} units in ${((Date.now() - t0) / 60000).toFixed(1)} min; ${progress()}`);
