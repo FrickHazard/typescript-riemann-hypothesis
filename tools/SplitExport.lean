@@ -90,7 +90,10 @@ partial def splitProof (base : Name) (minNodes : Nat) (e : Expr) : StateRefT Spl
     | .lam .. => lambdaTelescope e fun xs b => do mkLambdaFVars xs (← splitProof base minNodes b)
     | .letE n t v b nd =>
       let v ← splitProof base minNodes v
-      withLetDecl n t v (nondep := nd) fun x => do mkLetFVars #[x] (← splitProof base minNodes (b.instantiate1 x))
+      -- generalizeNondepLet := false: by default a nondependent let (`have x := v; b`) comes
+      -- back as `fun x => b`, a proof of a different statement
+      withLetDecl n t v (nondep := nd) fun x => do
+        mkLetFVars #[x] (← splitProof base minNodes (b.instantiate1 x)) (generalizeNondepLet := false)
     | .mdata _ b => splitProof base minNodes b
     | .proj s i b => pure (.proj s i (← splitProof base minNodes b))
     | .app .. =>
@@ -156,10 +159,18 @@ def main (args : List String) : IO Unit := do
     let some n := table[t]? | throw <| IO.userError s!"theorem {t} not found"
     let some (.thmInfo val) := env.find? n | throw <| IO.userError s!"{t} is not a theorem"
     let ((v, s), env') ← runMeta env ((splitProof n minNodes val.value).run {})
+    -- the new proof itself, by Lean's kernel too (under a scratch name, not exported): the
+    -- auxiliary theorems were each checked when added, the proof that uses them was not
+    let chk : Declaration := .thmDecl { val with name := n ++ `_split_check, value := v, all := [n ++ `_split_check] }
+    let (err, _) ← runMeta env' do
+      try addDecl chk; pure none catch e => pure (some (← e.toMessageData.toString))
+    if let some e := err then
+      IO.eprintln s!"{t}: NOT SPLIT, Lean's kernel rejects the split proof: {e.take (if (← IO.getEnv "SPLIT_DEBUG").isSome then 20000 else 300)}"
+      continue
     env := env'
     replaced := replaced.insert n { val with value := v }
     for a in s.made do aux := aux.insert a
-    IO.eprintln s!"{t}: {dagSize val.value} nodes -> {dagSize v} nodes and {s.made.size} auxiliary theorems"
+    IO.eprintln s!"{t}: {dagSize val.value} nodes -> {dagSize v} nodes and {s.made.size} auxiliary theorems (split proof accepted by Lean's kernel)"
     for a in s.made do
       if let some (.thmInfo av) := env.find? a then
         IO.eprintln s!"  {a}: type {dagSize av.type}, value {dagSize av.value} nodes"
