@@ -222,6 +222,10 @@ if (opt("--plan")) { for (const u of units.filter((u) => u.mod === opt("--plan")
 // there, so the run does not end with one long unit and idle slots.
 for (const u of units) if (u.pri === 2) u.est = priorTime(u.mod, u.a, u.b);
 units.sort((a, b) => (a.pri ?? -1) - (b.pri ?? -1) || (a.pri === 2 ? b.est - a.est : 0) || a.cost - b.cost || (a.key < b.key ? -1 : 1));
+// --no-recheck: leave out what an earlier kernel already verified (priority 2): check only
+// what failed or no kernel has checked yet (re-checking everything with this kernel, for a
+// one-kernel verdict, is then a later run without the flag).
+if (args.includes("--no-recheck")) { const n = units.length; units.splice(0, n, ...units.filter((u) => u.pri !== 2)); console.error(`--no-recheck: ${n - units.length} units an earlier kernel verified left out`); }
 // --dry: print the order of work (key, priority, earlier measured seconds) and exit.
 if (args.includes("--dry")) { for (const u of bigQ) console.log(`${u.key}\tbig`); for (const u of units) console.log(`${u.key}\t${u.pri ?? ""}\t${u.est?.toFixed(0) ?? ""}`); process.exit(0); }
 const todo = units;
