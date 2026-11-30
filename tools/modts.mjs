@@ -158,8 +158,12 @@ function emitModule(mod, text, owner, outDir) {
   const apiFile = file.replace(/\.ts$/, ".api.ts");
   writeFileSync(apiFile + ".tmp", apiOut);
   renameSync(apiFile + ".tmp", apiFile);
+  // split: re-exported by tools/SplitExport.lean (its auxiliary theorems are THM._split_<i>;
+  // no Lean name of the original export ends so): results rows from before carry no edition
+  // and name moved positions, so they are void (tools/ranges.mjs, editionOf)
+  const split = decls.some((d) => /\._split_\d+$/.test(d[0]));
   return { ts: relative(outDir, file), decls: decls.map((d) => d[0]), uses: usesSorted,
-    nodes: body.length - decls.length, bytes: out.length, apiBytes: apiOut.length };
+    nodes: body.length - decls.length, bytes: out.length, apiBytes: apiOut.length, ...(split ? { split: true } : {}) };
 }
 
 if (isMainThread) {

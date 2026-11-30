@@ -142,6 +142,12 @@ echo "leanprover/lean4:v4.35.0" > ../lean4export-v435/lean-toolchain
 cut -f1 ../rh2-deps.tsv > ../rh2-names.txt
 (cd lean/riemann-hypothesis && lake env ../../../lean4export-v435/.lake/build/bin/modexport Main ../../../rh2-names.txt ../../../rh2-ndjson 0 1 11)
 node --max-old-space-size=16000 tools/modts.mjs ../rh2-ndjson proof
+# Heavy theorems (tools/split-targets.tsv: their check does not fit a 12 GB heap) re-exported
+# with large sub-proofs as auxiliary theorems THM._split_<i>, then modts, names, apirefs (7 min).
+# Statements are unchanged and the kernel checks every piece: a wrong split can only fail.
+cp tools/SplitExport.lean ../lean4export-v435/ && printf '\n[[lean_exe]]\nname = "splitexport"\nroot = "SplitExport"\n' >> ../lean4export-v435/lakefile.toml
+(cd ../lean4export-v435 && lake build splitexport)
+tools/split.sh ../rh2-ndjson proof lean/riemann-hypothesis ../lean4export-v435
 ```
 
 ### Original edition: 59,869 files (Lean v4.37.0-rc1)

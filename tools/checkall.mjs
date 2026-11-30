@@ -22,6 +22,7 @@
 import { readFileSync, appendFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readResults, gaps, union, editionOf } from "./ranges.mjs";
 
 const args = process.argv.slice(2);
@@ -114,7 +115,11 @@ const units = [];
 // declaration files without re-checking them, skipLibCheck), and the global name table
 // (tools/names.mjs), which must be free of duplicates.
 if (!ok.has("@kernel")) units.push({ key: "@kernel", tsconfig: join(REPO, "kernel.tsconfig.json"), decls: 0, cost: -2 });
-if (!ok.has("@names")) units.push({ key: "@names", tsconfig: join(PROOF, "names.tsconfig.json"), decls: 0, cost: -1 });
+// names.d.ts changes when declarations are added (split modules): its check counts only for
+// the edition it ran on (the file's hash, recorded like a module's).
+const namesEd = createHash("sha1").update(readFileSync(join(PROOF, "names.d.ts"))).digest("hex").slice(0, 12);
+if (!(R.last.get("@names")?.st === "OK" && R.last.get("@names")?.ed === namesEd))
+  units.push({ key: "@names", tsconfig: join(PROOF, "names.tsconfig.json"), decls: 0, cost: -1, ed: namesEd });
 // Per module: the declarations not yet covered by OK results, in ranges of at most CHUNK
 // declarations, or smaller where a range already timed out or crashed (it is bisected:
 // half its size). A single declaration that already failed that way is retried only with
@@ -325,7 +330,7 @@ function check(u, big) {
       const err = job.early ? `stopped early: at the heap limit for ${EARLY_S} s` : status === "OK" ? "" : (errLine ?? out.split("\n").filter((l) => l && !l.startsWith("tsc peak RSS")).pop() ?? "").trim().slice(0, 300);
       if (status === "OK" && peakOf(out)) recentPeaks.push(peakOf(out)), recentPeaks.length > 20 && recentPeaks.shift();
       const peakMB = peakOf(out) ?? (job.maxRss ? Math.round(job.maxRss) : "");
-      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\t${u.mod ? edition(u.mod)?.ed ?? "" : ""}\n`);
+      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\t${u.mod ? edition(u.mod)?.ed ?? "" : u.ed ?? ""}\n`);
       done++; if (status === "OK") okNow++; else bad++;
       // Too heavy as one unit: bisect, and check the halves next (piecewise down to
       // single declarations).

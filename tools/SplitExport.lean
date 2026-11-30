@@ -5,7 +5,7 @@ declarations too heavy for one tsc process.
   lake env lean --run SplitExport.lean MODULE NAMES.txt OUT.ndjson MIN_NODES THEOREM...
 
 (run from the proof's Lean project, with lean4export's build on LEAN_PATH; NAMES.txt is the
-list of exported constants ModExport was given). Each THEOREM's
+module's declarations in the original export, one per line). Each THEOREM's
 proof is rewritten bottom-up: every proof argument of an application (also under binders)
 that has at least MIN_NODES nodes (DAG size, after its own splitting) becomes an auxiliary
 theorem `THEOREM._split_<i>` whose statement is that sub-proof's type, closed over the local
@@ -52,18 +52,6 @@ structure SplitState where
   /-- DAG sizes of results, same reason -/
   size : Std.HashMap Expr Nat := {}
 
-/-- The sub-proof `a` as a new auxiliary theorem, applied to the locals it uses. -/
-def liftProof (base : Name) (a : Expr) : StateRefT SplitState MetaM Expr := do
-  let ty ← instantiateMVars (← inferType a)
-  -- let-bound locals (the proof's own `let`s) are inlined, so every auxiliary theorem and its
-  -- caller agree on them (as parameters, an inner theorem's statement would not match)
-  let r ← Closure.mkValueTypeClosure ty a (zetaDelta := true)
-  let s ← get
-  let name := base ++ Name.mkSimple s!"_split_{s.next}"
-  set { s with next := s.next + 1, made := s.made.push name }
-  addDecl (.thmDecl { name, levelParams := r.levelParams.toList, type := r.type, value := r.value })
-  return mkAppN (mkConst name r.levelArgs.toList) r.exprArgs
-
 /-- DAG size, memoized across calls (an approximation: sharing between siblings is
 counted twice, which only makes a cut come earlier). -/
 partial def sizeOf' (e : Expr) : StateRefT SplitState MetaM Nat := do
@@ -76,6 +64,25 @@ partial def sizeOf' (e : Expr) : StateRefT SplitState MetaM Nat := do
     | _ => pure 1
   modify fun s => { s with size := s.size.insert e n }
   return n
+
+/-- The sub-proof `a` as a new auxiliary theorem, applied to the locals it uses; `a` itself
+if Lean's kernel rejects that theorem (the closure can miss a dependency, e.g. a local whose
+type mentions a let-bound one), which only means one cut less. -/
+def liftProof (base : Name) (a : Expr) : StateRefT SplitState MetaM Expr := do
+  let s ← get
+  let name := base ++ Name.mkSimple s!"_split_{s.next}"
+  try
+    let ty ← instantiateMVars (← inferType a)
+    -- let-bound locals (the proof's own `let`s) are inlined, so every auxiliary theorem and its
+    -- caller agree on them (as parameters, an inner theorem's statement would not match)
+    let r ← Closure.mkValueTypeClosure ty a (zetaDelta := true)
+    addDecl (.thmDecl { name, levelParams := r.levelParams.toList, type := r.type, value := r.value })
+    set { s with next := s.next + 1, made := s.made.push name }
+    return mkAppN (mkConst name r.levelArgs.toList) r.exprArgs
+  catch e =>
+    IO.eprintln s!"  kept inline (rejected as {name}, {← sizeOf' a} nodes): {(← e.toMessageData.toString).take 300}"
+    set { s with next := s.next + 1 }
+    return a
 
 partial def splitProof (base : Name) (minNodes : Nat) (e : Expr) : StateRefT SplitState MetaM Expr := do
   if let some r := (← get).done[e]? then return r
@@ -111,11 +118,15 @@ def main (args : List String) : IO Unit := do
   let env ← importModules #[{ module := modName }] {}
   let some modIdx := env.getModuleIdx? modName | throw <| IO.userError s!"module {mod} not loaded"
   let table : Std.HashMap String Name := env.constants.toList.foldl (fun t (n, _) => t.insert n.toString n) {}
-  -- the module's exported constants, as ModExport selects them
+  -- the module's exported constants: exactly those of its original export (NAMES.txt, e.g.
+  -- the manifest's `decls`), not recomputed: a constant Lean realizes on demand (a
+  -- `congr_simp` lemma) belongs to whichever module realized it first, which depends on
+  -- what is imported (ModExport imports the whole proof, this only the module)
   let mut own : NameSet := {}
   for line in (← IO.FS.lines namesPath) do
-    if let some n := table[line]? then
-      if env.getModuleIdxFor? n == some modIdx then own := own.insert n
+    if line.isEmpty then continue
+    let some n := table[line]? | throw <| IO.userError s!"{line} not found"
+    own := own.insert n
   let mut env := env
   let mut replaced : NameMap TheoremVal := {}
   let mut aux : NameSet := {}

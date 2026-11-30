@@ -26,7 +26,7 @@ export function readResults(text, count, edition) {
   for (const l of text.split("\n")) {
     const [k, st, t, , err, peak, heap, cp, ed] = l.split("\t"); if (!k) continue;
     if (edition && !k.startsWith("@")) { const want = edition(parseKey(k, count).mod); if (want && (ed ? ed !== want.ed : want.strict)) continue; }
-    last.set(k, { st, t: Number(t), err, peak: peak ? Number(peak) : undefined, heap: heap ? Number(heap) : undefined, cp: cp === "cp" });
+    last.set(k, { st, t: Number(t), err, peak: peak ? Number(peak) : undefined, heap: heap ? Number(heap) : undefined, cp: cp === "cp", ed });
   }
   for (const [k, r] of last) {
     if (k.startsWith("@")) continue;
