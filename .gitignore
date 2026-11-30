@@ -11,3 +11,4 @@ proof/check/**/*.pruned*
 proof/check/**/*.env.ts
 proof/check/**/*.envd.d.ts
 proof/apirefs.tsv
+proof/apirefs.tsv.manifest-sha1

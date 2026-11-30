@@ -22,6 +22,12 @@ npm install
 npm run verify
 ```
 
+`npm run verify` is made to finish on any machine with 16 GB of memory, however slowly: jobs
+are counted with their full heap so they never outgrow memory, there are no timeouts, and a
+unit that runs out of memory is split down to single declarations, which get a 12 GB heap
+(alone, if that is all that fits). It is resumable: every verdict is saved as it comes in, so
+stop it at any time and run it again to continue. Progress: `node tools/status.mjs proof`.
+
 Project Break down:
 1. Implement LEAN kernel in Typescript types (Calculus of Inductive Construction) [kernel](/src)
 2. Add hook to a LEAN compiler to intercept base types received by LEAN kernel during Riemann hypothesis proof (including MathLib code)
@@ -199,7 +205,7 @@ TSC_HEAP_MB=12000 node tools/batch.mjs run ../rh-ts --size 300 --count 40 --thm-
 
 ## To do once the full proof is checked: a committed check plan for plain `tsc -b`
 
-Today `tools/checkall.mjs` decides at run time how to split the proof into tsc runs (ranges of a module's declarations, bisected when too heavy; bigger heap and cheap projections for single heavy declarations), and `tools/modcheck.mjs` generates each unit's check file and tsconfig under `proof/check/`. The export (`proof/ts/`) is never changed. To let a user verify with `tsc -b` alone:
+Today `tools/checkall.mjs` decides at run time how to split the proof into tsc runs (ranges of a module's declarations, bisected when too heavy; bigger heap and cheap projections for single heavy declarations), and `tools/modcheck.mjs` generates each unit's check file and tsconfig under `proof/check/`. The export (`proof/ts/`) is not changed by checking (only by `tools/split.sh`, which re-exports a few heavy theorems as pieces: tools/split-targets.tsv). To let a user verify with `tsc -b` alone:
 
 1. **Plan file** (TSV, committed): every unit as module, declaration range, heap, conversion strategy.
 2. **Generated from the plan**: each unit's `.check.ts` + `tsconfig.json`, and a root `tsconfig.json` whose `references` list them all, so one `tsc -b` (patched TypeScript, large stack and heap via `tools/tsc.sh -b` or `NODE_OPTIONS`) checks everything. Units are independent: each checks its declarations against the unchanged module files.

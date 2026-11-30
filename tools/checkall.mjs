@@ -2,7 +2,7 @@
 // Check every module of proof/ with tsc (via tools/modcheck.mjs), in parallel, resumably.
 //
 //   node tools/checkall.mjs PROOF_DIR [--jobs N] [--timeout SECONDS] [--heap MB] [--chunk K] [--results FILE]
-//                                     [--single-timeout SECONDS] [--retry-singles]
+//                                     [--single-timeout SECONDS] [--retry-singles]   (timeouts: 0 = none)
 //
 // Results go to PROOF_DIR/results.<kernel commit>.tsv by default: verdicts belong to one
 // kernel version, so run from a clean checkout (a worktree) of that commit.
@@ -61,6 +61,9 @@ const BUDGET_FILE = opt("--budget-file");
 const readBudget = () => { if (!BUDGET_FILE || !existsSync(BUDGET_FILE)) return; const b = Number(readFileSync(BUDGET_FILE, "utf8").trim()); if (b > 0 && b !== BUDGET) { console.error(`  budget ${BUDGET} -> ${b} MB`); BUDGET = b; } };
 readBudget();
 const START_MB = Number(opt("--start-mb", 0));
+// A job that needs more than the whole budget would wait forever: refuse up front.
+for (const [what, h] of [["--heap", HEAP], ["--big-heap", BIG_HEAP]])
+  if (RESERVE(h) > BUDGET) { console.error(`${what} ${h} MB needs ${RESERVE(h)} MB, more than the memory budget (${BUDGET} MB): lower ${what} or raise --mem-budget`); process.exit(2); }
 const EARLY_S = Number(opt("--early-crash", 180));
 // --prune: pruned environments (modcheck --prune; needs PROOF_DIR/apirefs.tsv, tools/apirefs.mjs).
 const PRUNE = args.includes("--prune") ? ["--prune"] : [];
@@ -279,7 +282,10 @@ async function runBig() {
   }
 }
 // The memory watchdog (only with --start-mb: otherwise every job reserves its full heap).
-const watch = START_MB && setInterval(() => {
+// Always on (also without --start-mb, where every job counts with its full heap): it records
+// peaks, stops a job that thrashes at its heap limit, and requeues the newest job if the
+// processes still outgrow the budget (V8 can use some memory beyond its heap).
+const watch = setInterval(() => {
   readBudget();
   if (!running.size) return;
   let ps; try { ps = execFileSync("ps", ["-eo", "pgid=,rss="], { encoding: "utf8" }); } catch { return; }
@@ -319,7 +325,9 @@ function check(u, big) {
     let out = "";
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
     // Kill the whole process group on timeout: modcheck and the tsc it started.
-    const timer = setTimeout(() => { try { process.kill(-p.pid, "SIGKILL"); } catch {} }, (u.decls === 1 ? SINGLE_TIMEOUT : TIMEOUT) * 1000);
+    // (a limit of 0: none; a slow machine then just takes longer)
+    const limit = u.decls === 1 ? SINGLE_TIMEOUT : TIMEOUT;
+    const timer = limit > 0 ? setTimeout(() => { try { process.kill(-p.pid, "SIGKILL"); } catch {} }, limit * 1000) : null;
     p.on("close", (code, sig) => {
       clearTimeout(timer);
       running.delete(p.pid);
