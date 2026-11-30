@@ -1,0 +1,158 @@
+/-
+Re-export one module with some of its theorems split into auxiliary theorems, for
+declarations too heavy for one tsc process.
+
+  lake env lean --run SplitExport.lean MODULE NAMES.txt OUT.ndjson MIN_NODES THEOREM...
+
+(run from the proof's Lean project, with lean4export's build on LEAN_PATH; NAMES.txt is the
+list of exported constants ModExport was given). Each THEOREM's
+proof is rewritten bottom-up: every proof argument of an application (also under binders)
+that has at least MIN_NODES nodes (DAG size, after its own splitting) becomes an auxiliary
+theorem `THEOREM._split_<i>` whose statement is that sub-proof's type, closed over the local
+variables it uses (Lean's own `mkValueTypeClosure`, as for `_proof_<i>` lemmas), and the
+sub-proof is replaced by that theorem applied to those variables. The output is the module's
+export (as ModExport writes it) with the auxiliary theorems added before THEOREM and
+THEOREM's value replaced.
+
+Soundness does not depend on this tool: THEOREM's statement and every other declaration are
+unchanged, the auxiliary theorems are new declarations the kernel checks like any other,
+and THEOREM's new proof is checked against its unchanged statement. A wrong split can only
+make a check fail. (By proof irrelevance any proof of a proposition serves; Lean adds the
+auxiliary theorems with its own kernel here too, as it does for `_proof_<i>`.)
+-/
+import Export
+import Std.Data.HashSet
+open Lean Meta
+
+/-- Number of distinct subterms (sharing counted once). -/
+def dagSize (e : Expr) : Nat := Id.run do
+  let mut seen : Std.HashSet Expr := {}
+  let mut todo := #[e]
+  let mut n := 0
+  while h : todo.size > 0 do
+    let x := todo[todo.size - 1]
+    todo := todo.pop
+    if seen.contains x then continue
+    seen := seen.insert x
+    n := n + 1
+    match x with
+    | .app f a => todo := todo.push f |>.push a
+    | .lam _ t b _ | .forallE _ t b _ => todo := todo.push t |>.push b
+    | .letE _ t v b _ => todo := todo.push t |>.push v |>.push b
+    | .mdata _ b | .proj _ _ b => todo := todo.push b
+    | _ => pure ()
+  return n
+
+structure SplitState where
+  next : Nat := 0
+  made : Array Name := #[]
+  /-- results per subterm (with its free locals, which are unique), so a shared subterm
+  is visited once: the proof is a DAG, much smaller than its tree -/
+  done : Std.HashMap Expr Expr := {}
+  /-- DAG sizes of results, same reason -/
+  size : Std.HashMap Expr Nat := {}
+
+/-- The sub-proof `a` as a new auxiliary theorem, applied to the locals it uses. -/
+def liftProof (base : Name) (a : Expr) : StateRefT SplitState MetaM Expr := do
+  let ty ← instantiateMVars (← inferType a)
+  -- let-bound locals (the proof's own `let`s) are inlined, so every auxiliary theorem and its
+  -- caller agree on them (as parameters, an inner theorem's statement would not match)
+  let r ← Closure.mkValueTypeClosure ty a (zetaDelta := true)
+  let s ← get
+  let name := base ++ Name.mkSimple s!"_split_{s.next}"
+  set { s with next := s.next + 1, made := s.made.push name }
+  addDecl (.thmDecl { name, levelParams := r.levelParams.toList, type := r.type, value := r.value })
+  return mkAppN (mkConst name r.levelArgs.toList) r.exprArgs
+
+/-- DAG size, memoized across calls (an approximation: sharing between siblings is
+counted twice, which only makes a cut come earlier). -/
+partial def sizeOf' (e : Expr) : StateRefT SplitState MetaM Nat := do
+  if let some n := (← get).size[e]? then return n
+  let n ← match e with
+    | .app f a => pure (1 + (← sizeOf' f) + (← sizeOf' a))
+    | .lam _ t b _ | .forallE _ t b _ => pure (1 + (← sizeOf' t) + (← sizeOf' b))
+    | .letE _ t v b _ => pure (1 + (← sizeOf' t) + (← sizeOf' v) + (← sizeOf' b))
+    | .mdata _ b | .proj _ _ b => pure (1 + (← sizeOf' b))
+    | _ => pure 1
+  modify fun s => { s with size := s.size.insert e n }
+  return n
+
+partial def splitProof (base : Name) (minNodes : Nat) (e : Expr) : StateRefT SplitState MetaM Expr := do
+  if let some r := (← get).done[e]? then return r
+  let r ← match e with
+    | .lam .. => lambdaTelescope e fun xs b => do mkLambdaFVars xs (← splitProof base minNodes b)
+    | .letE n t v b nd =>
+      let v ← splitProof base minNodes v
+      withLetDecl n t v (nondep := nd) fun x => do mkLetFVars #[x] (← splitProof base minNodes (b.instantiate1 x))
+    | .mdata _ b => splitProof base minNodes b
+    | .proj s i b => pure (.proj s i (← splitProof base minNodes b))
+    | .app .. =>
+      let f := e.getAppFn
+      let mut args := e.getAppArgs
+      for i in [:args.size] do
+        let a ← splitProof base minNodes args[i]!
+        args := args.set! i (← if (← sizeOf' a) ≥ minNodes && (← isProof a) then liftProof base a else pure a)
+      pure (mkAppN f args)
+    | _ => pure e
+  modify fun s => { s with done := s.done.insert e r }
+  return r
+
+def runMeta (env : Environment) (x : MetaM α) : IO (α × Environment) := do
+  let ctx : Core.Context := { fileName := "<split>", fileMap := default, maxHeartbeats := 0 }
+  let (a, st) ← (x.run' {} {}).toIO ctx { env }
+  return (a, st.env)
+
+def main (args : List String) : IO Unit := do
+  let mod :: namesPath :: out :: minS :: thms := args
+    | throw <| IO.userError "usage: SplitExport MODULE NAMES.txt OUT.ndjson MIN_NODES THEOREM..."
+  let some minNodes := minS.toNat? | throw <| IO.userError "bad MIN_NODES"
+  initSearchPath (← findSysroot)
+  let modName := Syntax.decodeNameLit ("`" ++ mod) |>.get!
+  let env ← importModules #[{ module := modName }] {}
+  let some modIdx := env.getModuleIdx? modName | throw <| IO.userError s!"module {mod} not loaded"
+  let table : Std.HashMap String Name := env.constants.toList.foldl (fun t (n, _) => t.insert n.toString n) {}
+  -- the module's exported constants, as ModExport selects them
+  let mut own : NameSet := {}
+  for line in (← IO.FS.lines namesPath) do
+    if let some n := table[line]? then
+      if env.getModuleIdxFor? n == some modIdx then own := own.insert n
+  let mut env := env
+  let mut replaced : NameMap TheoremVal := {}
+  let mut aux : NameSet := {}
+  for t in thms do
+    let some n := table[t]? | throw <| IO.userError s!"theorem {t} not found"
+    let some (.thmInfo val) := env.find? n | throw <| IO.userError s!"{t} is not a theorem"
+    let ((v, s), env') ← runMeta env ((splitProof n minNodes val.value).run {})
+    env := env'
+    replaced := replaced.insert n { val with value := v }
+    for a in s.made do aux := aux.insert a
+    IO.eprintln s!"{t}: {dagSize val.value} nodes -> {dagSize v} nodes and {s.made.size} auxiliary theorems"
+    for a in s.made do
+      if let some (.thmInfo av) := env.find? a then
+        IO.eprintln s!"  {a}: type {dagSize av.type}, value {dagSize av.value} nodes"
+  let only := aux.foldl (·.insert ·) own
+  let h ← IO.FS.Handle.mk out .write
+  let old ← IO.setStdout (IO.FS.Stream.ofHandle h)
+  try
+    M.run env do
+      let _ ← initState env []
+      modify fun st => { st with exportOnly := some only }
+      dumpMetadata
+      -- the split theorems first (their auxiliary theorems and other dependencies before
+      -- them), so no other constant pulls in the original
+      for (c, val) in replaced do
+        modify fun st => { st with noMDataExprs := {}, visitedConstants := st.visitedConstants.insert c }
+        for d in val.type.getUsedConstants ++ val.value.getUsedConstants do dumpConstant d
+        let obj := Json.mkObj [("thm", Json.mkObj [
+          ("name", ← dumpName val.name),
+          ("levelParams", ← dumpUparams val.levelParams),
+          ("type", ← dumpExpr val.type),
+          ("value", ← dumpExpr val.value),
+          ("all", ← dumpNames val.all)])]
+        IO.println obj.compress
+      for c in own.toList do
+        modify fun st => { st with noMDataExprs := {} }
+        dumpConstant c
+  finally
+    let _ ← IO.setStdout old
+  h.flush

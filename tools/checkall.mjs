@@ -22,7 +22,7 @@
 import { readFileSync, appendFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
-import { readResults, gaps, union } from "./ranges.mjs";
+import { readResults, gaps, union, editionOf } from "./ranges.mjs";
 
 const args = process.argv.slice(2);
 const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : d; };
@@ -73,8 +73,8 @@ const dirty = execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", "s
 if (dirty) { console.error(`kernel (src/) has uncommitted changes; refusing to record verdicts:\n${dirty}`); process.exit(2); }
 const results = resolve(opt("--results", join(PROOF, `results.${commit}.tsv`)));
 console.error(`kernel ${commit}; results -> ${results}`);
-const count = (x) => m[x]?.decls.length ?? 0;
-const R = existsSync(results) ? readResults(readFileSync(results, "utf8"), count) : { okR: new Map(), failR: new Map(), last: new Map() };
+const count = (x) => m[x]?.decls.length ?? 0, edition = editionOf(m);
+const R = existsSync(results) ? readResults(readFileSync(results, "utf8"), count, edition) : { okR: new Map(), failR: new Map(), last: new Map() };
 const ok = new Set([...R.last].filter(([, r]) => r.st === "OK").map(([k]) => k));
 
 // Order of work, from the results of earlier kernels (the other results.k*.tsv; --no-prior
@@ -87,7 +87,7 @@ const covers = (iv, a, b) => (iv ?? []).some((f) => f.a <= a && b <= f.b);
 const prior = { ok: new Map(), fail: new Map(), rows: new Map() };
 if (!args.includes("--no-prior")) {
   for (const f of readdirSync(PROOF).filter((f) => /^results\.k[0-9a-f]+\.tsv$/.test(f) && join(PROOF, f) !== results)) {
-    const P = readResults(readFileSync(join(PROOF, f), "utf8"), count);
+    const P = readResults(readFileSync(join(PROOF, f), "utf8"), count, edition);
     for (const [x, iv] of P.okR) (prior.ok.get(x) ?? prior.ok.set(x, []).get(x)).push(...iv);
     for (const [x, iv] of P.okR) (prior.rows.get(x) ?? prior.rows.set(x, []).get(x)).push(...iv);
     for (const [x, iv] of P.failR) (prior.fail.get(x) ?? prior.fail.set(x, []).get(x)).push(...iv.filter((f) => f.st === "TIMEOUT" || f.st === "CRASH"));
@@ -325,7 +325,7 @@ function check(u, big) {
       const err = job.early ? `stopped early: at the heap limit for ${EARLY_S} s` : status === "OK" ? "" : (errLine ?? out.split("\n").filter((l) => l && !l.startsWith("tsc peak RSS")).pop() ?? "").trim().slice(0, 300);
       if (status === "OK" && peakOf(out)) recentPeaks.push(peakOf(out)), recentPeaks.length > 20 && recentPeaks.shift();
       const peakMB = peakOf(out) ?? (job.maxRss ? Math.round(job.maxRss) : "");
-      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\n`);
+      appendFileSync(results, `${mod}\t${status}\t${secs}\t${u.decls}\t${err.replace(/\t/g, " ")}\t${peakMB}\t${heap}\t${u.cp ? "cp" : ""}\t${u.mod ? edition(u.mod)?.ed ?? "" : ""}\n`);
       done++; if (status === "OK") okNow++; else bad++;
       // Too heavy as one unit: bisect, and check the halves next (piecewise down to
       // single declarations).

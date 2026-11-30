@@ -3,7 +3,7 @@
 //   node tools/status.mjs [PROOF_DIR] [RESULTS_FILE]   (default: newest results.*.tsv)
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { readResults, covered, gaps } from "./ranges.mjs";
+import { readResults, covered, gaps, editionOf } from "./ranges.mjs";
 const PROOF = resolve(process.argv[2] ?? "proof");
 const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
 const newest = readdirSync(PROOF).filter((f) => /^results\..*\.tsv$/.test(f)).sort((a, b) => statSync(join(PROOF, b)).mtimeMs - statSync(join(PROOF, a)).mtimeMs)[0];
@@ -14,7 +14,7 @@ const count = (x) => m[x]?.decls.length ?? 0;
 const text = existsSync(RES) ? readFileSync(RES, "utf8") : "";
 let secs = 0;
 for (const l of text.split("\n")) { const t = l.split("\t")[2]; if (t) secs += Number(t); }
-const { okR, failR } = readResults(text, count);
+const { okR, failR } = readResults(text, count, editionOf(m));
 let mods = 0, decls = 0, part = 0;
 for (const [x, info] of Object.entries(m)) {
   const n = info.decls.length, k = covered(n, okR.get(x) ?? []);
@@ -28,7 +28,7 @@ console.log(`check time so far: ${(secs / 3600).toFixed(1)} core-hours`);
 // earlier one verified); it is not a verdict: that is one kernel's results over the proof.
 const anyOk = new Map();
 for (const f of readdirSync(PROOF).filter((f) => /^results\.k[0-9a-f]+\.tsv$/.test(f))) {
-  const P = f === RES.split("/").pop() ? { okR } : readResults(readFileSync(join(PROOF, f), "utf8"), count);
+  const P = f === RES.split("/").pop() ? { okR } : readResults(readFileSync(join(PROOF, f), "utf8"), count, editionOf(m));
   for (const [x, iv] of P.okR) (anyOk.get(x) ?? anyOk.set(x, []).get(x)).push(...iv);
 }
 let anyDecls = 0;

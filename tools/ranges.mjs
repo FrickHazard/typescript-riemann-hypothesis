@@ -9,11 +9,23 @@ export function parseKey(key, count) {
   return { mod: key, a: 0, b: count(key) };
 }
 
-/** Read a results file: per module, OK intervals and failed (non-OK, not later OK) intervals. */
-export function readResults(text, count) {
+/**
+ * The edition of a module: its manifest entry's NDJSON hash (12 hex digits), which results
+ * rows record (9th column), and whether rows without one are void (`strict`: the module
+ * was regenerated with split theorems, tools/SplitExport.lean, so its declarations moved).
+ */
+export const editionOf = (m) => (x) => m[x] ? { ed: (m[x].ndjson ?? "").slice(0, 12), strict: !!m[x].split } : null;
+
+/**
+ * Read a results file: per module, OK intervals and failed (non-OK, not later OK) intervals.
+ * With `edition` (editionOf(manifest modules)), rows of another edition of their module are
+ * skipped: a range names declaration positions, which a regenerated module can reassign.
+ */
+export function readResults(text, count, edition) {
   const okR = new Map(), failR = new Map(), last = new Map();
   for (const l of text.split("\n")) {
-    const [k, st, t, , err, peak, heap, cp] = l.split("\t"); if (!k) continue;
+    const [k, st, t, , err, peak, heap, cp, ed] = l.split("\t"); if (!k) continue;
+    if (edition && !k.startsWith("@")) { const want = edition(parseKey(k, count).mod); if (want && (ed ? ed !== want.ed : want.strict)) continue; }
     last.set(k, { st, t: Number(t), err, peak: peak ? Number(peak) : undefined, heap: heap ? Number(heap) : undefined, cp: cp === "cp" });
   }
   for (const [k, r] of last) {
