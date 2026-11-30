@@ -7,3 +7,4 @@ Lib.PadicComparison.Primitive.PeriodCoefficients	1500	New.Variety.CoeffCompBijec
 Lib.Weil.Construction.AdelicRepresentation	1500	New.adelicSum._proof_12
 Lib.GaloisRep.Main.QuadraticStep	1500	--import	TsAlt.QuadraticStep	New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_13=New.GaloisRep.IsSplitPrimeToDisc.exists_place_above_ne._proof_1_13._split_alt
 Lib.PadicComparison.Duality.GoodPairs	1500	New.Variety.ComparedTheory.mulClassOp._proof_6	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine
+Lib.CM.Integrality.LogTheta	1500	New.derivation_eulerAddition._proof_1_3
