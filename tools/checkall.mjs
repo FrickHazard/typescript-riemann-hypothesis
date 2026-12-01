@@ -35,8 +35,8 @@ const LIGHT_CHUNK = Number(opt("--light-chunk", 0)), LIGHT_MB = Number(opt("--li
 // Single declarations get a longer timeout (they cannot be split further).
 const SINGLE_TIMEOUT = Number(opt("--single-timeout", 4 * Number(opt("--timeout", 7200))));
 const RETRY_SINGLES = args.includes("--retry-singles");
-// --defer-big-crashes: a single declaration that ran out of memory in the big heap is set
-// aside (no cheap-projection retry in this run): it needs a leaner kernel, and its retry would
+// --defer-big-crashes: a single declaration that ran out of memory in the big heap, or
+// timed out, is set aside (no cheap-projection retry in this run): it needs a leaner kernel, and its retry would
 // hold the big-heap slot for up to the single timeout. A later run without the flag retries it.
 const DEFER_BIG_CRASHES = args.includes("--defer-big-crashes");
 // Memory budget. Units run with --heap; a single declaration that crashes (out of memory)
@@ -162,6 +162,9 @@ function nextStage(f) {
   if (f.st !== "CRASH" && f.st !== "TIMEOUT") return null;
   if (f.cp) return null;
   if (DEFER_BIG_CRASHES && f.st === "CRASH" && (f.heap ?? 0) >= BIG_HEAP) return null;
+  // and a timeout (its retry would hold a slot for another --single-timeout: in practice a
+  // computation the kernel does slowly, e.g. reflection arithmetic, not a memory problem)
+  if (DEFER_BIG_CRASHES && f.st === "TIMEOUT") return null;
   if (f.st === "CRASH" && (f.heap ?? 0) < BIG_HEAP) return { heap: BIG_HEAP };
   return { heap: BIG_HEAP, cp: true };
 }
