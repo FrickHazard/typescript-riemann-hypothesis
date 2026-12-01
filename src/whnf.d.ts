@@ -244,12 +244,23 @@ type Fields<Ind extends string, E, Is extends number[]> = { [K in keyof Is]: Pro
 export type NatToCtor<V extends string> =
   V extends "0" ? Const<"Nat.zero"> : App<Const<"Nat.succ">, NatLit<NatPred<V>>>;
 
-// null at once for a term with a free local (H): it cannot evaluate to a literal (short of
+// null at once for a term with a free variable (a local without a value; let-bound locals,
+// e.g. omega's certificate polynomials, are evaluated): it cannot evaluate to a literal (short of
 // a redex that discards the local, which whnf then reaches by unfolding instead), and
 // evaluating it to find out recursed once per unit: a + 50000 is succ (a + 49999), whose
 // value is asked for in turn (New.Spanning.Frames: hours per declaration). Sound either way:
 // when the literal path fails, whnf unfolds the operation by its definition.
-type NatVal<S extends St, N extends Nat, E> = H<E> extends true ? null : NatValW<S, N, E>;
+type NatVal<S extends St, N extends Nat, E> = H<E> extends true ? (Opaque<E> extends true ? null : NatValW<S, N, E>) : NatValW<S, N, E>;
+// Does E contain a local without a value (a variable, not a let-bound local, whose value
+// whnf substitutes)? Cached per node; reached only for terms with a local (H).
+type Opaque<E> = H<E> extends false ? false : OpaqueK<E, G<E, "e">>;
+type OpaqueK<E, K> =
+  [K] extends ["local"] ? ("v" extends keyof E ? false : true) :
+  [K] extends ["app"] ? (Opaque<G<E, "f">> extends true ? true : Opaque<G<E, "a">>) :
+  [K] extends ["lam" | "pi"] ? (Opaque<G<E, "t">> extends true ? true : Opaque<G<E, "b">>) :
+  [K] extends ["let"] ? (Opaque<G<E, "t">> extends true ? true : Opaque<G<E, "v">> extends true ? true : Opaque<G<E, "b">>) :
+  [K] extends ["proj"] ? Opaque<G<E, "x">> :
+  false;
 type NatValW<S extends St, N extends Nat, E> =
   Whnf<S, N, E> extends infer W ?
     W extends { e: "nat"; v: infer V } ? V :
