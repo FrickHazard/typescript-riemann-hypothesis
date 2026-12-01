@@ -6,7 +6,7 @@
 
 import type { IsTrue } from "./wf";
 import type { Nat, ToNat } from "./nat";
-import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj, G, NFor } from "./expr";
+import type { Inst, InstMany, InstLevels, Same, Const, App, NatLit, Proj, G, NFor, H } from "./expr";
 import type { Head, Args, MkApps, MkAppsSlice, Take, Drop, At, NAdd, NSub, TakeLast, Range } from "./util";
 import type { NatAdd, NatSub, NatMul, NatDiv, NatMod, NatPow, NatGcd, NatCmp, NatSucc, NatPred } from "./natlit";
 import type { Infer, IsProp } from "./infer";
@@ -244,7 +244,13 @@ type Fields<Ind extends string, E, Is extends number[]> = { [K in keyof Is]: Pro
 export type NatToCtor<V extends string> =
   V extends "0" ? Const<"Nat.zero"> : App<Const<"Nat.succ">, NatLit<NatPred<V>>>;
 
-type NatVal<S extends St, N extends Nat, E> =
+// null at once for a term with a free local (H): it cannot evaluate to a literal (short of
+// a redex that discards the local, which whnf then reaches by unfolding instead), and
+// evaluating it to find out recursed once per unit: a + 50000 is succ (a + 49999), whose
+// value is asked for in turn (New.Spanning.Frames: hours per declaration). Sound either way:
+// when the literal path fails, whnf unfolds the operation by its definition.
+type NatVal<S extends St, N extends Nat, E> = H<E> extends true ? null : NatValW<S, N, E>;
+type NatValW<S extends St, N extends Nat, E> =
   Whnf<S, N, E> extends infer W ?
     W extends { e: "nat"; v: infer V } ? V :
     W extends { e: "const"; n: "Nat.zero" } ? "0" :
@@ -276,9 +282,15 @@ type ReduceNatF<S extends St, N extends Nat, E, F> =
   G<F, "e"> extends "app" ? ReduceNatH<S, N, E, F, G<F, "f">> : null;
 type NatSuccOf<V> = V extends string ? NatLit<NatSucc<V>> : null;
 type ReduceNatH<S extends St, N extends Nat, E, F, H> = G<H, "e"> extends "const" ? ReduceNatOp<S, N, E, F, G<H, "n">> : null;
-type ReduceNatOp<S extends St, N extends Nat, E, F, Op> = Op extends BinOps ? ReduceNatX<S, N, E, Op, NatVal<S, N, G<F, "a">>> : null;
-type ReduceNatX<S extends St, N extends Nat, E, Op extends BinOps, VX> = VX extends string ? ReduceNatY<Op, VX, NatVal<S, N, G<E, "a">>> : null;
-type ReduceNatY<Op extends BinOps, VX extends string, VY> = VY extends string ? BinOp<Op, VX, VY> : null;
+// The second argument first: Nat's operations recurse on it, so when it is not a literal
+// (a symbolic n) the first one is never evaluated. First-argument-first evaluated, e.g. for
+// (a * 50000) + a with a symbolic, a * 50000 to whnf, which unfolds to (a * 49999) + a and
+// evaluates a * 49999 in turn: 50,000 nested evaluations before failing (the exponents of
+// New.Spanning.Frames, hours per declaration). Either order is sound: when this fails,
+// whnf unfolds the operation by its definition instead.
+type ReduceNatOp<S extends St, N extends Nat, E, F, Op> = Op extends BinOps ? ReduceNatY<S, N, F, Op, NatVal<S, N, G<E, "a">>> : null;
+type ReduceNatY<S extends St, N extends Nat, F, Op extends BinOps, VY> = VY extends string ? ReduceNatX<Op, NatVal<S, N, G<F, "a">>, VY> : null;
+type ReduceNatX<Op extends BinOps, VX, VY extends string> = VX extends string ? BinOp<Op, VX, VY> : null;
 
 // Only the declarations marked export are exported (a .d.ts module exports all otherwise).
 export {};
