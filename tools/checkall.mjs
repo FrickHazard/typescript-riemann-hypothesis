@@ -140,6 +140,7 @@ const bigQ = [];
 // declarations total at most N nodes; --dag-alone A: a declaration of A nodes or more runs
 // alone; --dag-big B: one of B nodes or more goes straight to the big heap, without first
 // crashing the normal one. 0 (default): off.
+const PIECE_CHUNK = Number(opt("--piece-chunk", 1));
 const DAG_MAX = Number(opt("--dag-max", 0)), DAG_ALONE = Number(opt("--dag-alone", 0)), DAG_BIG = Number(opt("--dag-big", 0));
 const dagMemo = new Map();
 function dagSizes(x) {
@@ -191,14 +192,15 @@ for (const x of Object.keys(m)) {
       // an earlier kernel's failures: start at the size they were bisected to there
       for (const f of prior.fail.get(x) ?? []) if (f.a <= a && a < f.b) size = Math.min(size, f.b - f.a);
       for (const r of prior.rows.get(x) ?? []) if (HEAVY(r) && r.a <= a && a < r.b) size = Math.min(size, Math.max(1, Math.floor((r.b - r.a) / 2)));
-      // Split pieces (THM._split_<i>, tools/split.sh) run one per unit: each is a part of a
-      // proof too heavy as a whole, and blocks of them run out of memory (~5 min each) before
-      // being split down anyway.
+      // Split pieces (THM._split_<i>, tools/split.sh) run in blocks of at most --piece-chunk
+      // (default 1): each is a part of a proof too heavy as a whole; large pieces in blocks ran
+      // out of memory (~5 min each) before being split down anyway, while a proof split into
+      // hundreds of small pieces needs blocks. Pieces and other declarations never share a unit.
       const piece = (i) => /\._split_(\d+|alt)$/.test(m[x].decls[i]);
-      if (piece(a)) size = 1;
+      if (piece(a)) size = Math.min(size, PIECE_CHUNK);
       // nor run into one: a unit ends where an earlier kernel's failed range starts or ends
       let b = Math.min(g.b, a + size);
-      for (let i = a + 1; i < b; i++) if (piece(i)) { b = i; break; }
+      for (let i = a + 1; i < b; i++) if (piece(i) !== piece(a)) { b = i; break; }
       for (const f of prior.fail.get(x) ?? []) for (const c of [f.a, f.b]) if (a < c && c < b) b = c;
       for (const r of prior.rows.get(x) ?? []) if (HEAVY(r)) for (const c of [r.a, r.b]) if (a < c && c < b) b = c;
       if ((DAG_MAX || DAG_ALONE || DAG_BIG) && priority(x, a, b) === 1 && !fails.some((f) => f.a < b && a < f.b)) {

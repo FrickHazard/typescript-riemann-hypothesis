@@ -9,3 +9,6 @@ Lib.GaloisRep.Main.QuadraticStep	1500	--import	TsAlt.QuadraticStep	New.GaloisRep
 Lib.PadicComparison.Duality.GoodPairs	1500	New.Variety.ComparedTheory.mulClassOp._proof_6	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_prod_projLine
 Lib.CM.Integrality.LogTheta	1500	New.derivation_eulerAddition._proof_1_3
 Lib.Shimura.ThetaModuli.FamilyFromPoints	1500	New.Variety.hasClassLaws_picClass
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	3000	New.Data.abs_targetParameter_sub_lowestKType_le_and_eq._proof_1_9
+New.UpperBound.Divisibility.ValuationAtLevel	3000	New.Data.doubleLiftChain_gluedDoubleLiftDatum_eq_smul_chain
+New.Spanning.Unfolding.FillingAdmissible	3000	New.Data.abs_log_mainSecondMoment_div_identitySecondMoment_sub_le._proof_1_16
