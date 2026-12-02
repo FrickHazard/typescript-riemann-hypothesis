@@ -25,6 +25,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { convert, inlineItems } from "./lean2ts.mjs";
+import { readPlan, writePlan, planModule, dagSizes } from "./plan.mjs";
 
 const sha1 = (s) => createHash("sha1").update(s).digest("hex");
 const declAlias = (name) => "D" + sha1(name).slice(0, 16);
@@ -219,6 +220,19 @@ if (isMainThread) {
   const ms = Object.values(manifest.modules);
   console.error(`done: ${done} generated, ${ms.length} modules in manifest, ${ms.reduce((a, m) => a + m.nodes, 0)} nodes, ` +
     `${(ms.reduce((a, m) => a + m.bytes, 0) / 1e9).toFixed(2)} GB of TypeScript, ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  // The check plan (OUT_DIR/plan.tsv, tools/plan.mjs): a module that is new or changed gets
+  // units estimated from its term sizes; the rows of unchanged modules (measured ones
+  // included) stay. tools/projects.mjs makes `tsc -b` projects of it.
+  const planPath = join(outDir, "plan.tsv"), old = readPlan(planPath), plan = new Map();
+  let replanned = 0;
+  for (const [mod, info] of Object.entries(manifest.modules)) {
+    const ed = info.ndjson.slice(0, 12), rows = old.get(mod);
+    if (rows?.length && rows.every((r) => r.ed === ed)) { plan.set(mod, rows); continue; }
+    plan.set(mod, planModule(info.decls.length, ed, [], () => dagSizes(readFileSync(join(outDir, info.ts), "utf8"), info.decls)));
+    replanned++;
+  }
+  writePlan(planPath, plan);
+  console.error(`plan: ${replanned} modules (re)planned by term size -> ${planPath}`);
 } else {
   const { inDir, outDir, ownerArr } = workerData;
   const owner = new Map(ownerArr);

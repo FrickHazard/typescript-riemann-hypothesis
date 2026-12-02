@@ -32,11 +32,17 @@ npm install
 npm run verify
 ```
 
-`npm run verify` is made to finish on any machine with 16 GB of memory, however slowly: jobs
-are counted with their full heap so they never outgrow memory, there are no timeouts, and a
-unit that runs out of memory is split down to single declarations, which get a 12 GB heap
-(alone, if that is all that fits). It is resumable: every verdict is saved as it comes in, so
-stop it at any time and run it again to continue. Progress: `node tools/status.mjs proof`.
+`npm run verify` checks the proof with plain `tsc -b`: `proof/plan.tsv` (committed) splits
+every module's declarations into units, and `tools/projects.mjs` turns it into `tsc -b`
+projects under `proof/build/` (generated, a few GB). `tools/tsc.sh -b proof/build` alone would
+check everything, one project at a time; `npm run verify` runs the same projects in parallel
+groups that fit your memory. It is made to finish on any machine with 16 GB of memory, however
+slowly: each `tsc -b` process is counted with its full heap, there are no timeouts, and a unit
+that runs out of memory is built again with a 12 GB heap. It is resumable: every finished
+project keeps its `.tsbuildinfo`, so stop it at any time and run it again to continue. The
+verdict is the exit status of one final `tsc -b proof/build`, which also checks that every
+declaration is in some unit. (`npm run verify:checkall` is the earlier runner,
+tools/checkall.mjs.)
 
 ## Helpful resources:
 * A repo that implements WASM in Typescript Types: https://github.com/MichiganTypeScript/typescript-types-only-wasm-runtime
