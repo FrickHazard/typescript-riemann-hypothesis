@@ -5,8 +5,11 @@
 // proof/plan.tsv): `tools/tsc.sh -b proof/build` alone checks everything, one project at a
 // time. This script runs the same projects faster and so that they always finish:
 //
-//  - Parallel: the modules are dealt into groups (by measured time), each built by its own
-//    `tsc -b` process; modules share no projects, so groups never race. As many groups run
+//  - Parallel: first each module's own project (its declarations and environment, which
+//    all its units reference) is built, modules dealt over the processes; then the units are
+//    dealt into groups (by measured time), each built by its own `tsc -b` process. A unit's
+//    only reference is then up to date, so groups never race, also over one module's units.
+//    Units the plan has no measurement for (never checked in this edition) go first. As many groups run
 //    as the memory budget holds (75% of the memory this process may use, RAM or a cgroup
 //    limit, minus 2 GB), counting each process with its full heap.
 //  - Memory: a group's process has a 6 GB heap; units measured above 4 GB, and any unit
@@ -73,7 +76,7 @@ const modDir = (m) => join(BUILD, ...m.split("."));
 const units = new Map();
 for (const m of mods) for (const r of plan.get(m)) {
   const cfg = join(modDir(m), `tsconfig.u${r.a}-${r.b}.json`);
-  units.set(cfg, { mod: m, cfg, decls: r.b - r.a, secs: r.secs ?? 30, big: (r.peak ?? 0) > BIG_UNIT });
+  units.set(cfg, { mod: m, cfg, decls: r.b - r.a, secs: r.secs ?? 30, fresh: r.secs === undefined, big: (r.peak ?? 0) > BIG_UNIT });
 }
 const TOTAL = [...units.values()].reduce((s, u) => s + u.decls, 0);
 const done = new Set(), failed = new Map(), tooBig = new Set();
@@ -115,7 +118,7 @@ function build(name, cfgs, heap) {
   });
 }
 
-/** Build the modules' units (and their cover projects) in groups; units that crash go to `spill`. */
+/** Build the groups of units, each by its own tsc -b process; units that crash go to `spill`. */
 async function phase(label, groups, heap, spill) {
   let live = 0, k = 0;
   const max = Math.max(1, Math.min(jobs, Math.floor(budget / reserve(heap))));
@@ -126,12 +129,7 @@ async function phase(label, groups, heap, spill) {
         (async () => {
           const skip = new Set();
           for (;;) {
-            const cfgs = [];
-            for (const m of g.mods) {
-              const us = g.units.filter((u) => u.mod === m && !skip.has(u.cfg));
-              if (g.cover && !bigMods.has(m) && us.length === g.units.filter((u) => u.mod === m).length) cfgs.push(join(modDir(m), "tsconfig.cover.json"));
-              else cfgs.push(...us.map((u) => u.cfg));
-            }
+            const cfgs = g.units.filter((u) => !skip.has(u.cfg)).map((u) => u.cfg);
             if (!cfgs.length) break;
             const c = await build(id, cfgs, heap);
             if (c === null) break;
@@ -148,16 +146,25 @@ async function phase(label, groups, heap, spill) {
   });
 }
 
-/** Deal modules (with their units) into n groups of about equal measured time. */
+/** Deal units into n groups of about equal measured time, units never measured first (each
+ * group builds its units in list order). */
 function deal(list, n) {
-  const byMod = new Map();
-  for (const u of list) (byMod.get(u.mod) ?? byMod.set(u.mod, []).get(u.mod)).push(u);
-  const gs = Array.from({ length: n }, () => ({ mods: [], units: [], t: 0 }));
-  for (const [m, us] of [...byMod].sort((a, b) => b[1].reduce((s, u) => s + u.secs, 0) - a[1].reduce((s, u) => s + u.secs, 0))) {
+  const gs = Array.from({ length: n }, () => ({ units: [], t: 0 }));
+  for (const u of [...list].sort((a, b) => (b.fresh - a.fresh) || (b.secs - a.secs))) {
     const g = gs.reduce((x, y) => (y.t < x.t ? y : x));
-    g.mods.push(m); g.units.push(...us); g.t += us.reduce((s, u) => s + u.secs, 0);
+    g.units.push(u); g.t += u.secs;
   }
-  return gs.filter((g) => g.mods.length);
+  return gs.filter((g) => g.units.length);
+}
+
+/** Build the module projects (what every unit references), modules dealt over the processes. */
+async function modules() {
+  const n = Math.max(1, Math.min(jobs, mods.length)), gs = Array.from({ length: n }, () => []);
+  mods.forEach((m, i) => gs[i % n].push(join(modDir(m), "tsconfig.json")));
+  await Promise.all(gs.filter((g) => g.length).map(async (g, k) => {
+    for (const heap of [HEAP, bigHeap]) if ((await build(`m${k + 1}`, g, heap)) === null) return;
+    console.error(`module projects ${g.map((c) => relative(BUILD, c)).join(" ")}: tsc -b died with a ${bigHeap} MB heap`); process.exit(1);
+  }));
 }
 
 console.error(`verify: ${mods.length} modules, ${units.size} units; up to ${jobs} tsc -b processes with a ${HEAP} MB heap, then a ${bigHeap} MB heap for the heavy units, within ${budget} MB (${cpus().length} cores, ${ramMB} MB of memory); no timeouts`);
@@ -165,12 +172,13 @@ const ticker = setInterval(() => progress(), 5 * 60000);
 const big = [], normal = [];
 for (const u of units.values()) (u.big ? big : normal).push(u);
 const bigMods = new Set(big.map((u) => u.mod));
-// 1: the normal units, with the cover project of each module that has no heavy unit
-await phase("g", deal(normal, jobs).map((g) => ({ ...g, cover: true })), HEAP, (u) => { big.push(u); bigMods.add(u.mod); });
+// 0: the module projects; 1: the normal units (never-measured first)
+await modules();
+await phase("g", deal(normal, jobs), HEAP, (u) => { big.push(u); bigMods.add(u.mod); });
 progress(" (after the normal pass)");
 // 2: the heavy units, a 12 GB process at a time (two where the budget holds them), by module
 const byMod = new Map(); for (const u of big) (byMod.get(u.mod) ?? byMod.set(u.mod, []).get(u.mod)).push(u);
-await phase("big", [...byMod].map(([m, us]) => ({ mods: [m], units: us, cover: false })), bigHeap, (u) => tooBig.add(u.cfg));
+await phase("big", [...byMod].map(([m, us]) => ({ units: us })), bigHeap, (u) => tooBig.add(u.cfg));
 progress(" (after the heavy pass)");
 clearInterval(ticker);
 for (const c of tooBig) console.log(`  does not fit a ${bigHeap} MB heap: ${relative(BUILD, c)}`);
