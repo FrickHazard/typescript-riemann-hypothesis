@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // npm run verify: check the whole proof with `tsc -b` on this machine.
 //
-// The check is the generated projects of proof/build/ (tools/projects.mjs, from the plan
-// proof/plan.tsv): `tools/tsc.sh -b proof/build` alone checks everything, one project at a
+// The check is the generated projects of proof/build/ (npm run inflate, tools/inflate.mjs,
+// run first if needed): `tools/tsc.sh -b proof/build` alone checks everything, one project at a
 // time. This script runs the same projects faster and so that they always finish:
 //
 //  - Parallel: first each module's own project (its declarations and environment, which
@@ -23,7 +23,6 @@
 //    then, so only the reporting); its exit status is the result.
 //
 //   npm run verify [-- --jobs N] [--modules REGEX]
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
@@ -57,16 +56,8 @@ if (budget < reserve(HEAP)) { console.error(`${ramMB} MB of memory: too little (
 if (bigHeap < BIG) console.error(`warning: ${ramMB} MB of memory; some declarations need a 12 GB heap (a 16 GB PC), they will be reported as not fitting`);
 const jobs = Math.max(1, Math.min(Number(opt("--jobs") ?? Infinity), cpus().length, Math.floor(budget / reserve(HEAP))));
 
-// The pruned environments need the reference table (generated, not in git), for this edition.
-const refs = join(PROOF, "apirefs.tsv"), stamp = refs + ".manifest-sha1";
-const manSha = createHash("sha1").update(readFileSync(join(PROOF, "manifest.json"))).digest("hex");
-if (!existsSync(refs) || !existsSync(stamp) || readFileSync(stamp, "utf8").trim() !== manSha) {
-  console.error("generating proof/apirefs.tsv for this edition of the proof (a few minutes)");
-  run(["--max-old-space-size=8000", "tools/apirefs.mjs", "proof"]);
-  writeFileSync(stamp, manSha + "\n");
-}
-console.error("generating the tsc -b projects (proof/build/, only what changed)");
-run(["tools/projects.mjs", "proof", ...(ONLY ? ["--modules", ONLY] : [])]);
+// The projects (npm run inflate; incremental, so a no-op when they are up to date).
+run(["tools/inflate.mjs", ...(ONLY ? ["--modules", ONLY] : [])]);
 
 const manifest = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
 const plan = readPlan(join(PROOF, "plan.tsv"));

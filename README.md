@@ -23,36 +23,38 @@ Sometimes a intrusive thought compels you do to something silly. The TypeScript 
 ## How to run
 
 
-You will need 16gb of ram and, a lot of patience. It will take several days depending on your system. The last run took me 300 core hours with not so good parallelism.
+You will need 16gb of ram, about 30 GB of free disk and, a lot of patience. It will take several days depending on your system. The last run took me 300 core hours with not so good parallelism.
 
 ```sh
 git clone https://github.com/FrickHazard/typescript-riemann-hypothesis.git
 cd typescript-riemann-hypothesis
 npm install
-npm run verify
+npm run inflate   # expand the proof into tsc -b projects (proof/build/, ~14 GB, ~12 min)
+npm run verify    # check them with tsc -b
 ```
 
-`npm run verify` checks the proof with plain `tsc -b`. First it generates the `tsc -b`
-projects under `proof/build/` (`tools/projects.mjs`, about 12 minutes): for each module, one
-project for its declarations and environment, one small project per unit (a range of
-declarations, each checked against everything before it), and a `cover` project that checks
-every declaration is in some unit. The units come from `proof/plan.tsv`, which only the
-generator reads: ranges measured to fit a 12 GB heap. `tsc` itself reads only TypeScript and
-`tsconfig` files.
+**`npm run inflate`** expands the compact proof into the projects `tsc -b` checks, under
+`proof/build/`: for each module, one project for its declarations and environment, one small
+project per unit (a range of declarations, each checked against everything before it), and a
+`cover` project that checks every declaration is in some unit. The units come from
+`proof/plan.tsv`, which only this step reads: ranges measured to fit a 12 GB heap. `tsc`
+itself reads only TypeScript and `tsconfig` files. Inflating is incremental: after the proof
+changes, run it again and only what changed is rewritten.
 
-After that, `tools/tsc.sh -b proof/build` alone checks everything, one project at a time; its
-memory is the heaviest single project (at most about 12.7 GB, with the default 12 GB heap),
-not the sum. One at a time is slow (about 290 hours of measured time), so `npm run verify`
-runs the same projects in parallel processes that fit your memory, starting with units never
-checked before. It is made to finish on any machine with 16 GB of memory, however slowly:
-each process is counted with its full heap, there are no timeouts, and a unit that runs out
-of memory is built again with a 12 GB heap. It is resumable: every finished project keeps its
-`.tsbuildinfo`, so stop it at any time and run it again to continue. The verdict is the exit
-status of one final `tsc -b proof/build`. (`npm run verify:checkall` is the earlier runner,
-tools/checkall.mjs.)
+**`npm run verify`** then checks them. `tools/tsc.sh -b proof/build` alone would check
+everything, one project at a time; its memory is the heaviest single project (at most about
+12.7 GB, with the default 12 GB heap), not the sum. One at a time is slow (about 290 hours of
+measured time), so `npm run verify` runs the same projects in parallel processes that fit
+your memory, starting with units never checked before. It is made to finish on any machine
+with 16 GB of memory, however slowly: each process is counted with its full heap, there are
+no timeouts, and a unit that runs out of memory is built again with a 12 GB heap. It is
+resumable: every finished project keeps its `.tsbuildinfo`, so stop it at any time and run it
+again to continue. The verdict is the exit status of one final `tsc -b proof/build`. (It runs
+`npm run inflate` first if the projects are missing or out of date. `npm run verify:checkall`
+is the earlier runner, tools/checkall.mjs.)
 
 **The proof expands on your machine.** The repo holds the proof compactly: `proof/ts`, 1.6 GB
-of TypeScript, one file per Lean module. `npm run verify` expands it into `proof/build/`, about
+of TypeScript, one file per Lean module. `npm run inflate` expands it into `proof/build/`, about
 14 GB, because every module gets its own copy of the declarations it depends on (and only
 those). Then `tsc -b` writes its outputs next to it (`proof/build/_out`, about as large again).
 So plan on roughly 30 GB of free disk as well as 16 GB of memory. `proof/build/` is not

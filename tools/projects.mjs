@@ -136,8 +136,11 @@ if (isMainThread) {
       next(w);
     }
   });
+  // The solution always references every module of the proof, also after a run with --modules:
+  // `tsc -b proof/build` is the whole check (a module not written yet fails it, not skipped).
+  const coverOf = (m) => covers.get(m) ?? join(BUILD, ...m.split("."), "tsconfig.cover.json");
   writeAtomic(join(BUILD, "tsconfig.json"), J({ files: [], references: [{ path: "./_kernel" }, { path: "./_names" },
-    ...mods.map((m) => ({ path: relTo(BUILD, covers.get(m)) }))] }));
+    ...Object.keys(manifest).sort().map((m) => ({ path: relTo(BUILD, coverOf(m)) }))] }));
   const units = mods.reduce((s, m) => s + plan.get(m).length, 0);
   console.log(`${BUILD}: ${mods.length} modules, ${units} units (${((Date.now() - t0) / 1000).toFixed(0)} s); check with: tools/tsc.sh -b ${relative(process.cwd(), BUILD) || "."}`);
 } else {
