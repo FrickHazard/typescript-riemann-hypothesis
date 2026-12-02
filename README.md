@@ -10,7 +10,7 @@ Credit to https://github.com/jakeroggenbuck for coming up with this idea.
 
 A LEAN style kernel in pure typescript types (Calculus of Inductive Construction) [kernel](/src).  This kernel is heavily based off of [nano-lean](https://github.com/sdiehl/nano-lean/tree/a9f57bb98ef52713ff24a248c50189de0faa8502).
 
-The entire Riemann hypothesis [proof](/proof) exported fully into typescript types that the kernel can check. It is about 1.5 GB of typescript.
+The entire Riemann hypothesis [proof](/proof) exported fully into typescript types that the kernel can check. It is about 1.5 GB of typescript as stored in the repo, and about 16 GB once inflated into the `tsc -b` projects that are checked (`npm run inflate`, see below).
 
 Export tools that allow you to convert LEAN proofs into typescript for theoretically any proof.
 
