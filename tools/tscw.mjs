@@ -11,7 +11,16 @@ import { createRequire } from "node:module";
 
 const tsc = createRequire(import.meta.url).resolve("typescript/lib/_tsc.js");
 const heap = Number(process.env.TSC_HEAP_MB || 12000), stack = Number(process.env.TSC_STACK_MB || 256);
-const w = new Worker(tsc, {
+// The worker writes its output straight to fds 1 and 2. A worker's process.stdout/stderr
+// otherwise reach the terminal through the main thread only when the worker yields, and tsc
+// never yields: `tsc -b --verbose` lines (and npm run verify's progress, read from them)
+// would arrive in bursts or only at exit.
+const boot = `const { writeSync } = require("node:fs");
+for (const [s, fd] of [[process.stdout, 1], [process.stderr, 2]])
+  s.write = (c, enc, cb) => { writeSync(fd, typeof c === "string" ? c : Buffer.from(c)); (typeof enc === "function" ? enc : cb)?.(); return true; };
+require(${JSON.stringify(tsc)});`;
+const w = new Worker(boot, {
+  eval: true,
   argv: process.argv.slice(2),
   resourceLimits: { stackSizeMb: stack, maxOldGenerationSizeMb: heap, maxYoungGenerationSizeMb: 192 },
 });

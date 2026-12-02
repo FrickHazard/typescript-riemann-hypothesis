@@ -23,13 +23,13 @@ Sometimes a intrusive thought compels you do to something silly. The TypeScript 
 ## How to run
 
 
-You will need 16gb of ram, about 30 GB of free disk and, a lot of patience. It will take several days depending on your system. The last run took me 300 core hours with not so good parallelism.
+You will need 16gb of ram, about 30 GB of free disk and, a lot of patience. It will take several days depending on your system. The last run took me 300 core hours in total with not so good parallelism: about two orders of magnitude slower than checking the same proof with Lean.
 
 ```sh
 git clone https://github.com/FrickHazard/typescript-riemann-hypothesis.git
 cd typescript-riemann-hypothesis
 npm install
-npm run inflate   # expand the proof into tsc -b projects (proof/build/, ~14 GB, ~12 min)
+npm run inflate   # expand the proof into tsc -b projects (proof/build/, ~16 GB of disk, ~12 min)
 npm run verify    # check them with tsc -b
 ```
 
@@ -53,9 +53,33 @@ again to continue. The verdict is the exit status of one final `tsc -b proof/bui
 `npm run inflate` first if the projects are missing or out of date. `npm run verify:checkall`
 is the earlier runner, tools/checkall.mjs.)
 
+**Under the hood it is only `tsc -b`.** `npm run verify` is a scheduler: it runs
+`tools/tsc.sh -b <group of projects> --verbose` in parallel processes, reads the
+`Building project …` / `is up to date` lines to count finished units, and prints a progress line
+every 5 minutes and a `FAILED` line for any type error. The heap sizes only cap each process's
+memory; they never change a verdict. To skip the scheduler and run plain `tsc -b` yourself, one
+project at a time, with each project's status printed:
+
+```sh
+caffeinate -dims tools/tsc.sh -b proof/build --verbose   # caffeinate (macOS) keeps the machine awake
+```
+
+It first lists every project in the build, then prints a line for each project as it is
+checked or found up to date. Every finished project writes its `.tsbuildinfo`, so the count of
+those files (out of about 20,000: one project per module plus one per unit) is a progress meter
+you can watch from another terminal:
+
+```sh
+while true; do date; find proof/build -name '*.tsbuildinfo' | wc -l; sleep 60; done
+```
+
+On macOS, `tools/tsc.sh` runs tsc in a worker thread (tools/tscw.mjs, for its stack), and a
+busy worker's output can reach the terminal late, in bursts or only at the end. The
+`.tsbuildinfo` count is always current. Exit status 0 means every declaration was checked.
+
 **The proof expands on your machine.** The repo holds the proof compactly: `proof/ts`, 1.6 GB
 of TypeScript, one file per Lean module. `npm run inflate` expands it into `proof/build/`, about
-14 GB, because every module gets its own copy of the declarations it depends on (and only
+16 GB of disk (14.7 GB measured on macOS), because every module gets its own copy of the declarations it depends on (and only
 those). Then `tsc -b` writes its outputs next to it (`proof/build/_out`, about as large again).
 So plan on roughly 30 GB of free disk as well as 16 GB of memory. `proof/build/` is not
 committed, since anyone can regenerate it from `proof/ts`.

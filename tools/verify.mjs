@@ -72,9 +72,12 @@ for (const m of mods) for (const r of plan.get(m)) {
 const TOTAL = [...units.values()].reduce((s, u) => s + u.decls, 0);
 const done = new Set(), failed = new Map(), tooBig = new Set();
 const t0 = Date.now(), min = () => ((Date.now() - t0) / 60000).toFixed(1);
+// Module projects built so far, from disk (their .tsbuildinfo): the first phase builds only
+// these, and units (counted below) start after it.
+const modsBuilt = () => mods.filter((m) => existsSync(join(BUILD, "_out", relative(REPO, modDir(m)), "mod.tsbuildinfo"))).length;
 const progress = (extra = "") => {
   const d = [...done].reduce((s, c) => s + units.get(c).decls, 0);
-  console.log(`[${min()} min] verified ${d.toLocaleString("en-US")}/${TOTAL.toLocaleString("en-US")} declarations (${(100 * d / TOTAL).toFixed(1)}%); units ${done.size}/${units.size}, ${failed.size} failed${tooBig.size ? `, ${tooBig.size} too big` : ""}${extra}`);
+  console.log(`[${min()} min] module projects built ${modsBuilt().toLocaleString("en-US")}/${mods.length.toLocaleString("en-US")}; verified ${d.toLocaleString("en-US")}/${TOTAL.toLocaleString("en-US")} declarations (${(100 * d / TOTAL).toFixed(1)}%); units ${done.size}/${units.size}, ${failed.size} failed${tooBig.size ? `, ${tooBig.size} too big` : ""}${extra}`);
 };
 
 /**
