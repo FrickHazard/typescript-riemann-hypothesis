@@ -4,6 +4,8 @@ All proof files in .ts and a single tsc -b call verifies that the Riemann Hypoth
 
 Tired of feeling like you can can't participate in Mathematics ? Know some Javascript and want to get in on that AI math proof action? Want to recklessly burn compute to do something tremendously inefficient ?  This project is for you!  Using nothing more than the TypeScript type system you can verify the proof of one of mathematics most seminal problems.
 
+Credit to https://github.com/jakeroggenbuck for coming up with this idea.
+
 ## Details
 
 A LEAN style kernel in pure typescript types (Calculus of Inductive Construction) [kernel](/src).  This kernel is heavily based off of [nano-lean](https://github.com/sdiehl/nano-lean/tree/a9f57bb98ef52713ff24a248c50189de0faa8502).
@@ -101,6 +103,7 @@ unchanged and the kernel checks every piece, so a wrong split can only fail the 
 * List and benchmark for LEAN kernels: https://github.com/leanprover/lean-kernel-arena
 * The community REPO with clean up for LEAN proof: https://github.com/leanprover-community/riemann-hypothesis/tree/main
 * LEAN MathLib : https://github.com/leanprover-community/mathlib4
+* Compact shorter proof: https://github.com/lsernau/grh-lean
 
 ## Development
 
