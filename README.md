@@ -51,11 +51,18 @@ of memory is built again with a 12 GB heap. It is resumable: every finished proj
 status of one final `tsc -b proof/build`. (`npm run verify:checkall` is the earlier runner,
 tools/checkall.mjs.)
 
-`proof/build/` is generated, not committed, because it is 14 GB: each module's environment
-(`env.ts`) is a pruned copy of exactly the declarations that module can reach, so a check
-loads only what it needs (`tsc` parses every file it imports in full). A declaration used by
-thousands of modules is copied thousands of times. One file per declaration, imported instead
-of copied, would bring it down to about the size of `proof/ts` (1.6 GB); not yet measured.
+**The proof expands on your machine.** The repo holds the proof compactly: `proof/ts`, 1.6 GB
+of TypeScript, one file per Lean module. `npm run verify` expands it into `proof/build/`, about
+14 GB, because every module gets its own copy of the declarations it depends on (and only
+those). Then `tsc -b` writes its outputs next to it (`proof/build/_out`, about as large again).
+So plan on roughly 30 GB of free disk as well as 16 GB of memory. `proof/build/` is not
+committed, since anyone can regenerate it from `proof/ts`.
+
+The copies exist because `tsc` loads every file it imports in full. A Lean module's
+declarations can reach thousands of other modules, but they use only a small part of each.
+Importing whole module files would load all of them and outgrow a 12 GB heap. One file per
+declaration, imported instead of copied, would let `tsc`'s own imports do the selecting and
+keep the expanded tree close to the size of `proof/ts`; not yet measured.
 
 Some theorems are too heavy for a 12 GB heap as Lean exports them. They are re-exported
 (`tools/split.sh`, `tools/split-targets.tsv`) with large sub-proofs as auxiliary theorems
