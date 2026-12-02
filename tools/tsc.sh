@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run the patched TypeScript compiler with room to recurse: an unlimited OS stack so that
 # V8's large --stack-size is real (otherwise deep recursion segfaults), and a large heap
-# (override with TSC_HEAP_MB).
+# (12 GB, what one process gets on a 16 GB PC and what every unit of the proof fits; override
+# with TSC_HEAP_MB).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 tsc="$here/node_modules/typescript/lib/_tsc.js"
@@ -17,6 +18,6 @@ ulimit -s unlimited
 # A larger young generation: fewer scavenges for the kernel's allocation-heavy work (~4%).
 # TSC_PEAK=1: report the peak resident memory at exit ("tsc peak RSS: N KB", stderr).
 if [ "${TSC_PEAK:-}" = 1 ]; then
-  exec /usr/bin/time -f "tsc peak RSS: %M KB" node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size="${TSC_HEAP_MB:-8192}" "$tsc" "$@"
+  exec /usr/bin/time -f "tsc peak RSS: %M KB" node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size="${TSC_HEAP_MB:-12000}" "$tsc" "$@"
 fi
-exec node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size="${TSC_HEAP_MB:-8192}" "$tsc" "$@"
+exec node --stack-size=262144 --max-semi-space-size=64 --max-old-space-size="${TSC_HEAP_MB:-12000}" "$tsc" "$@"

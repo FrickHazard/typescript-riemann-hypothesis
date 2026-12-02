@@ -32,17 +32,36 @@ npm install
 npm run verify
 ```
 
-`npm run verify` checks the proof with plain `tsc -b`: `proof/plan.tsv` (committed) splits
-every module's declarations into units, and `tools/projects.mjs` turns it into `tsc -b`
-projects under `proof/build/` (generated, a few GB). `tools/tsc.sh -b proof/build` alone would
-check everything, one project at a time; `npm run verify` runs the same projects in parallel
-groups that fit your memory. It is made to finish on any machine with 16 GB of memory, however
-slowly: each `tsc -b` process is counted with its full heap, there are no timeouts, and a unit
-that runs out of memory is built again with a 12 GB heap. It is resumable: every finished
-project keeps its `.tsbuildinfo`, so stop it at any time and run it again to continue. The
-verdict is the exit status of one final `tsc -b proof/build`, which also checks that every
-declaration is in some unit. (`npm run verify:checkall` is the earlier runner,
+`npm run verify` checks the proof with plain `tsc -b`. First it generates the `tsc -b`
+projects under `proof/build/` (`tools/projects.mjs`, about 12 minutes): for each module, one
+project for its declarations and environment, one small project per unit (a range of
+declarations, each checked against everything before it), and a `cover` project that checks
+every declaration is in some unit. The units come from `proof/plan.tsv`, which only the
+generator reads: ranges measured to fit a 12 GB heap. `tsc` itself reads only TypeScript and
+`tsconfig` files.
+
+After that, `tools/tsc.sh -b proof/build` alone checks everything, one project at a time; its
+memory is the heaviest single project (at most about 12.7 GB, with the default 12 GB heap),
+not the sum. One at a time is slow (about 290 hours of measured time), so `npm run verify`
+runs the same projects in parallel processes that fit your memory, starting with units never
+checked before. It is made to finish on any machine with 16 GB of memory, however slowly:
+each process is counted with its full heap, there are no timeouts, and a unit that runs out
+of memory is built again with a 12 GB heap. It is resumable: every finished project keeps its
+`.tsbuildinfo`, so stop it at any time and run it again to continue. The verdict is the exit
+status of one final `tsc -b proof/build`. (`npm run verify:checkall` is the earlier runner,
 tools/checkall.mjs.)
+
+`proof/build/` is generated, not committed, because it is 14 GB: each module's environment
+(`env.ts`) is a pruned copy of exactly the declarations that module can reach, so a check
+loads only what it needs (`tsc` parses every file it imports in full). A declaration used by
+thousands of modules is copied thousands of times. One file per declaration, imported instead
+of copied, would bring it down to about the size of `proof/ts` (1.6 GB); not yet measured.
+
+Some theorems are too heavy for a 12 GB heap as Lean exports them. They are re-exported
+(`tools/split.sh`, `tools/split-targets.tsv`) with large sub-proofs as auxiliary theorems
+`THM._split_<i>`, or with a replacement proof of the same statement (`tools/alt`, for example a
+`ring` step that multiplied out `(N + t + 3)^27` into 2 million nodes). Statements are
+unchanged and the kernel checks every piece, so a wrong split can only fail the check.
 
 ## Helpful resources:
 * A repo that implements WASM in Typescript Types: https://github.com/MichiganTypeScript/typescript-types-only-wasm-runtime
