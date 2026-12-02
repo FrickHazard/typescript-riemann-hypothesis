@@ -11863,28 +11863,28 @@ New.Appendix.DiscreteSeries.SteepParameters	0	20	0d8c9150cf9a	3550	38.1
 New.Appendix.DiscreteSeries.SteepParameters	20	24	0d8c9150cf9a	1503	8.6	
 New.Congruences.FirstOrder.AuxiliaryPrimeTie	0	2	f908c4a7fe84	4758	41.5	
 New.Congruences.FirstOrder.AuxiliaryPrimeTie	2	5	f908c4a7fe84	2109	13.4	
-New.Congruences.FirstOrder.AuxiliaryPrimeTie	5	6	f908c4a7fe84			
-New.Congruences.FirstOrder.AuxiliaryPrimeTie	6	7	f908c4a7fe84			
-New.Congruences.FirstOrder.AuxiliaryPrimeTie	7	13	f908c4a7fe84			
-New.Congruences.FirstOrder.AuxiliaryPrimeTie	13	14	f908c4a7fe84			
-New.Congruences.FirstOrder.AuxiliaryPrimeTie	14	20	f908c4a7fe84			
-New.Congruences.FirstOrder.AuxiliaryPrimeTie	20	21	f908c4a7fe84			
-New.Congruences.FirstOrder.AuxiliaryPrimeTie	21	22	f908c4a7fe84			
-New.Congruences.FirstOrder.DenominatorBound	0	20	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	20	27	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	27	28	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	28	30	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	30	31	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	31	40	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	40	41	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	41	54	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	54	62	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	62	63	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	63	64	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	64	65	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	65	67	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	67	68	bfb4e0d9bf2f			
-New.Congruences.FirstOrder.DenominatorBound	68	69	bfb4e0d9bf2f			
+New.Congruences.FirstOrder.AuxiliaryPrimeTie	5	6	f908c4a7fe84	6715	140.6	
+New.Congruences.FirstOrder.AuxiliaryPrimeTie	6	7	f908c4a7fe84	7110	161.6	
+New.Congruences.FirstOrder.AuxiliaryPrimeTie	7	8	f908c4a7fe84	2482	19.6	
+New.Congruences.FirstOrder.AuxiliaryPrimeTie	8	9	f908c4a7fe84	4401	42.1	
+New.Congruences.FirstOrder.AuxiliaryPrimeTie	9	10	f908c4a7fe84	1978	11.1	
+New.Congruences.FirstOrder.AuxiliaryPrimeTie	10	20	f908c4a7fe84	6931	144.8	
+New.Congruences.FirstOrder.AuxiliaryPrimeTie	20	22	f908c4a7fe84	7251	174.9	
+New.Congruences.FirstOrder.DenominatorBound	0	20	bfb4e0d9bf2f	6679	85.0	
+New.Congruences.FirstOrder.DenominatorBound	20	27	bfb4e0d9bf2f	5111	49.4	
+New.Congruences.FirstOrder.DenominatorBound	27	28	bfb4e0d9bf2f	4289	26.9	
+New.Congruences.FirstOrder.DenominatorBound	28	30	bfb4e0d9bf2f	5581	42.7	
+New.Congruences.FirstOrder.DenominatorBound	30	31	bfb4e0d9bf2f	4825	37.5	
+New.Congruences.FirstOrder.DenominatorBound	31	40	bfb4e0d9bf2f	4431	35.4	
+New.Congruences.FirstOrder.DenominatorBound	40	41	bfb4e0d9bf2f	6259	84.1	
+New.Congruences.FirstOrder.DenominatorBound	41	54	bfb4e0d9bf2f	6553	102.1	
+New.Congruences.FirstOrder.DenominatorBound	54	62	bfb4e0d9bf2f	7278	148.6	
+New.Congruences.FirstOrder.DenominatorBound	62	63	bfb4e0d9bf2f	2878	20.6	
+New.Congruences.FirstOrder.DenominatorBound	63	64	bfb4e0d9bf2f	5779	50.0	
+New.Congruences.FirstOrder.DenominatorBound	64	65	bfb4e0d9bf2f	5228	43.8	
+New.Congruences.FirstOrder.DenominatorBound	65	67	bfb4e0d9bf2f	2843	18.2	
+New.Congruences.FirstOrder.DenominatorBound	67	68	bfb4e0d9bf2f	6001	52.5	
+New.Congruences.FirstOrder.DenominatorBound	68	69	bfb4e0d9bf2f	3282	24.9	
 New.Congruences.FirstOrder.EvenClasses	0	20	f9b2797180e1	4029	72.5	
 New.Congruences.FirstOrder.EvenClasses	20	27	f9b2797180e1	4269	99.8	
 New.Congruences.FirstOrder.FittingBlock	0	20	987fbbef97aa	3709	34.3	
@@ -11894,19 +11894,18 @@ New.Congruences.FirstOrder.HeckeStrings	0	10	27d1b222b76b	6591	80.0
 New.Congruences.FirstOrder.HeckeStrings	10	20	27d1b222b76b	8110	312.1	
 New.Congruences.FirstOrder.HeckeStrings	20	22	27d1b222b76b	7834	197.7	
 New.Congruences.FirstOrder.KummerMaps	0	20	22ef03d73930	2724	151.9	
-New.Congruences.FirstOrder.KummerMaps	20	40	22ef03d73930			
-New.Congruences.FirstOrder.KummerMaps	40	60	22ef03d73930			
-New.Congruences.FirstOrder.KummerMaps	60	80	22ef03d73930			
-New.Congruences.FirstOrder.KummerMaps	80	94	22ef03d73930			
-New.Congruences.FirstOrder.KummerMaps	94	100	22ef03d73930			
-New.Congruences.FirstOrder.KummerMaps	100	104	22ef03d73930	3002	226.5	
+New.Congruences.FirstOrder.KummerMaps	20	40	22ef03d73930	1757	18.0	
+New.Congruences.FirstOrder.KummerMaps	40	60	22ef03d73930	2015	20.6	
+New.Congruences.FirstOrder.KummerMaps	60	80	22ef03d73930	3623	36.4	
+New.Congruences.FirstOrder.KummerMaps	80	94	22ef03d73930	5060	48.6	
+New.Congruences.FirstOrder.KummerMaps	94	104	22ef03d73930	2626	26.7	
 New.Congruences.FirstOrder.OnePrime	0	20	930678cfb458	4043	48.7	
 New.Congruences.FirstOrder.OnePrime	20	40	930678cfb458	3716	43.7	
 New.Congruences.FirstOrder.OnePrime	40	60	930678cfb458	3683	35.4	
 New.Congruences.FirstOrder.OnePrime	60	80	930678cfb458	4446	70.9	
 New.Congruences.FirstOrder.OnePrime	80	90	930678cfb458	3727	32.9	
-New.Congruences.FirstOrder.RibetElement	0	8	4a3f1def84da			
-New.Congruences.FirstOrder.RibetElement	8	11	4a3f1def84da			
+New.Congruences.FirstOrder.RibetElement	0	8	4a3f1def84da	6874	104.8	
+New.Congruences.FirstOrder.RibetElement	8	11	4a3f1def84da	2618	19.7	
 New.Congruences.FirstOrder.RibetElement	11	12	4a3f1def84da	8518	91.7	
 New.Congruences.FirstOrder.RibetLemma	0	20	fe7810a6dbb5	6577	126.7	
 New.Congruences.FirstOrder.RibetLemma	20	21	fe7810a6dbb5	3941	246.3	
@@ -11929,80 +11928,86 @@ New.Congruences.FirstOrder.TiedTraces	40	50	4f3c11254b14	7315	204.9
 New.Congruences.FirstOrder.TiedTraces	50	60	4f3c11254b14	7181	178.4	
 New.Congruences.FirstOrder.TiedTraces	60	70	4f3c11254b14	7293	178.8	
 New.Congruences.FirstOrder.TiedTraces	70	74	4f3c11254b14	7461	206.9	
-New.Congruences.FirstOrder.TraceRelations	0	20	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	20	27	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	27	28	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	28	33	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	33	34	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	34	46	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	46	50	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	50	51	e5f48e4933d7			
-New.Congruences.FirstOrder.TraceRelations	51	57	e5f48e4933d7			
+New.Congruences.FirstOrder.TraceRelations	0	20	e5f48e4933d7	5281	57.6	
+New.Congruences.FirstOrder.TraceRelations	20	27	e5f48e4933d7	5164	56.3	
+New.Congruences.FirstOrder.TraceRelations	27	28	e5f48e4933d7	5438	41.3	
+New.Congruences.FirstOrder.TraceRelations	28	33	e5f48e4933d7	3474	30.4	
+New.Congruences.FirstOrder.TraceRelations	33	34	e5f48e4933d7	5708	51.1	
+New.Congruences.FirstOrder.TraceRelations	34	46	e5f48e4933d7	5968	68.1	
+New.Congruences.FirstOrder.TraceRelations	46	50	e5f48e4933d7	5607	47.4	
+New.Congruences.FirstOrder.TraceRelations	50	51	e5f48e4933d7	5753	56.0	
+New.Congruences.FirstOrder.TraceRelations	51	57	e5f48e4933d7	6032	76.8	
 New.Congruences.FirstOrder.TrianglePrimes	0	10	eff967df7ae0	5082	26.5	
 New.Congruences.FirstOrder.TrianglePrimes	10	20	eff967df7ae0	5596	46.0	
 New.Congruences.FirstOrder.TrianglePrimes	20	30	eff967df7ae0	5746	54.7	
 New.Congruences.FirstOrder.TrianglePrimes	30	40	eff967df7ae0	5234	28.7	
 New.Congruences.FirstOrder.TrianglePrimes	40	50	eff967df7ae0	6006	70.6	
 New.Congruences.FirstOrder.TrianglePrimes	50	57	eff967df7ae0	5942	67.6	
-New.Congruences.FitTwistsExist	0	3	91f0d558cd0e			
-New.Congruences.FitTwistsExist	3	4	91f0d558cd0e			
-New.Congruences.FitTwistsExist	4	21	91f0d558cd0e			
-New.Congruences.FitTwistsExist	21	31	91f0d558cd0e			
-New.Congruences.FitTwistsExist	31	37	91f0d558cd0e			
+New.Congruences.FitTwistsExist	0	19	ca28c6928976			
+New.Congruences.FitTwistsExist	19	27	ca28c6928976			
+New.Congruences.FitTwistsExist	27	39	ca28c6928976			
 New.Congruences.GaloisRepresentations.AttachedRepresentations	0	10	71aa77147a21	7848	195.9	
 New.Congruences.GaloisRepresentations.AttachedRepresentations	10	20	71aa77147a21	6963	101.2	
-New.Congruences.GaloisRepresentations.AttachedRepresentations	20	21	71aa77147a21			
-New.Congruences.GaloisRepresentations.AttachedRepresentations	21	22	71aa77147a21			
-New.Congruences.GaloisRepresentations.AttachedRepresentations	22	30	71aa77147a21			
+New.Congruences.GaloisRepresentations.AttachedRepresentations	20	30	71aa77147a21	8047	251.6	
 New.Congruences.GaloisRepresentations.AttachedRepresentations	30	40	71aa77147a21	6747	95.4	
-New.Congruences.GaloisRepresentations.AttachedRepresentations	40	45	71aa77147a21			
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	0	2	68408887185a	7493	164.0	
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	2	3	68408887185a	3627	15.2	
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	3	5	68408887185a			
+New.Congruences.GaloisRepresentations.AttachedRepresentations	40	41	71aa77147a21	6090	78.5	
+New.Congruences.GaloisRepresentations.AttachedRepresentations	41	42	71aa77147a21	6854	116.7	
+New.Congruences.GaloisRepresentations.AttachedRepresentations	42	43	71aa77147a21	2406	12.3	
+New.Congruences.GaloisRepresentations.AttachedRepresentations	43	44	71aa77147a21	2516	13.8	
+New.Congruences.GaloisRepresentations.AttachedRepresentations	44	45	71aa77147a21	6952	128.8	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	0	2	68408887185a	6190	77.0	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	2	5	68408887185a	6040	72.6	
 New.Congruences.GaloisRepresentations.BaseLevelOfLabel	5	7	68408887185a	7858	228.8	
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	7	10	68408887185a			
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	10	12	68408887185a	7385	157.8	
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	12	30	68408887185a			
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	30	32	68408887185a	6625	117.2	
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	32	34	68408887185a			
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	34	35	68408887185a			
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	35	40	68408887185a			
-New.Congruences.GaloisRepresentations.BaseLevelOfLabel	40	41	68408887185a			
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	7	10	68408887185a	2180	11.5	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	10	20	68408887185a	8498	337.5	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	20	30	68408887185a	8233	331.8	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	30	32	68408887185a	5394	39.0	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	32	35	68408887185a	7573	188.4	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	35	36	68408887185a	7229	170.0	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	36	37	68408887185a	6003	73.0	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	37	38	68408887185a	2181	10.0	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	38	39	68408887185a	2182	9.9	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	39	40	68408887185a	6735	109.0	
+New.Congruences.GaloisRepresentations.BaseLevelOfLabel	40	41	68408887185a	6840	129.4	
 New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	0	10	75c8af59144c	6412	56.1	
-New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	10	15	75c8af59144c			
-New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	15	16	75c8af59144c			
-New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	16	20	75c8af59144c			
+New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	10	20	75c8af59144c	7783	321.3	
 New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	20	30	75c8af59144c	7193	127.5	
-New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	30	40	75c8af59144c			
+New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	30	40	75c8af59144c	6457	120.4	
 New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	40	50	75c8af59144c	7825	176.2	
 New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	50	60	75c8af59144c	6606	80.6	
 New.Congruences.GaloisRepresentations.RowsAndColumnsFromLabels	60	70	75c8af59144c	7579	162.9	
-New.Congruences.GaloisRepresentations.RowsFromEigensystems	0	20	c3165e4e14b1			
-New.Congruences.GaloisRepresentations.RowsFromEigensystems	20	26	c3165e4e14b1			
-New.Congruences.GaloisRepresentations.RowsFromEigensystems	26	27	c3165e4e14b1			
-New.Congruences.GaloisRepresentations.RowsFromEigensystems	27	28	c3165e4e14b1			
-New.Congruences.GaloisRepresentations.RowsFromEigensystems	28	41	c3165e4e14b1			
-New.Congruences.GaloisRepresentations.RowsFromEigensystems	41	42	c3165e4e14b1			
-New.Congruences.GaloisRepresentations.RowsFromEigensystems	42	43	c3165e4e14b1			
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	0	5	c3165e4e14b1	5061	51.7	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	5	10	c3165e4e14b1	5507	42.0	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	10	15	c3165e4e14b1	7543	208.6	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	15	20	c3165e4e14b1	5562	38.6	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	20	26	c3165e4e14b1	5702	62.7	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	26	27	c3165e4e14b1	3657	29.6	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	27	28	c3165e4e14b1	7016	143.8	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	28	31	c3165e4e14b1	7446	180.2	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	31	34	c3165e4e14b1	5932	69.0	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	34	37	c3165e4e14b1	5556	46.1	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	37	41	c3165e4e14b1	5093	51.8	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	41	42	c3165e4e14b1	2516	15.1	
+New.Congruences.GaloisRepresentations.RowsFromEigensystems	42	43	c3165e4e14b1	8569	378.9	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	0	10	34c18b75d487	5168	37.6	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	10	12	34c18b75d487	4214	22.4	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	12	15	34c18b75d487	5310	36.2	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	15	16	34c18b75d487	6244	38.5	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	16	17	34c18b75d487			
-New.Congruences.GaloisRepresentations.SelmerHypotheses	17	20	34c18b75d487	3732	18.1	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	10	15	34c18b75d487	2563	25.3	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	15	16	34c18b75d487	3416	18.0	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	16	17	34c18b75d487	6521	111.1	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	17	20	34c18b75d487	2197	11.1	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	20	30	34c18b75d487	7055	125.4	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	30	40	34c18b75d487	5131	39.9	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	40	50	34c18b75d487	6201	49.5	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	50	60	34c18b75d487	7456	165.2	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	60	70	34c18b75d487	7771	194.4	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	70	90	34c18b75d487			
-New.Congruences.GaloisRepresentations.SelmerHypotheses	90	110	34c18b75d487			
-New.Congruences.GaloisRepresentations.SelmerHypotheses	110	112	34c18b75d487	4161	21.0	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	112	113	34c18b75d487	6397	53.9	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	113	114	34c18b75d487	3677	17.2	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	114	115	34c18b75d487			
-New.Congruences.GaloisRepresentations.SelmerHypotheses	115	117	34c18b75d487	5148	32.9	
-New.Congruences.GaloisRepresentations.SelmerHypotheses	117	120	34c18b75d487	6624	62.8	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	70	80	34c18b75d487	8098	254.8	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	80	90	34c18b75d487	7327	164.3	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	90	100	34c18b75d487	6737	128.2	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	100	110	34c18b75d487	6836	123.9	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	110	112	34c18b75d487	2292	12.6	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	112	113	34c18b75d487	3998	26.6	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	113	114	34c18b75d487	2190	11.7	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	114	115	34c18b75d487	5980	78.8	
+New.Congruences.GaloisRepresentations.SelmerHypotheses	115	120	34c18b75d487	5385	32.1	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	120	130	34c18b75d487	7451	130.1	
 New.Congruences.GaloisRepresentations.SelmerHypotheses	130	131	34c18b75d487	3698	18.7	
 New.Congruences.Lifting.CupOrthogonalityBounds	0	5	74adef215210	3915	22.2	
@@ -12240,12 +12245,15 @@ New.Congruences.LocalLoss.TateDualBound	0	13	f766f0f58113	5790	93.0
 New.Congruences.Selmer.AuxiliaryPrimes	0	20	df7a268cb0d9	2683	17.9	
 New.Congruences.Selmer.AuxiliaryPrimes	20	40	df7a268cb0d9	4640	87.2	
 New.Congruences.Selmer.AuxiliaryPrimes	40	56	df7a268cb0d9	4098	43.2	
-New.Congruences.Selmer.ClassSums	0	19	ce7da26db4fb			
-New.Congruences.Selmer.ClassSums	19	21	ce7da26db4fb			
-New.Congruences.Selmer.ClassSums	21	22	ce7da26db4fb			
-New.Congruences.Selmer.ClassSums	22	31	ce7da26db4fb			
-New.Congruences.Selmer.ClassSums	31	32	ce7da26db4fb			
-New.Congruences.Selmer.ClassSums	32	48	ce7da26db4fb			
+New.Congruences.Selmer.ClassSums	0	4	ce7da26db4fb	3529	34.4	
+New.Congruences.Selmer.ClassSums	4	9	ce7da26db4fb	2320	15.2	
+New.Congruences.Selmer.ClassSums	9	14	ce7da26db4fb	6943	171.3	
+New.Congruences.Selmer.ClassSums	14	19	ce7da26db4fb	6124	97.5	
+New.Congruences.Selmer.ClassSums	19	21	ce7da26db4fb	2550	19.4	
+New.Congruences.Selmer.ClassSums	21	22	ce7da26db4fb	7042	148.8	
+New.Congruences.Selmer.ClassSums	22	31	ce7da26db4fb	7275	216.3	
+New.Congruences.Selmer.ClassSums	31	32	ce7da26db4fb	5804	73.9	
+New.Congruences.Selmer.ClassSums	32	48	ce7da26db4fb	7545	247.5	
 New.Congruences.Selmer.Count	0	20	281dc78c85bb	3976	42.6	
 New.Congruences.Selmer.Count	20	40	281dc78c85bb	5005	183.8	
 New.Congruences.Selmer.Count	40	58	281dc78c85bb	4908	168.6	
@@ -12260,19 +12268,22 @@ New.Congruences.Selmer.Descent	32	34	46c7160876b9	4878	105.9
 New.Congruences.Selmer.Descent	34	36	46c7160876b9	4339	56.1	
 New.Congruences.Selmer.GeneralTheorem	0	20	1dfd3be9d742	3353	531.6	
 New.Congruences.Selmer.GeneralTheorem	20	33	1dfd3be9d742	4205	498.7	
-New.Congruences.Selmer.LValueSystems	0	20	ea0c09f649c7			
-New.Congruences.Selmer.LValueSystems	20	23	ea0c09f649c7			
-New.Congruences.Selmer.LValueSystems	23	24	ea0c09f649c7			
-New.Congruences.Selmer.LValueSystems	24	31	ea0c09f649c7			
-New.Congruences.Selmer.LValueSystems	31	32	ea0c09f649c7			
-New.Congruences.Selmer.LValueSystems	32	33	ea0c09f649c7			
+New.Congruences.Selmer.LValueSystems	0	5	ea0c09f649c7	4249	46.3	
+New.Congruences.Selmer.LValueSystems	5	10	ea0c09f649c7	6145	100.2	
+New.Congruences.Selmer.LValueSystems	10	15	ea0c09f649c7	6009	99.2	
+New.Congruences.Selmer.LValueSystems	15	20	ea0c09f649c7	7434	200.0	
+New.Congruences.Selmer.LValueSystems	20	23	ea0c09f649c7	5912	96.6	
+New.Congruences.Selmer.LValueSystems	23	24	ea0c09f649c7	6594	132.2	
+New.Congruences.Selmer.LValueSystems	24	31	ea0c09f649c7	8118	374.6	
+New.Congruences.Selmer.LValueSystems	31	32	ea0c09f649c7	5324	44.3	
+New.Congruences.Selmer.LValueSystems	32	33	ea0c09f649c7	2114	12.1	
 New.Congruences.Selmer.Line	0	20	32b55f5e6e47	4192	206.4	
 New.Congruences.Selmer.Line	20	40	32b55f5e6e47	5243	66.9	
 New.Congruences.Selmer.Line	40	60	32b55f5e6e47	4677	432.8	
 New.Congruences.Selmer.Line	60	65	32b55f5e6e47	4286	65.4	
-New.Congruences.Selmer.MainSummands	0	12	2d96b997c9d4			
-New.Congruences.Selmer.MainSummands	12	20	2d96b997c9d4			
-New.Congruences.Selmer.MainSummands	20	21	2d96b997c9d4			
+New.Congruences.Selmer.MainSummands	0	12	2d96b997c9d4	6190	81.2	
+New.Congruences.Selmer.MainSummands	12	20	2d96b997c9d4	5266	37.9	
+New.Congruences.Selmer.MainSummands	20	21	2d96b997c9d4	5239	38.4	
 New.Congruences.Selmer.Mirror	0	20	07347d304ce0	4188	41.1	
 New.Congruences.Selmer.Mirror	20	40	07347d304ce0	4966	195.5	
 New.Congruences.Selmer.Mirror	40	49	07347d304ce0	4571	122.9	
@@ -12292,9 +12303,9 @@ New.Congruences.Selmer.StickelbergerLine	20	31	ea0e152a2d8d	3540	252.6
 New.Congruences.Selmer.StickelbergerSystems	0	20	0a87dfa5f543	4772	163.4	
 New.Congruences.Selmer.StickelbergerSystems	20	40	0a87dfa5f543	4437	92.2	
 New.Congruences.Selmer.StickelbergerSystems	40	47	0a87dfa5f543	3428	25.8	
-New.Congruences.Selmer.TwistingTheorem	0	8	482fda97225c			
-New.Congruences.Selmer.TwistingTheorem	8	9	482fda97225c			
-New.Congruences.Selmer.TwistingTheorem	9	16	482fda97225c			
+New.Congruences.Selmer.TwistingTheorem	0	8	482fda97225c	6942	112.4	
+New.Congruences.Selmer.TwistingTheorem	8	9	482fda97225c	5294	35.6	
+New.Congruences.Selmer.TwistingTheorem	9	16	482fda97225c	5715	54.7	
 New.Congruences.Selmer.Untied	0	5	b5651c4f9e32	4006	24.4	
 New.Congruences.Selmer.Untied	5	10	b5651c4f9e32	3752	24.0	
 New.Congruences.Selmer.Untied	10	15	b5651c4f9e32	3787	31.3	
@@ -12383,103 +12394,104 @@ New.Derivatives.Vacuum.TightFrames	20	40	d05b6240cb6c	5990	88.8
 New.Derivatives.Vacuum.TightFrames	40	60	d05b6240cb6c	5036	1378.4	
 New.Derivatives.Vacuum.TightFrames	60	80	d05b6240cb6c	6851	151.3	
 New.Derivatives.Vacuum.TightFrames	80	88	d05b6240cb6c	4695	485.6	
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	0	20	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	20	40	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	40	60	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	60	80	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	80	100	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	100	120	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	120	140	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	140	160	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	160	180	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	180	200	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	200	220	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	220	240	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	240	260	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	260	280	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	280	300	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	300	320	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	320	340	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	340	360	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	360	380	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	380	400	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	400	420	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	420	440	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	440	460	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	460	480	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	480	500	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	500	520	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	520	540	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	540	560	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	560	580	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	580	600	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	600	620	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	620	640	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	640	660	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	660	680	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	680	700	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	700	720	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	720	740	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	740	760	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	760	780	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	780	800	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	800	820	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	820	840	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	840	860	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	860	880	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	880	900	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	900	920	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	920	940	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	940	960	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	960	980	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	980	1000	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1000	1020	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1020	1040	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1040	1060	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1060	1080	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1080	1100	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1100	1120	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1120	1140	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1140	1160	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1160	1180	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1180	1200	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1200	1220	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1220	1240	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1240	1260	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1260	1280	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1280	1300	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1300	1320	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1320	1340	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1340	1360	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1360	1380	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1380	1400	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1400	1420	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1420	1440	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1440	1460	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1460	1480	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1480	1500	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1500	1520	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1520	1540	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1540	1560	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1560	1580	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1580	1600	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1600	1620	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1620	1640	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1640	1660	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1660	1680	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1680	1700	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1700	1720	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1720	1740	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1740	1760	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1760	1775	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1775	1776	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1776	1784	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1784	1785	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1785	1804	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1804	1812	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1812	1813	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1813	1823	6f0dfd9daa72			
-New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1823	1824	6f0dfd9daa72			
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	0	20	6f0dfd9daa72	4146	38.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	20	40	6f0dfd9daa72	2703	22.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	40	60	6f0dfd9daa72	2832	24.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	60	80	6f0dfd9daa72	3117	34.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	80	100	6f0dfd9daa72	2983	31.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	100	120	6f0dfd9daa72	3031	21.6	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	120	140	6f0dfd9daa72	3121	26.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	140	160	6f0dfd9daa72	2856	23.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	160	180	6f0dfd9daa72	3063	31.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	180	200	6f0dfd9daa72	3186	37.5	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	200	220	6f0dfd9daa72	2980	25.6	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	220	240	6f0dfd9daa72	3334	28.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	240	260	6f0dfd9daa72	3037	24.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	260	280	6f0dfd9daa72	3243	27.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	280	300	6f0dfd9daa72	2966	25.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	300	320	6f0dfd9daa72	2802	22.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	320	340	6f0dfd9daa72	3215	29.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	340	360	6f0dfd9daa72	3145	27.6	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	360	380	6f0dfd9daa72	2916	24.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	380	400	6f0dfd9daa72	3176	27.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	400	420	6f0dfd9daa72	3094	28.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	420	440	6f0dfd9daa72	2994	24.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	440	460	6f0dfd9daa72	3052	25.5	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	460	480	6f0dfd9daa72	3430	30.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	480	500	6f0dfd9daa72	2907	23.5	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	500	520	6f0dfd9daa72	2937	25.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	520	540	6f0dfd9daa72	3444	38.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	540	560	6f0dfd9daa72	3929	45.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	560	580	6f0dfd9daa72	3661	46.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	580	600	6f0dfd9daa72	4175	57.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	600	620	6f0dfd9daa72	4500	57.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	620	640	6f0dfd9daa72	3711	46.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	640	660	6f0dfd9daa72	3898	54.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	660	680	6f0dfd9daa72	3879	51.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	680	700	6f0dfd9daa72	3597	48.6	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	700	720	6f0dfd9daa72	3952	48.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	720	740	6f0dfd9daa72	3771	47.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	740	760	6f0dfd9daa72	3898	52.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	760	780	6f0dfd9daa72	4339	54.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	780	800	6f0dfd9daa72	4194	51.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	800	820	6f0dfd9daa72	3679	44.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	820	840	6f0dfd9daa72	4735	61.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	840	860	6f0dfd9daa72	4074	56.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	860	880	6f0dfd9daa72	3523	41.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	880	900	6f0dfd9daa72	4559	54.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	900	920	6f0dfd9daa72	4092	45.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	920	940	6f0dfd9daa72	4111	40.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	940	960	6f0dfd9daa72	3611	43.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	960	980	6f0dfd9daa72	4014	53.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	980	1000	6f0dfd9daa72	3786	47.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1000	1020	6f0dfd9daa72	3371	29.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1020	1040	6f0dfd9daa72	3275	31.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1040	1060	6f0dfd9daa72	4747	43.5	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1060	1080	6f0dfd9daa72	3937	36.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1080	1100	6f0dfd9daa72	3875	36.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1100	1120	6f0dfd9daa72	3569	34.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1120	1140	6f0dfd9daa72	3883	37.0	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1140	1160	6f0dfd9daa72	3902	37.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1160	1180	6f0dfd9daa72	3641	34.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1180	1200	6f0dfd9daa72	3768	35.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1200	1220	6f0dfd9daa72	3533	35.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1220	1240	6f0dfd9daa72	4333	40.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1240	1260	6f0dfd9daa72	4469	43.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1260	1280	6f0dfd9daa72	4553	45.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1280	1300	6f0dfd9daa72	3871	40.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1300	1320	6f0dfd9daa72	4878	46.6	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1320	1340	6f0dfd9daa72	4006	45.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1340	1360	6f0dfd9daa72	3463	37.6	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1360	1380	6f0dfd9daa72	4184	40.5	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1380	1400	6f0dfd9daa72	3944	42.5	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1400	1420	6f0dfd9daa72	4051	47.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1420	1440	6f0dfd9daa72	3377	33.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1440	1460	6f0dfd9daa72	2927	26.0	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1460	1480	6f0dfd9daa72	2868	25.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1480	1500	6f0dfd9daa72	3078	32.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1500	1520	6f0dfd9daa72	4124	48.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1520	1540	6f0dfd9daa72	3088	32.6	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1540	1560	6f0dfd9daa72	2910	29.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1560	1580	6f0dfd9daa72	3118	31.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1580	1600	6f0dfd9daa72	3416	38.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1600	1620	6f0dfd9daa72	3259	35.7	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1620	1640	6f0dfd9daa72	3325	34.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1640	1660	6f0dfd9daa72	3387	40.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1660	1680	6f0dfd9daa72	3585	41.2	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1680	1700	6f0dfd9daa72	3000	29.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1700	1720	6f0dfd9daa72	3405	41.4	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1720	1740	6f0dfd9daa72	3290	36.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1740	1760	6f0dfd9daa72	3298	38.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1760	1765	6f0dfd9daa72	2741	26.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1765	1775	6f0dfd9daa72	6148	107.5	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1775	1776	6f0dfd9daa72	5281	64.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1776	1784	6f0dfd9daa72	3435	39.3	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1784	1785	6f0dfd9daa72	12358	449.1	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1785	1804	6f0dfd9daa72	6810	135.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1804	1812	6f0dfd9daa72	6309	116.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1812	1813	6f0dfd9daa72	7174	162.8	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1813	1823	6f0dfd9daa72	6803	121.9	
+New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	1823	1824	6f0dfd9daa72	5968	75.2	
 New.Determinant.AuxiliaryForms.DeepLevelVanishing	0	10	15a7cce6f253	7972	212.1	
 New.Determinant.AuxiliaryForms.DeepLevelVanishing	10	20	15a7cce6f253	7075	89.6	
 New.Determinant.AuxiliaryForms.DeepLevelVanishing	20	30	15a7cce6f253	6950	114.0	
@@ -12562,21 +12574,25 @@ New.Determinant.AuxiliaryForms.PathData	120	130	98b7472f140a	6399	63.0
 New.Determinant.AuxiliaryForms.PathData	130	140	98b7472f140a	6611	80.3	
 New.Determinant.AuxiliaryForms.PathData	140	150	98b7472f140a	6136	44.8	
 New.Determinant.AuxiliaryForms.RegularParameters	0	18	9491fd2fc440	5455	91.9	
-New.Determinant.AuxiliaryForms.SpanningForms	0	1	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	1	21	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	21	25	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	25	26	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	26	28	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	28	29	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	29	31	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	31	32	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	32	41	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	41	47	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	47	48	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	48	65	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	65	66	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	66	67	2a4c0a7b4c04			
-New.Determinant.AuxiliaryForms.SpanningForms	67	68	2a4c0a7b4c04			
+New.Determinant.AuxiliaryForms.SpanningForms	0	1	2a4c0a7b4c04	12393	505.5	
+New.Determinant.AuxiliaryForms.SpanningForms	1	21	2a4c0a7b4c04	8476	394.4	
+New.Determinant.AuxiliaryForms.SpanningForms	21	25	2a4c0a7b4c04	2705	17.4	
+New.Determinant.AuxiliaryForms.SpanningForms	25	26	2a4c0a7b4c04	5507	50.7	
+New.Determinant.AuxiliaryForms.SpanningForms	26	28	2a4c0a7b4c04	6468	115.2	
+New.Determinant.AuxiliaryForms.SpanningForms	28	29	2a4c0a7b4c04	3369	25.8	
+New.Determinant.AuxiliaryForms.SpanningForms	29	31	2a4c0a7b4c04	2563	19.0	
+New.Determinant.AuxiliaryForms.SpanningForms	31	32	2a4c0a7b4c04	11553	361.2	
+New.Determinant.AuxiliaryForms.SpanningForms	32	33	2a4c0a7b4c04	7142	136.4	
+New.Determinant.AuxiliaryForms.SpanningForms	33	34	2a4c0a7b4c04	7672	223.9	
+New.Determinant.AuxiliaryForms.SpanningForms	34	36	2a4c0a7b4c04	6742	111.8	
+New.Determinant.AuxiliaryForms.SpanningForms	36	38	2a4c0a7b4c04	2950	18.0	
+New.Determinant.AuxiliaryForms.SpanningForms	38	41	2a4c0a7b4c04	5623	45.7	
+New.Determinant.AuxiliaryForms.SpanningForms	41	47	2a4c0a7b4c04	8091	316.8	
+New.Determinant.AuxiliaryForms.SpanningForms	47	48	2a4c0a7b4c04	5897	61.5	
+New.Determinant.AuxiliaryForms.SpanningForms	48	65	2a4c0a7b4c04	7924	273.9	
+New.Determinant.AuxiliaryForms.SpanningForms	65	66	2a4c0a7b4c04	6224	87.3	
+New.Determinant.AuxiliaryForms.SpanningForms	66	67	2a4c0a7b4c04	3852	26.8	
+New.Determinant.AuxiliaryForms.SpanningForms	67	68	2a4c0a7b4c04	5570	56.9	
 New.Determinant.AuxiliaryForms.Turns	0	10	90a7eb830c90	4283	27.1	
 New.Determinant.AuxiliaryForms.Turns	10	20	90a7eb830c90	7209	106.9	
 New.Determinant.AuxiliaryForms.Turns	20	30	90a7eb830c90	7338	125.4	
@@ -12739,8 +12755,8 @@ New.Determinant.Twist.FitTwists	20	30	f00eeba88df9	5014	40.5
 New.Determinant.Twist.FitTwists	30	40	f00eeba88df9	6057	41.3	
 New.Determinant.Twist.FitTwists	40	50	f00eeba88df9	3371	17.0	
 New.Determinant.Twist.FitTwists	50	58	f00eeba88df9	3208	13.5	
-New.Determinant.Twist.LongForms	0	19	bd750c6ada8b			
-New.Determinant.Twist.LongForms	19	20	bd750c6ada8b			
+New.Determinant.Twist.LongForms	0	19	bd750c6ada8b	8072	254.1	
+New.Determinant.Twist.LongForms	19	20	bd750c6ada8b	5009	32.6	
 New.Main	0	6	6e38cfabd2c1	2274	70.8	
 New.OneLift.ComparisonOperator.DeterminantProducts	0	10	3bf064c55d65	3541	16.5	
 New.OneLift.ComparisonOperator.DeterminantProducts	10	19	3bf064c55d65	5948	63.1	
@@ -12777,18 +12793,18 @@ New.OneLift.ComparisonOperator.ExchangeData	140	141	ef85a82b67ae	6036	72.7
 New.OneLift.ComparisonOperator.ExchangeData	141	142	ef85a82b67ae	2414	15.2	
 New.OneLift.ComparisonOperator.ExchangeData	142	150	ef85a82b67ae	6049	77.8	
 New.OneLift.ComparisonOperator.ExchangeData	150	152	ef85a82b67ae	6114	37.8	
-New.OneLift.ComparisonOperator.FirstFactors	0	20	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	20	21	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	21	22	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	22	28	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	28	29	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	29	36	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	36	37	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	37	50	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	50	51	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	51	52	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	52	53	a80af3e23d15			
-New.OneLift.ComparisonOperator.FirstFactors	53	54	a80af3e23d15			
+New.OneLift.ComparisonOperator.FirstFactors	0	20	a80af3e23d15	7134	143.4	
+New.OneLift.ComparisonOperator.FirstFactors	20	21	a80af3e23d15	2131	15.9	
+New.OneLift.ComparisonOperator.FirstFactors	21	22	a80af3e23d15	5567	66.7	
+New.OneLift.ComparisonOperator.FirstFactors	22	28	a80af3e23d15	2541	18.2	
+New.OneLift.ComparisonOperator.FirstFactors	28	29	a80af3e23d15	6096	85.6	
+New.OneLift.ComparisonOperator.FirstFactors	29	36	a80af3e23d15	6048	95.0	
+New.OneLift.ComparisonOperator.FirstFactors	36	37	a80af3e23d15	10816	319.8	
+New.OneLift.ComparisonOperator.FirstFactors	37	50	a80af3e23d15	8425	345.5	
+New.OneLift.ComparisonOperator.FirstFactors	50	51	a80af3e23d15	6051	71.2	
+New.OneLift.ComparisonOperator.FirstFactors	51	52	a80af3e23d15	2274	16.0	
+New.OneLift.ComparisonOperator.FirstFactors	52	53	a80af3e23d15	5808	62.6	
+New.OneLift.ComparisonOperator.FirstFactors	53	54	a80af3e23d15	6297	104.1	
 New.OneLift.ComparisonOperator.GluedForms	0	20	3fc933524b27	7098	138.9	
 New.OneLift.ComparisonOperator.GluedForms	20	39	3fc933524b27	7051	142.8	
 New.OneLift.ComparisonOperator.GluedLattices	0	20	e92056e60ea6	3430	195.3	
@@ -12797,20 +12813,23 @@ New.OneLift.ComparisonOperator.GluedLattices	40	60	e92056e60ea6	5657	65.7
 New.OneLift.ComparisonOperator.GluedLattices	60	80	e92056e60ea6	5262	45.1	
 New.OneLift.ComparisonOperator.GluedLattices	80	100	e92056e60ea6	6685	119.3	
 New.OneLift.ComparisonOperator.GluedLattices	100	110	e92056e60ea6	4564	775.8	
-New.OneLift.ComparisonOperator.GluingMaps	0	20	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	20	40	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	40	60	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	60	66	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	66	67	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	67	86	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	86	87	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	87	107	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	107	121	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	121	122	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	122	134	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	134	135	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	135	136	dc651bac151c			
-New.OneLift.ComparisonOperator.GluingMaps	136	144	dc651bac151c			
+New.OneLift.ComparisonOperator.GluingMaps	0	20	dc651bac151c	6370	91.3	
+New.OneLift.ComparisonOperator.GluingMaps	20	40	dc651bac151c	3019	22.6	
+New.OneLift.ComparisonOperator.GluingMaps	40	60	dc651bac151c	7433	205.5	
+New.OneLift.ComparisonOperator.GluingMaps	60	66	dc651bac151c	7264	164.5	
+New.OneLift.ComparisonOperator.GluingMaps	66	67	dc651bac151c	5232	43.1	
+New.OneLift.ComparisonOperator.GluingMaps	67	71	dc651bac151c	5854	71.8	
+New.OneLift.ComparisonOperator.GluingMaps	71	76	dc651bac151c	5691	48.2	
+New.OneLift.ComparisonOperator.GluingMaps	76	81	dc651bac151c	5947	60.7	
+New.OneLift.ComparisonOperator.GluingMaps	81	86	dc651bac151c	7114	124.8	
+New.OneLift.ComparisonOperator.GluingMaps	86	87	dc651bac151c	7771	203.7	
+New.OneLift.ComparisonOperator.GluingMaps	87	107	dc651bac151c	7086	139.9	
+New.OneLift.ComparisonOperator.GluingMaps	107	121	dc651bac151c	7057	136.8	
+New.OneLift.ComparisonOperator.GluingMaps	121	122	dc651bac151c	7661	209.7	
+New.OneLift.ComparisonOperator.GluingMaps	122	134	dc651bac151c	8433	335.2	
+New.OneLift.ComparisonOperator.GluingMaps	134	135	dc651bac151c	6362	96.8	
+New.OneLift.ComparisonOperator.GluingMaps	135	136	dc651bac151c	6349	91.2	
+New.OneLift.ComparisonOperator.GluingMaps	136	144	dc651bac151c	5771	55.6	
 New.OneLift.ComparisonOperator.LineCoordinates	0	10	9a584268bcc2	4830	29.1	
 New.OneLift.ComparisonOperator.LineCoordinates	10	20	9a584268bcc2	6233	55.7	
 New.OneLift.ComparisonOperator.LineCoordinates	20	30	9a584268bcc2	8499	425.5	
@@ -12842,19 +12861,26 @@ New.OneLift.ComparisonOperator.LineCoordinates	100	110	9a584268bcc2	7267	122.0
 New.OneLift.ComparisonOperator.LineCoordinates	110	111	9a584268bcc2	5105	28.1	
 New.OneLift.ComparisonOperator.OneExchange	0	20	78877349e447	6664	110.8	
 New.OneLift.ComparisonOperator.OneExchange	20	32	78877349e447	5287	53.8	
-New.OneLift.ComparisonOperator.ProductsSpan	0	20	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	20	40	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	40	45	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	45	46	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	46	65	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	65	74	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	74	75	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	75	78	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	78	79	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	79	82	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	82	83	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	83	87	203510f19d57			
-New.OneLift.ComparisonOperator.ProductsSpan	87	88	203510f19d57			
+New.OneLift.ComparisonOperator.ProductsSpan	0	1	203510f19d57	5009	45.8	
+New.OneLift.ComparisonOperator.ProductsSpan	1	2	203510f19d57	2452	13.1	
+New.OneLift.ComparisonOperator.ProductsSpan	2	3	203510f19d57	7839	254.6	
+New.OneLift.ComparisonOperator.ProductsSpan	3	4	203510f19d57	2949	18.4	
+New.OneLift.ComparisonOperator.ProductsSpan	4	5	203510f19d57	3686	25.9	
+New.OneLift.ComparisonOperator.ProductsSpan	5	10	203510f19d57	4548	36.5	
+New.OneLift.ComparisonOperator.ProductsSpan	10	15	203510f19d57	4465	38.2	
+New.OneLift.ComparisonOperator.ProductsSpan	15	20	203510f19d57	4073	34.9	
+New.OneLift.ComparisonOperator.ProductsSpan	20	40	203510f19d57	7074	140.7	
+New.OneLift.ComparisonOperator.ProductsSpan	40	45	203510f19d57	4220	32.8	
+New.OneLift.ComparisonOperator.ProductsSpan	45	46	203510f19d57	5069	52.5	
+New.OneLift.ComparisonOperator.ProductsSpan	46	65	203510f19d57	6428	88.2	
+New.OneLift.ComparisonOperator.ProductsSpan	65	74	203510f19d57	7089	135.6	
+New.OneLift.ComparisonOperator.ProductsSpan	74	75	203510f19d57	6909	116.0	
+New.OneLift.ComparisonOperator.ProductsSpan	75	78	203510f19d57	2537	16.2	
+New.OneLift.ComparisonOperator.ProductsSpan	78	79	203510f19d57	6667	114.7	
+New.OneLift.ComparisonOperator.ProductsSpan	79	82	203510f19d57	4251	35.9	
+New.OneLift.ComparisonOperator.ProductsSpan	82	83	203510f19d57	6169	101.8	
+New.OneLift.ComparisonOperator.ProductsSpan	83	87	203510f19d57	4242	40.1	
+New.OneLift.ComparisonOperator.ProductsSpan	87	88	203510f19d57	4254	30.0	
 New.OneLift.ComparisonOperator.ThetaKernelEstimates	0	10	3f79a50e8f52	6306	52.8	
 New.OneLift.ComparisonOperator.ThetaKernelEstimates	10	20	3f79a50e8f52	7713	180.9	
 New.OneLift.ComparisonOperator.ThetaKernelEstimates	20	30	3f79a50e8f52	6789	111.1	
@@ -12862,23 +12888,23 @@ New.OneLift.ComparisonOperator.ThetaKernelEstimates	30	40	3f79a50e8f52	6527	77.1
 New.OneLift.ComparisonOperator.ThetaKernelEstimates	40	50	3f79a50e8f52	6052	74.4	
 New.OneLift.ComparisonOperator.ThetaKernelEstimates	50	60	3f79a50e8f52	7450	158.2	
 New.OneLift.ComparisonOperator.ThetaKernelEstimates	60	64	3f79a50e8f52	6795	109.2	
-New.OneLift.ComparisonOperator.ThreeExchanges	0	20	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	20	40	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	40	50	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	50	51	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	51	71	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	71	79	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	79	80	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	80	85	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	85	86	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	86	98	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	98	99	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	99	104	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	104	105	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	105	120	914cbe2ffd7d			
+New.OneLift.ComparisonOperator.ThreeExchanges	0	20	914cbe2ffd7d	7423	147.1	
+New.OneLift.ComparisonOperator.ThreeExchanges	20	40	914cbe2ffd7d	6078	86.3	
+New.OneLift.ComparisonOperator.ThreeExchanges	40	50	914cbe2ffd7d	4176	28.0	
+New.OneLift.ComparisonOperator.ThreeExchanges	50	51	914cbe2ffd7d	5965	61.6	
+New.OneLift.ComparisonOperator.ThreeExchanges	51	71	914cbe2ffd7d	5922	62.1	
+New.OneLift.ComparisonOperator.ThreeExchanges	71	79	914cbe2ffd7d	6230	86.3	
+New.OneLift.ComparisonOperator.ThreeExchanges	79	80	914cbe2ffd7d	4881	30.4	
+New.OneLift.ComparisonOperator.ThreeExchanges	80	85	914cbe2ffd7d	3533	25.9	
+New.OneLift.ComparisonOperator.ThreeExchanges	85	86	914cbe2ffd7d	6367	84.3	
+New.OneLift.ComparisonOperator.ThreeExchanges	86	98	914cbe2ffd7d	7344	158.2	
+New.OneLift.ComparisonOperator.ThreeExchanges	98	99	914cbe2ffd7d	4046	36.1	
+New.OneLift.ComparisonOperator.ThreeExchanges	99	104	914cbe2ffd7d	4265	34.4	
+New.OneLift.ComparisonOperator.ThreeExchanges	104	105	914cbe2ffd7d	6032	75.7	
+New.OneLift.ComparisonOperator.ThreeExchanges	105	120	914cbe2ffd7d	7538	206.2	
 New.OneLift.ComparisonOperator.ThreeExchanges	120	121	914cbe2ffd7d	10033	180.1	
-New.OneLift.ComparisonOperator.ThreeExchanges	121	141	914cbe2ffd7d			
-New.OneLift.ComparisonOperator.ThreeExchanges	141	144	914cbe2ffd7d			
+New.OneLift.ComparisonOperator.ThreeExchanges	121	141	914cbe2ffd7d	7350	170.1	
+New.OneLift.ComparisonOperator.ThreeExchanges	141	144	914cbe2ffd7d	4673	34.2	
 New.OneLift.FalseLifts.BottomOfTower	0	20	ea89a9fca2fd	4370	297.8	
 New.OneLift.FalseLifts.BottomOfTower	20	40	ea89a9fca2fd	4545	862.7	
 New.OneLift.FalseLifts.BottomOfTower	40	60	ea89a9fca2fd	3602	317.7	
@@ -12896,16 +12922,34 @@ New.OneLift.FalseLifts.PeriodsOfFalseLifts	12	15	0ab1adb2f5ae	7276	156.8
 New.OneLift.FalseLifts.PeriodsOfFalseLifts	15	17	0ab1adb2f5ae	6260	76.5	
 New.OneLift.FalseLifts.PeriodsOfFalseLifts	17	20	0ab1adb2f5ae	4730	42.8	
 New.OneLift.FalseLifts.PeriodsOfFalseLifts	20	27	0ab1adb2f5ae	6432	92.2	
-New.OneLift.HeckeValues.AlgebraicPartIntegrality	0	20	0e581c50b7a9			
-New.OneLift.HeckeValues.AlgebraicPartIntegrality	20	33	0e581c50b7a9			
-New.OneLift.HeckeValues.AlgebraicPartIntegrality	33	49	0e581c50b7a9			
-New.OneLift.HeckeValues.AlgebraicPartIntegrality	49	51	0e581c50b7a9			
-New.OneLift.HeckeValues.AlgebraicPartSize	0	20	71a86aba92d9			
-New.OneLift.HeckeValues.AlgebraicPartSize	20	40	71a86aba92d9			
-New.OneLift.HeckeValues.AlgebraicPartSize	40	48	71a86aba92d9			
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	0	20	0e581c50b7a9	7442	223.3	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	20	21	0e581c50b7a9	8451	360.5	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	21	22	0e581c50b7a9	2305	15.8	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	22	23	0e581c50b7a9	7154	177.3	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	23	26	0e581c50b7a9	7037	148.6	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	26	29	0e581c50b7a9	6572	122.5	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	29	33	0e581c50b7a9	3811	30.0	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	33	37	0e581c50b7a9	6243	112.6	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	37	41	0e581c50b7a9	2574	20.2	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	41	45	0e581c50b7a9	7525	279.4	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	45	46	0e581c50b7a9	7727	259.2	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	46	47	0e581c50b7a9	3402	26.0	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	47	48	0e581c50b7a9	5861	82.5	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	48	49	0e581c50b7a9	3481	24.4	
+New.OneLift.HeckeValues.AlgebraicPartIntegrality	49	51	0e581c50b7a9	5673	60.0	
+New.OneLift.HeckeValues.AlgebraicPartSize	0	20	71a86aba92d9	8494	397.0	
+New.OneLift.HeckeValues.AlgebraicPartSize	20	25	71a86aba92d9	5775	76.9	
+New.OneLift.HeckeValues.AlgebraicPartSize	25	26	71a86aba92d9	2079	12.4	
+New.OneLift.HeckeValues.AlgebraicPartSize	26	27	71a86aba92d9	6914	147.4	
+New.OneLift.HeckeValues.AlgebraicPartSize	27	28	71a86aba92d9	1982	12.0	
+New.OneLift.HeckeValues.AlgebraicPartSize	28	29	71a86aba92d9	7153	174.5	
+New.OneLift.HeckeValues.AlgebraicPartSize	29	30	71a86aba92d9	1986	12.3	
+New.OneLift.HeckeValues.AlgebraicPartSize	30	35	71a86aba92d9	6131	98.3	
+New.OneLift.HeckeValues.AlgebraicPartSize	35	40	71a86aba92d9	5399	40.7	
+New.OneLift.HeckeValues.AlgebraicPartSize	40	48	71a86aba92d9	5354	43.3	
 New.OneLift.HeckeValues.AlgebraicPartSize	48	49	71a86aba92d9	9673	163.3	
-New.OneLift.HeckeValues.AlgebraicPartSize	49	59	71a86aba92d9			
-New.OneLift.HeckeValues.AlgebraicPartSize	59	61	71a86aba92d9			
+New.OneLift.HeckeValues.AlgebraicPartSize	49	59	71a86aba92d9	5526	59.1	
+New.OneLift.HeckeValues.AlgebraicPartSize	59	61	71a86aba92d9	5751	71.5	
 New.OneLift.HeckeValues.CentralAction	0	10	e95900ac972f	6293	52.0	
 New.OneLift.HeckeValues.CentralAction	10	20	e95900ac972f	6998	159.0	
 New.OneLift.HeckeValues.CentralAction	20	30	e95900ac972f	7268	186.8	
@@ -12940,27 +12984,92 @@ New.OneLift.HeckeValues.TwistedRatio	10	20	a5fd7aa4ac81	6111	91.2
 New.OneLift.HeckeValues.TwistedRatio	20	30	a5fd7aa4ac81	6497	74.4	
 New.OneLift.HeckeValues.TwistedRatio	30	40	a5fd7aa4ac81	6879	114.9	
 New.OneLift.HeckeValues.TwistedRatio	40	43	a5fd7aa4ac81	6439	54.2	
-New.OneLift.HeckeValues.TwistedValueHeights	0	20	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	20	33	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	33	34	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	34	54	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	54	74	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	74	76	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	76	77	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	77	78	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	78	79	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	79	92	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	92	93	9ecd5def9330	10904	223.2	
-New.OneLift.HeckeValues.TwistedValueHeights	93	95	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	95	96	9ecd5def9330			
-New.OneLift.HeckeValues.TwistedValueHeights	96	97	9ecd5def9330			
-New.OneLift.LiftVolumeHeight	0	20	e48651875307			
-New.OneLift.LiftVolumeHeight	20	35	e48651875307			
-New.OneLift.LiftVolumeHeight	35	50	e48651875307			
-New.OneLift.LiftVolumeHeight	50	61	e48651875307			
-New.OneLift.LiftVolumeHeight	61	65	e48651875307			
-New.OneLift.LiftVolumeHeight	65	66	e48651875307			
-New.OneLift.LiftVolumeHeight	66	69	e48651875307			
+New.OneLift.HeckeValues.TwistedValueHeights	0	20	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	20	31	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	31	41	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	41	61	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	61	81	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	81	101	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	101	121	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	121	132	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	132	152	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	152	172	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	172	192	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	192	212	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	212	232	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	232	252	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	252	272	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	272	292	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	292	312	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	312	332	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	332	349	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	349	361	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	361	381	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	381	401	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	401	419	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	419	427	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	427	441	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	441	461	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	461	481	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	481	501	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	501	521	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	521	541	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	541	561	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	561	581	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	581	601	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	601	621	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	621	641	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	641	661	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	661	681	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	681	697	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	697	711	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	711	723	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	723	743	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	743	757	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	757	777	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	777	797	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	797	817	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	817	837	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	837	857	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	857	877	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	877	897	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	897	917	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	917	937	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	937	957	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	957	977	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	977	997	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	997	1017	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1017	1037	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1037	1057	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1057	1074	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1074	1094	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1094	1114	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1114	1134	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1134	1154	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1154	1174	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1174	1194	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1194	1214	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1214	1234	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1234	1245	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1245	1265	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1265	1285	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1285	1305	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1305	1325	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1325	1333	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1333	1334	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1334	1335	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1335	1348	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1348	1349	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1349	1351	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1351	1352	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	1352	1353	c320ee2719e1			
+New.OneLift.LiftVolumeHeight	0	20	e48651875307	6970	124.5	
+New.OneLift.LiftVolumeHeight	20	35	e48651875307	7340	161.2	
+New.OneLift.LiftVolumeHeight	35	50	e48651875307	7483	186.6	
+New.OneLift.LiftVolumeHeight	50	61	e48651875307	8357	295.3	
+New.OneLift.LiftVolumeHeight	61	65	e48651875307	3862	31.5	
+New.OneLift.LiftVolumeHeight	65	66	e48651875307	4777	32.6	
+New.OneLift.LiftVolumeHeight	66	69	e48651875307	7440	151.4	
 New.OneLift.TestedForms	0	20	a31c21327759	4755	952.8	
 New.OneLift.TestedForms	20	25	a31c21327759	2613	241.0	
 New.OneLift.TestedForms	25	30	a31c21327759	3564	28.3	
@@ -13017,24 +13126,24 @@ New.Reduction.Lattices.TwistedLattice	0	20	c6f2a5f44b05	3362	24.4
 New.Reduction.Lattices.TwistedLattice	20	40	c6f2a5f44b05	3483	25.6	
 New.Reduction.Lattices.TwistedLattice	40	60	c6f2a5f44b05	4272	74.2	
 New.Reduction.Lattices.TwistedLattice	60	61	c6f2a5f44b05	2193	10.5	
-New.Reduction.MainInequality	0	4	982756ff01e1			
-New.Reduction.MainInequality	4	5	982756ff01e1			
-New.Reduction.OneSidedBound	0	17	f5159daf9c21			
-New.Reduction.OneSidedBound	17	21	f5159daf9c21			
+New.Reduction.MainInequality	0	4	982756ff01e1	6449	87.7	
+New.Reduction.MainInequality	4	5	982756ff01e1	4683	31.3	
+New.Reduction.OneSidedBound	0	17	f5159daf9c21	4761	64.5	
+New.Reduction.OneSidedBound	17	21	f5159daf9c21	3288	22.7	
 New.Reduction.PrimeSums	0	10	17c2be15c377	6217	67.9	
 New.Reduction.PrimeSums	10	20	17c2be15c377	6479	117.7	
 New.Reduction.PrimeSums	20	30	17c2be15c377	4892	39.7	
 New.Reduction.PrimeSums	30	36	17c2be15c377	5025	38.9	
-New.Reduction.ShortAndEnough	0	20	c6363d80b084			
-New.Reduction.ShortAndEnough	20	40	c6363d80b084			
-New.Reduction.ShortAndEnough	40	48	c6363d80b084			
-New.Reduction.ShortAndEnough	48	49	c6363d80b084			
-New.Reduction.ShortAndEnough	49	51	c6363d80b084			
-New.Reduction.ShortAndEnough	51	52	c6363d80b084			
-New.Reduction.ShortAndEnough	52	53	c6363d80b084			
-New.Reduction.ShortAndEnough	53	55	c6363d80b084			
-New.Reduction.ShortAndEnough	55	56	c6363d80b084			
-New.Reduction.ShortAndEnough	56	64	c6363d80b084			
+New.Reduction.ShortAndEnough	0	20	c6363d80b084	6408	84.5	
+New.Reduction.ShortAndEnough	20	40	c6363d80b084	7310	210.3	
+New.Reduction.ShortAndEnough	40	48	c6363d80b084	6215	103.8	
+New.Reduction.ShortAndEnough	48	49	c6363d80b084	5488	40.8	
+New.Reduction.ShortAndEnough	49	51	c6363d80b084	3882	24.2	
+New.Reduction.ShortAndEnough	51	52	c6363d80b084	5470	43.4	
+New.Reduction.ShortAndEnough	52	53	c6363d80b084	5483	39.9	
+New.Reduction.ShortAndEnough	53	55	c6363d80b084	5894	61.1	
+New.Reduction.ShortAndEnough	55	56	c6363d80b084	4954	33.6	
+New.Reduction.ShortAndEnough	56	64	c6363d80b084	7672	232.7	
 New.Reduction.Zeros.Criterion	0	2	1591ec29d093	3189	14.9	
 New.Reduction.Zeros.PrimeError	0	20	ca83c7f4ae0e	3719	44.1	
 New.Reduction.Zeros.PrimeError	20	40	ca83c7f4ae0e	4001	80.9	
@@ -13255,19 +13364,13 @@ New.Spanning.Frames.RealPlaceGauge	130	135	5795a712380d	4649	107.9
 New.Spanning.Frames.RealPlaceGauge	135	140	5795a712380d	3690	36.7	
 New.Spanning.Frames.RealPlaceGauge	140	149	5795a712380d	3944	651.4	
 New.Spanning.Frames.RealShells	0	20	a5b4de426c42	4277	528.0	
-New.Spanning.Frames.RealShells	20	40	a5b4de426c42			
-New.Spanning.Frames.RealShells	40	59	a5b4de426c42			
-New.Spanning.Frames.RealShells	59	63	a5b4de426c42			
-New.Spanning.Frames.RealShells	63	64	a5b4de426c42			
-New.Spanning.Frames.RealShells	64	79	a5b4de426c42			
-New.Spanning.Frames.Shells	0	1	f46ef6e00814	2646	34.2	
-New.Spanning.Frames.Shells	1	2	f46ef6e00814	795	6.4	
-New.Spanning.Frames.Shells	2	5	f46ef6e00814	869	16.8	
-New.Spanning.Frames.Shells	5	10	f46ef6e00814	863	12.9	
-New.Spanning.Frames.Shells	10	11	f46ef6e00814			
-New.Spanning.Frames.Shells	11	12	f46ef6e00814	807	5.1	
-New.Spanning.Frames.Shells	12	15	f46ef6e00814	2462	33.1	
-New.Spanning.Frames.Shells	15	20	f46ef6e00814	3752	61.4	
+New.Spanning.Frames.RealShells	20	40	a5b4de426c42	5378	59.3	
+New.Spanning.Frames.RealShells	40	59	a5b4de426c42	5586	66.2	
+New.Spanning.Frames.RealShells	59	63	a5b4de426c42	1838	15.9	
+New.Spanning.Frames.RealShells	63	64	a5b4de426c42	2515	22.6	
+New.Spanning.Frames.RealShells	64	79	a5b4de426c42	5655	83.1	
+New.Spanning.Frames.Shells	0	20	0c101820f263			
+New.Spanning.Frames.Shells	20	22	0c101820f263			
 New.Spanning.Frames.StandardLevel	0	20	387b50376fae	2736	118.2	
 New.Spanning.Frames.StandardLevel	20	40	387b50376fae	4459	1017.4	
 New.Spanning.Frames.StandardLevel	40	60	387b50376fae	3598	445.8	
@@ -13530,8 +13633,8 @@ New.Spanning.Unfolding.Climbing	50	51	98a75be14b1a	2415	23.3
 New.Spanning.Unfolding.Climbing	51	52	98a75be14b1a	4079	46.6	
 New.Spanning.Unfolding.Climbing	52	55	98a75be14b1a	1833	12.9	
 New.Spanning.Unfolding.Climbing	55	60	98a75be14b1a	4267	946.7	
-New.Spanning.Unfolding.Climbing	60	80	98a75be14b1a			
-New.Spanning.Unfolding.Climbing	80	90	98a75be14b1a			
+New.Spanning.Unfolding.Climbing	60	80	98a75be14b1a	5972	82.9	
+New.Spanning.Unfolding.Climbing	80	90	98a75be14b1a	5380	51.1	
 New.Spanning.Unfolding.CutoffIntegral	0	20	3d5117935994	4468	522.2	
 New.Spanning.Unfolding.CutoffIntegral	20	40	3d5117935994	4389	760.9	
 New.Spanning.Unfolding.CutoffIntegral	40	45	3d5117935994	2845	562.6	
@@ -13551,40 +13654,40 @@ New.Spanning.Unfolding.CutoffIntegral	105	110	3d5117935994	4588	192.8
 New.Spanning.Unfolding.CutoffIntegral	110	115	3d5117935994	4557	207.5	
 New.Spanning.Unfolding.CutoffIntegral	115	120	3d5117935994	4143	157.5	
 New.Spanning.Unfolding.CutoffIntegral	120	121	3d5117935994	2617	161.2	
-New.Spanning.Unfolding.FillingAdmissible	0	20	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	20	40	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	40	60	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	60	80	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	80	100	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	100	120	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	120	140	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	140	160	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	160	180	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	180	200	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	200	220	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	220	240	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	240	260	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	260	280	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	280	300	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	300	320	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	320	340	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	340	360	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	360	380	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	380	400	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	400	420	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	420	440	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	440	460	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	460	480	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	480	500	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	500	520	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	520	540	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	540	547	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	547	548	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	548	568	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	568	588	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	588	607	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	607	608	77cde7546ec9			
-New.Spanning.Unfolding.FillingAdmissible	608	612	77cde7546ec9			
+New.Spanning.Unfolding.FillingAdmissible	0	20	77cde7546ec9	3593	35.8	
+New.Spanning.Unfolding.FillingAdmissible	20	40	77cde7546ec9	2281	16.4	
+New.Spanning.Unfolding.FillingAdmissible	40	60	77cde7546ec9	5120	45.8	
+New.Spanning.Unfolding.FillingAdmissible	60	80	77cde7546ec9	5786	54.8	
+New.Spanning.Unfolding.FillingAdmissible	80	100	77cde7546ec9	5907	72.5	
+New.Spanning.Unfolding.FillingAdmissible	100	120	77cde7546ec9	5136	60.6	
+New.Spanning.Unfolding.FillingAdmissible	120	140	77cde7546ec9	5121	53.1	
+New.Spanning.Unfolding.FillingAdmissible	140	160	77cde7546ec9	5603	68.6	
+New.Spanning.Unfolding.FillingAdmissible	160	180	77cde7546ec9	5858	62.6	
+New.Spanning.Unfolding.FillingAdmissible	180	200	77cde7546ec9	5911	73.8	
+New.Spanning.Unfolding.FillingAdmissible	200	220	77cde7546ec9	5128	48.8	
+New.Spanning.Unfolding.FillingAdmissible	220	240	77cde7546ec9	5862	74.9	
+New.Spanning.Unfolding.FillingAdmissible	240	260	77cde7546ec9	3264	26.2	
+New.Spanning.Unfolding.FillingAdmissible	260	280	77cde7546ec9	5496	65.3	
+New.Spanning.Unfolding.FillingAdmissible	280	300	77cde7546ec9	5434	54.4	
+New.Spanning.Unfolding.FillingAdmissible	300	320	77cde7546ec9	5116	52.6	
+New.Spanning.Unfolding.FillingAdmissible	320	340	77cde7546ec9	4522	31.5	
+New.Spanning.Unfolding.FillingAdmissible	340	360	77cde7546ec9	6124	85.6	
+New.Spanning.Unfolding.FillingAdmissible	360	380	77cde7546ec9	5434	53.4	
+New.Spanning.Unfolding.FillingAdmissible	380	400	77cde7546ec9	5382	71.0	
+New.Spanning.Unfolding.FillingAdmissible	400	420	77cde7546ec9	5925	63.8	
+New.Spanning.Unfolding.FillingAdmissible	420	440	77cde7546ec9	5429	46.5	
+New.Spanning.Unfolding.FillingAdmissible	440	460	77cde7546ec9	6210	85.3	
+New.Spanning.Unfolding.FillingAdmissible	460	480	77cde7546ec9	4739	38.3	
+New.Spanning.Unfolding.FillingAdmissible	480	500	77cde7546ec9	5872	60.1	
+New.Spanning.Unfolding.FillingAdmissible	500	517	77cde7546ec9	5080	40.9	
+New.Spanning.Unfolding.FillingAdmissible	517	537	77cde7546ec9	6712	122.8	
+New.Spanning.Unfolding.FillingAdmissible	537	547	77cde7546ec9	6195	116.3	
+New.Spanning.Unfolding.FillingAdmissible	547	548	77cde7546ec9	6502	117.0	
+New.Spanning.Unfolding.FillingAdmissible	548	568	77cde7546ec9	5796	69.3	
+New.Spanning.Unfolding.FillingAdmissible	568	588	77cde7546ec9	6422	106.8	
+New.Spanning.Unfolding.FillingAdmissible	588	607	77cde7546ec9	6998	149.1	
+New.Spanning.Unfolding.FillingAdmissible	607	608	77cde7546ec9	5397	45.1	
+New.Spanning.Unfolding.FillingAdmissible	608	612	77cde7546ec9	6027	94.4	
 New.Spanning.Unfolding.FrameMass	0	10	7b8790235ed7	6241	55.6	
 New.Spanning.Unfolding.FrameMass	10	20	7b8790235ed7	6067	74.4	
 New.Spanning.Unfolding.FrameMass	20	30	7b8790235ed7	7852	247.3	
@@ -13744,24 +13847,40 @@ New.UpperBound.Divisibility.SetupAtLevel	10	20	5b792bc7bbd6	7912	213.9
 New.UpperBound.Divisibility.SetupAtLevel	20	30	5b792bc7bbd6	7395	254.5	
 New.UpperBound.Divisibility.SetupAtLevel	30	40	5b792bc7bbd6	7553	278.9	
 New.UpperBound.Divisibility.SetupAtLevel	40	43	5b792bc7bbd6	7505	209.0	
-New.UpperBound.Divisibility.ValuationAtLevel	0	20	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	20	40	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	40	60	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	60	80	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	80	100	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	100	120	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	120	140	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	140	160	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	160	180	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	180	193	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	193	194	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	194	198	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	198	199	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	199	212	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	212	214	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	214	215	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	215	216	85abf888e41b			
-New.UpperBound.Divisibility.ValuationAtLevel	216	217	85abf888e41b			
+New.UpperBound.Divisibility.ValuationAtLevel	0	13	85abf888e41b	6961	143.0	
+New.UpperBound.Divisibility.ValuationAtLevel	13	22	85abf888e41b	6020	153.5	
+New.UpperBound.Divisibility.ValuationAtLevel	22	23	85abf888e41b	2162	12.3	
+New.UpperBound.Divisibility.ValuationAtLevel	23	43	85abf888e41b	6416	276.5	
+New.UpperBound.Divisibility.ValuationAtLevel	43	63	85abf888e41b	6391	285.1	
+New.UpperBound.Divisibility.ValuationAtLevel	63	83	85abf888e41b	6544	238.5	
+New.UpperBound.Divisibility.ValuationAtLevel	83	103	85abf888e41b	5937	150.6	
+New.UpperBound.Divisibility.ValuationAtLevel	103	115	85abf888e41b	5830	118.1	
+New.UpperBound.Divisibility.ValuationAtLevel	115	121	85abf888e41b	6685	137.5	
+New.UpperBound.Divisibility.ValuationAtLevel	121	141	85abf888e41b	2322	18.2	
+New.UpperBound.Divisibility.ValuationAtLevel	141	161	85abf888e41b	2433	19.7	
+New.UpperBound.Divisibility.ValuationAtLevel	161	173	85abf888e41b	2294	15.7	
+New.UpperBound.Divisibility.ValuationAtLevel	173	174	85abf888e41b	2161	12.0	
+New.UpperBound.Divisibility.ValuationAtLevel	174	185	85abf888e41b	8035	311.4	
+New.UpperBound.Divisibility.ValuationAtLevel	185	190	85abf888e41b	4357	33.8	
+New.UpperBound.Divisibility.ValuationAtLevel	190	191	85abf888e41b	2223	14.8	
+New.UpperBound.Divisibility.ValuationAtLevel	191	193	85abf888e41b	6258	108.9	
+New.UpperBound.Divisibility.ValuationAtLevel	193	194	85abf888e41b	8106	323.1	
+New.UpperBound.Divisibility.ValuationAtLevel	194	195	85abf888e41b	5396	60.9	
+New.UpperBound.Divisibility.ValuationAtLevel	195	196	85abf888e41b	6714	137.2	
+New.UpperBound.Divisibility.ValuationAtLevel	196	197	85abf888e41b	8517	361.3	
+New.UpperBound.Divisibility.ValuationAtLevel	197	198	85abf888e41b	5402	59.7	
+New.UpperBound.Divisibility.ValuationAtLevel	198	199	85abf888e41b	7766	288.1	
+New.UpperBound.Divisibility.ValuationAtLevel	199	200	85abf888e41b	6319	108.7	
+New.UpperBound.Divisibility.ValuationAtLevel	200	201	85abf888e41b	11013	286.7	
+New.UpperBound.Divisibility.ValuationAtLevel	201	202	85abf888e41b	5986	96.2	
+New.UpperBound.Divisibility.ValuationAtLevel	202	203	85abf888e41b	5779	87.4	
+New.UpperBound.Divisibility.ValuationAtLevel	203	205	85abf888e41b	5835	82.8	
+New.UpperBound.Divisibility.ValuationAtLevel	205	208	85abf888e41b	6878	136.5	
+New.UpperBound.Divisibility.ValuationAtLevel	208	211	85abf888e41b	4251	27.6	
+New.UpperBound.Divisibility.ValuationAtLevel	211	214	85abf888e41b	6321	91.7	
+New.UpperBound.Divisibility.ValuationAtLevel	214	215	85abf888e41b	7772	266.1	
+New.UpperBound.Divisibility.ValuationAtLevel	215	216	85abf888e41b	5396	44.8	
+New.UpperBound.Divisibility.ValuationAtLevel	216	217	85abf888e41b	11508	353.8	
 New.UpperBound.Divisibility.ValuationAtNonSplitPrimes	0	10	b94be972d4a4	7226	130.1	
 New.UpperBound.Divisibility.ValuationAtNonSplitPrimes	10	20	b94be972d4a4	7860	234.6	
 New.UpperBound.Divisibility.ValuationAtNonSplitPrimes	20	21	b94be972d4a4	7338	113.5	
@@ -13867,10 +13986,10 @@ New.UpperBound.Objects.Columns	55	57	464962a34631	2331	15.0
 New.UpperBound.Objects.Columns	57	58	464962a34631	5453	51.0	
 New.UpperBound.Objects.Columns	58	59	464962a34631	4244	29.4	
 New.UpperBound.Objects.Columns	59	60	464962a34631	7047	141.8	
-New.UpperBound.Objects.Columns	60	80	464962a34631			
-New.UpperBound.Objects.Columns	80	85	464962a34631			
-New.UpperBound.Objects.Columns	85	86	464962a34631			
-New.UpperBound.Objects.Columns	86	100	464962a34631			
+New.UpperBound.Objects.Columns	60	80	464962a34631	5778	83.3	
+New.UpperBound.Objects.Columns	80	85	464962a34631	5548	54.7	
+New.UpperBound.Objects.Columns	85	86	464962a34631	6790	128.7	
+New.UpperBound.Objects.Columns	86	100	464962a34631	5699	62.0	
 New.UpperBound.Objects.Columns	100	102	464962a34631	2322	14.4	
 New.UpperBound.Objects.Columns	102	103	464962a34631	3284	26.6	
 New.UpperBound.Objects.Columns	103	104	464962a34631	4492	31.4	
@@ -14170,18 +14289,22 @@ New.UpperBound.Seesaw.NeighbourVacuum	10	20	f12c5a3a7596	7126	136.0
 New.UpperBound.Seesaw.NeighbourVacuum	20	21	f12c5a3a7596	6139	53.1	
 New.UpperBound.Seesaw.Sandwich	0	10	ba4d3a226e91	5711	45.0	
 New.UpperBound.Seesaw.Sandwich	10	20	ba4d3a226e91	6649	94.8	
-New.UpperBound.Seesaw.SeesawIdentity	0	10	7f350698dfb3	6878	83.5	
-New.UpperBound.Seesaw.SeesawIdentity	10	20	7f350698dfb3	7771	195.3	
-New.UpperBound.Seesaw.SeesawIdentity	20	30	7f350698dfb3	6179	104.0	
-New.UpperBound.Seesaw.SeesawIdentity	30	40	7f350698dfb3	7702	196.0	
-New.UpperBound.Seesaw.SeesawIdentity	40	41	7f350698dfb3	6482	94.2	
-New.UpperBound.Seesaw.SeesawIdentity	41	42	7f350698dfb3			
-New.UpperBound.Seesaw.SeesawIdentity	42	45	7f350698dfb3	2564	15.6	
-New.UpperBound.Seesaw.SeesawIdentity	45	50	7f350698dfb3			
-New.UpperBound.Seesaw.SeesawIdentity	50	52	7f350698dfb3	2448	14.9	
-New.UpperBound.Seesaw.SeesawIdentity	52	54	7f350698dfb3	2419	14.4	
-New.UpperBound.Seesaw.SeesawIdentity	54	56	7f350698dfb3	8569	365.5	
-New.UpperBound.Seesaw.SeesawIdentity	56	58	7f350698dfb3	6009	57.1	
+New.UpperBound.Seesaw.SeesawIdentity	0	20	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	20	31	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	31	32	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	32	44	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	44	51	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	51	59	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	59	69	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	69	77	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	77	90	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	90	96	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	96	103	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	103	104	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	104	118	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	118	119	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	119	121	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	121	122	d36f07643b2c			
 New.UpperBound.Seesaw.StandardLines	0	10	fab739161063	5249	33.9	
 New.UpperBound.Seesaw.StandardLines	10	20	fab739161063	5065	25.4	
 New.UpperBound.Seesaw.StandardLines	20	30	fab739161063	5163	29.8	

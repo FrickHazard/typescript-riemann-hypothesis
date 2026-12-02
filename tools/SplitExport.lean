@@ -52,6 +52,9 @@ structure SplitState where
   definitions (unfolding to the same term, so the proof means the same), so that the let
   can go (with --expected: its type is then checked once, as the definition's) -/
   data : Bool := false
+  /-- --beta: also split inside the function of a beta-redex `(fun x => b) a` (what `obtain`
+  leaves); the body of such a lambda was otherwise not visited -/
+  beta : Bool := false
   next : Nat := 0
   made : Array Name := #[]
   /-- results per subterm (with its free locals, which are unique), so a shared subterm
@@ -177,6 +180,7 @@ partial def splitProof (base : Name) (minNodes : Nat) (e : Expr) : StateRefT Spl
     | .proj s i b => pure (.proj s i (← splitProof base minNodes b))
     | .app .. =>
       let f := e.getAppFn
+      let f ← if (← get).beta && f.isLambda then splitProof base minNodes f else pure f
       let mut args := e.getAppArgs
       let st ← get
       -- the function's type, to read each argument's expected type (--expected)
@@ -212,7 +216,8 @@ def main (args : List String) : IO Unit := do
   let (extra, args) := imports args
   let expected := args.contains "--expected"
   let data := args.contains "--data"
-  let args := args.filter (fun a => a != "--expected" && a != "--data")
+  let beta := args.contains "--beta"
+  let args := args.filter (fun a => a != "--expected" && a != "--data" && a != "--beta")
   let mod :: namesPath :: out :: minS :: thms := args
     | throw <| IO.userError "usage: SplitExport MODULE NAMES.txt OUT.ndjson MIN_NODES [--import ALTMODULE]... THEOREM|THEOREM=REPLACEMENT..."
   let some minNodes := minS.toNat? | throw <| IO.userError "bad MIN_NODES"
@@ -252,7 +257,7 @@ def main (args : List String) : IO Unit := do
   for t in thms.filter (!·.contains '=') do
     let some n := table[t]? | throw <| IO.userError s!"theorem {t} not found"
     let some (.thmInfo val) := env.find? n | throw <| IO.userError s!"{t} is not a theorem"
-    let ((v, s), env') ← runMeta env ((splitProof n minNodes val.value).run { expected, data })
+    let ((v, s), env') ← runMeta env ((splitProof n minNodes val.value).run { expected, data, beta })
     -- the new proof itself, by Lean's kernel too (under a scratch name, not exported): the
     -- auxiliary theorems were each checked when added, the proof that uses them was not
     let chk : Declaration := .thmDecl { val with name := n ++ `_split_check, value := v, all := [n ++ `_split_check] }

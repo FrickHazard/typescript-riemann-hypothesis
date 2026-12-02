@@ -1,4 +1,4 @@
-# module	min_nodes	[--expected] [--data] [--import ALT] theorems... (tools/split.sh, tools/SplitExport.lean: --expected states pieces by the type their position expects and lifts every have; --data moves data let values into definitions; with both, lets are replaced by their pieces. THM=THM._split_alt: a replacement proof from tools/alt)
+# module	min_nodes	[--expected] [--data] [--beta] [--import ALT] theorems... (tools/split.sh, tools/SplitExport.lean: --expected states pieces by the type their position expects and lifts every have; --data moves data let values into definitions; --beta also splits inside the function of a beta-redex (what obtain leaves); with both, lets are replaced by their pieces. THM=THM._split_alt: a replacement proof from tools/alt)
 Lib.PadicComparison.HodgeTate.Map	1500	New.Variety.HodgeTatePair.cup_comp_tensorContractionCocycle_π_false	New.Variety.HodgeTatePair.cup_comp_tensorContractionCocycle_π_true
 Lib.Cohomology.ProjectiveLine.TiltedLineFormula	1500	--expected	--data	New.Variety.isLerayHirschBasis_lineBasis_of_injective	New.Variety.hasLineFormula_of_isTodaCancellation
 Lib.PadicComparison.Duality.LineIntegration	1500	--expected	--data	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_retract	New.Variety.ComparedTheory.isFiniteLerayHirsch_of_integrate_params	New.Variety.ComparedTheory.isFiniteLerayHirsch_topPoints_of_surjective
@@ -12,3 +12,7 @@ Lib.Shimura.ThetaModuli.FamilyFromPoints	1500	New.Variety.hasClassLaws_picClass
 New.Determinant.AuxiliaryForms.DeepLevelPoincarePeriod	3000	New.Data.abs_targetParameter_sub_lowestKType_le_and_eq._proof_1_9
 New.UpperBound.Divisibility.ValuationAtLevel	3000	New.Data.doubleLiftChain_gluedDoubleLiftDatum_eq_smul_chain
 New.Spanning.Unfolding.FillingAdmissible	3000	New.Data.abs_log_mainSecondMoment_div_identitySecondMoment_sub_le._proof_1_16
+New.UpperBound.Seesaw.SeesawIdentity	1500	--expected --beta New.Data.exists_lowerChainUpTo_poincareAt_eq
+New.Congruences.FitTwistsExist	3000	--import TsAlt.FitTwistsExist New.Selmer.isNegligible_padicValNat_oddClassBound=New.Selmer.isNegligible_padicValNat_oddClassBound._split_alt
+New.OneLift.HeckeValues.TwistedValueHeights	1500	--expected --beta New.Data.inner_pointForm_kernelForm New.Data.isTestForm_trivialLiftClassSum_pointForm
+New.Spanning.Frames.Shells	3000	--import TsAlt.Shells New.Floors.Gauge.IsShell.setLIntegral_le._proof_1_3=New.Floors.Gauge.IsShell.setLIntegral_le._proof_1_3._split_alt
