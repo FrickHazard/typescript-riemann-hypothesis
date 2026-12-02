@@ -42,11 +42,16 @@ export function dagSizes(src, decls) {
 }
 
 /** Estimated units [a, b) covering declarations [from, to) by DAG size. */
-export function packBySize(sizes, from, to, { chunk = 20, dagMax = 60000, dagAlone = 20000 } = {}) {
+// Split pieces (`THM._split_<i>`, tools/split.sh) come from theorems too heavy for one unit:
+// a unit of them holds at most pieceChunk and nothing else (as checkall --piece-chunk).
+export const isPiece = (name) => /\._split_(\d+|alt)$/.test(name ?? "");
+
+export function packBySize(sizes, from, to, { chunk = 20, dagMax = 60000, dagAlone = 20000, pieceChunk = 8, decls = [] } = {}) {
   const out = [];
   for (let a = from; a < to;) {
     let b = a + 1, s = sizes[a];
-    if (s < dagAlone) while (b < to && b - a < chunk && sizes[b] < dagAlone && s + sizes[b] <= dagMax) s += sizes[b++];
+    const piece = isPiece(decls[a]), max = piece ? Math.min(chunk, pieceChunk) : chunk;
+    if (s < dagAlone) while (b < to && b - a < max && sizes[b] < dagAlone && s + sizes[b] <= dagMax && isPiece(decls[b]) === piece) s += sizes[b++];
     out.push({ a, b });
     a = b;
   }
@@ -79,7 +84,7 @@ export function writePlan(file, plan) {
  * The plan rows of one module of n declarations: measured candidates first (ranges with
  * { a, b, peak, secs, cp }), estimated packing where none applies.
  */
-export function planModule(n, ed, measured, sizes, opts) {
+export function planModule(n, ed, measured, sizes, opts, decls = []) {
   const fits = (r) => r.peak === undefined || r.peak <= PEAK_MAX;
   const rows = [];
   for (let i = 0; i < n;) {
@@ -96,7 +101,7 @@ export function planModule(n, ed, measured, sizes, opts) {
     // up to the next position some measured range covers
     let j = n;
     for (const r of measured) if (r.a > i && r.a < j) j = r.a;
-    for (const u of packBySize(sizes(), i, j, opts)) rows.push({ ...u, ed });
+    for (const u of packBySize(sizes(), i, j, { ...opts, decls })) rows.push({ ...u, ed });
     i = j;
   }
   return rows;
@@ -105,7 +110,7 @@ export function planModule(n, ed, measured, sizes, opts) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 ? Number(args.splice(i, 2)[1]) : d; };
-  const opts = { chunk: opt("--chunk", 20), dagMax: opt("--dag-max", 60000), dagAlone: opt("--dag-alone", 20000) };
+  const opts = { pieceChunk: opt("--piece-chunk", 8), chunk: opt("--chunk", 20), dagMax: opt("--dag-max", 60000), dagAlone: opt("--dag-alone", 20000) };
   const [proofArg, ...resultFiles] = args;
   const PROOF = resolve(proofArg);
   const m = JSON.parse(readFileSync(join(PROOF, "manifest.json"), "utf8")).modules;
@@ -124,7 +129,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const r of old.get(mod) ?? []) if (r.ed === ed && r.secs !== undefined) add(mod, r);
     let sz = null;
     const sizes = () => sz ??= dagSizes(readFileSync(join(PROOF, m[mod].ts), "utf8"), m[mod].decls);
-    const rows = planModule(n, ed, meas.get(mod) ?? [], sizes, opts);
+    const rows = planModule(n, ed, meas.get(mod) ?? [], sizes, opts, m[mod].decls);
     plan.set(mod, rows); units += rows.length;
     for (const r of rows) (r.secs !== undefined ? (nMeasured += r.b - r.a) : (nEst += r.b - r.a));
   }

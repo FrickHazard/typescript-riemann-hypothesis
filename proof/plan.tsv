@@ -11943,9 +11943,17 @@ New.Congruences.FirstOrder.TrianglePrimes	20	30	eff967df7ae0	5746	54.7
 New.Congruences.FirstOrder.TrianglePrimes	30	40	eff967df7ae0	5234	28.7	
 New.Congruences.FirstOrder.TrianglePrimes	40	50	eff967df7ae0	6006	70.6	
 New.Congruences.FirstOrder.TrianglePrimes	50	57	eff967df7ae0	5942	67.6	
-New.Congruences.FitTwistsExist	0	19	ca28c6928976			
-New.Congruences.FitTwistsExist	19	27	ca28c6928976			
-New.Congruences.FitTwistsExist	27	39	ca28c6928976			
+New.Congruences.FitTwistsExist	0	2	ca28c6928976	7353	129.9	
+New.Congruences.FitTwistsExist	2	3	ca28c6928976	2585	16.1	
+New.Congruences.FitTwistsExist	3	7	ca28c6928976	6395	92.3	
+New.Congruences.FitTwistsExist	7	11	ca28c6928976	5449	36.4	
+New.Congruences.FitTwistsExist	11	15	ca28c6928976	3975	23.3	
+New.Congruences.FitTwistsExist	15	20	ca28c6928976	7952	224.7	
+New.Congruences.FitTwistsExist	20	22	ca28c6928976	6430	98.0	
+New.Congruences.FitTwistsExist	22	25	ca28c6928976	5463	37.2	
+New.Congruences.FitTwistsExist	25	27	ca28c6928976	7800	211.7	
+New.Congruences.FitTwistsExist	27	30	ca28c6928976	7065	138.6	
+New.Congruences.FitTwistsExist	30	39	ca28c6928976	7743	252.1	
 New.Congruences.GaloisRepresentations.AttachedRepresentations	0	10	71aa77147a21	7848	195.9	
 New.Congruences.GaloisRepresentations.AttachedRepresentations	10	20	71aa77147a21	6963	101.2	
 New.Congruences.GaloisRepresentations.AttachedRepresentations	20	30	71aa77147a21	8047	251.6	
@@ -12984,85 +12992,279 @@ New.OneLift.HeckeValues.TwistedRatio	10	20	a5fd7aa4ac81	6111	91.2
 New.OneLift.HeckeValues.TwistedRatio	20	30	a5fd7aa4ac81	6497	74.4	
 New.OneLift.HeckeValues.TwistedRatio	30	40	a5fd7aa4ac81	6879	114.9	
 New.OneLift.HeckeValues.TwistedRatio	40	43	a5fd7aa4ac81	6439	54.2	
-New.OneLift.HeckeValues.TwistedValueHeights	0	20	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	20	31	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	31	41	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	41	61	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	61	81	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	81	101	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	101	121	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	121	132	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	132	152	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	152	172	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	172	192	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	192	212	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	212	232	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	232	252	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	252	272	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	272	292	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	292	312	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	312	332	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	332	349	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	349	361	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	361	381	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	381	401	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	401	419	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	419	427	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	427	441	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	441	461	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	461	481	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	481	501	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	501	521	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	521	541	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	541	561	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	561	581	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	581	601	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	601	621	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	621	641	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	641	661	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	661	681	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	681	697	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	697	711	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	711	723	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	723	743	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	743	757	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	757	777	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	777	797	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	797	817	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	817	837	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	837	857	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	857	877	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	877	897	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	897	917	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	917	937	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	937	957	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	957	977	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	977	997	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	997	1017	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1017	1037	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1037	1057	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1057	1074	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1074	1094	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1094	1114	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1114	1134	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1134	1154	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1154	1174	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1174	1194	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1194	1214	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1214	1234	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1234	1245	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1245	1265	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1265	1285	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1285	1305	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1305	1325	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1325	1333	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1333	1334	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1334	1335	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1335	1348	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1348	1349	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1349	1351	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1351	1352	c320ee2719e1			
-New.OneLift.HeckeValues.TwistedValueHeights	1352	1353	c320ee2719e1			
+New.OneLift.HeckeValues.TwistedValueHeights	0	9	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	9	17	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	17	25	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	25	33	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	33	41	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	41	49	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	49	57	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	57	65	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	65	73	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	73	81	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	81	82	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	82	83	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	83	91	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	91	94	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	94	95	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	95	103	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	103	111	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	111	119	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	119	127	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	127	135	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	135	143	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	143	151	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	151	159	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	159	167	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	167	170	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	170	171	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	171	179	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	179	182	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	182	183	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	183	191	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	191	199	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	199	207	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	207	215	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	215	223	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	223	231	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	231	239	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	239	247	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	247	255	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	255	263	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	263	271	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	271	279	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	279	287	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	287	288	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	288	296	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	296	304	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	304	312	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	312	320	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	320	328	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	328	336	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	336	344	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	344	352	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	352	360	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	360	368	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	368	376	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	376	384	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	384	392	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	392	400	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	400	408	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	408	416	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	416	424	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	424	432	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	432	434	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	434	442	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	442	450	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	450	451	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	451	456	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	456	457	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	457	458	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	458	466	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	466	474	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	474	482	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	482	490	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	490	498	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	498	506	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	506	507	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	507	515	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	515	523	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	523	531	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	531	539	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	539	547	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	547	555	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	555	563	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	563	571	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	571	579	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	579	587	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	587	595	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	595	597	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	597	598	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	598	599	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	599	600	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	600	608	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	608	616	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	616	624	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	624	632	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	632	640	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	640	648	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	648	656	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	656	664	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	664	672	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	672	680	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	680	688	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	688	696	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	696	703	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	703	704	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	704	712	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	712	720	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	720	728	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	728	736	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	736	744	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	744	752	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	752	760	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	760	768	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	768	776	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	776	783	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	783	785	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	785	793	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	793	801	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	801	809	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	809	817	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	817	825	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	825	833	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	833	841	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	841	849	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	849	857	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	857	865	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	865	873	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	873	881	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	881	889	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	889	897	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	897	903	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	903	904	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	904	912	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	912	920	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	920	928	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	928	929	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	929	930	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	930	933	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	933	934	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	934	942	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	942	950	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	950	958	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	958	959	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	959	967	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	967	975	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	975	983	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	983	991	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	991	995	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	995	996	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	996	1004	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1004	1012	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1012	1020	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1020	1028	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1028	1036	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1036	1044	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1044	1052	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1052	1060	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1060	1068	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1068	1076	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1076	1084	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1084	1092	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1092	1100	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1100	1108	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1108	1116	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1116	1117	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1117	1118	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1118	1121	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1121	1122	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1122	1130	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1130	1138	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1138	1146	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1146	1154	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1154	1162	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1162	1170	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1170	1178	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1178	1186	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1186	1194	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1194	1202	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1202	1210	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1210	1218	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1218	1221	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1221	1222	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1222	1230	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1230	1238	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1238	1246	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1246	1254	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1254	1262	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1262	1270	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1270	1278	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1278	1286	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1286	1294	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1294	1298	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1298	1299	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1299	1307	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1307	1315	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1315	1323	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1323	1331	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1331	1339	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1339	1347	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1347	1355	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1355	1363	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1363	1371	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1371	1379	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1379	1387	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1387	1395	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1395	1403	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1403	1411	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1411	1419	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1419	1427	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1427	1435	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1435	1443	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1443	1444	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1444	1445	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1445	1453	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1453	1461	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1461	1469	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1469	1477	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1477	1485	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1485	1493	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1493	1501	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1501	1509	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1509	1517	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1517	1525	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1525	1533	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1533	1541	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1541	1549	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1549	1557	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1557	1565	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1565	1573	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1573	1581	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1581	1589	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1589	1597	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1597	1605	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1605	1613	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1613	1621	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1621	1629	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1629	1637	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1637	1645	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1645	1653	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1653	1661	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1661	1669	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1669	1677	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1677	1685	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1685	1693	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1693	1701	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1701	1709	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1709	1717	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1717	1725	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1725	1733	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1733	1741	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1741	1749	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1749	1757	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1757	1765	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1765	1773	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1773	1781	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1781	1789	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1789	1797	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1797	1805	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1805	1813	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1813	1821	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1821	1829	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1829	1837	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1837	1845	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1845	1853	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1853	1861	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1861	1869	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1869	1889	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1889	1903	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1903	1904	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1904	1917	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1917	1918	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1918	1920	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1920	1921	dfa38aa286e9			
+New.OneLift.HeckeValues.TwistedValueHeights	1921	1922	dfa38aa286e9			
 New.OneLift.LiftVolumeHeight	0	20	e48651875307	6970	124.5	
 New.OneLift.LiftVolumeHeight	20	35	e48651875307	7340	161.2	
 New.OneLift.LiftVolumeHeight	35	50	e48651875307	7483	186.6	
@@ -13369,8 +13571,10 @@ New.Spanning.Frames.RealShells	40	59	a5b4de426c42	5586	66.2
 New.Spanning.Frames.RealShells	59	63	a5b4de426c42	1838	15.9	
 New.Spanning.Frames.RealShells	63	64	a5b4de426c42	2515	22.6	
 New.Spanning.Frames.RealShells	64	79	a5b4de426c42	5655	83.1	
-New.Spanning.Frames.Shells	0	20	0c101820f263			
-New.Spanning.Frames.Shells	20	22	0c101820f263			
+New.Spanning.Frames.Shells	0	1	0c101820f263	1590	20.7	
+New.Spanning.Frames.Shells	1	2	0c101820f263	789	6.8	
+New.Spanning.Frames.Shells	2	20	0c101820f263	4175	54.7	
+New.Spanning.Frames.Shells	20	22	0c101820f263	2313	30.8	
 New.Spanning.Frames.StandardLevel	0	20	387b50376fae	2736	118.2	
 New.Spanning.Frames.StandardLevel	20	40	387b50376fae	4459	1017.4	
 New.Spanning.Frames.StandardLevel	40	60	387b50376fae	3598	445.8	
@@ -14289,22 +14493,34 @@ New.UpperBound.Seesaw.NeighbourVacuum	10	20	f12c5a3a7596	7126	136.0
 New.UpperBound.Seesaw.NeighbourVacuum	20	21	f12c5a3a7596	6139	53.1	
 New.UpperBound.Seesaw.Sandwich	0	10	ba4d3a226e91	5711	45.0	
 New.UpperBound.Seesaw.Sandwich	10	20	ba4d3a226e91	6649	94.8	
-New.UpperBound.Seesaw.SeesawIdentity	0	20	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	20	31	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	31	32	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	32	44	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	44	51	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	51	59	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	59	69	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	69	77	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	77	90	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	90	96	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	96	103	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	103	104	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	104	118	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	118	119	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	119	121	d36f07643b2c			
-New.UpperBound.Seesaw.SeesawIdentity	121	122	d36f07643b2c			
+New.UpperBound.Seesaw.SeesawIdentity	0	8	d36f07643b2c	5369	67.2	
+New.UpperBound.Seesaw.SeesawIdentity	8	9	d36f07643b2c	2453	12.7	
+New.UpperBound.Seesaw.SeesawIdentity	9	29	d36f07643b2c	6952	142.4	
+New.UpperBound.Seesaw.SeesawIdentity	29	31	d36f07643b2c	2777	18.6	
+New.UpperBound.Seesaw.SeesawIdentity	31	32	d36f07643b2c	7496	162.6	
+New.UpperBound.Seesaw.SeesawIdentity	32	33	d36f07643b2c	2576	17.4	
+New.UpperBound.Seesaw.SeesawIdentity	33	36	d36f07643b2c	2798	20.8	
+New.UpperBound.Seesaw.SeesawIdentity	36	38	d36f07643b2c	4167	29.8	
+New.UpperBound.Seesaw.SeesawIdentity	38	46	d36f07643b2c	6811	136.6	
+New.UpperBound.Seesaw.SeesawIdentity	46	49	d36f07643b2c	8508	344.6	
+New.UpperBound.Seesaw.SeesawIdentity	49	52	d36f07643b2c	8482	353.3	
+New.UpperBound.Seesaw.SeesawIdentity	52	60	d36f07643b2c	5885	91.7	
+New.UpperBound.Seesaw.SeesawIdentity	60	62	d36f07643b2c	5840	64.3	
+New.UpperBound.Seesaw.SeesawIdentity	62	63	d36f07643b2c	2616	14.9	
+New.UpperBound.Seesaw.SeesawIdentity	63	71	d36f07643b2c	2860	22.5	
+New.UpperBound.Seesaw.SeesawIdentity	71	78	d36f07643b2c	6696	118.3	
+New.UpperBound.Seesaw.SeesawIdentity	78	79	d36f07643b2c	5249	45.4	
+New.UpperBound.Seesaw.SeesawIdentity	79	80	d36f07643b2c	2504	14.8	
+New.UpperBound.Seesaw.SeesawIdentity	80	88	d36f07643b2c	4708	44.1	
+New.UpperBound.Seesaw.SeesawIdentity	88	96	d36f07643b2c	6038	79.0	
+New.UpperBound.Seesaw.SeesawIdentity	96	99	d36f07643b2c	5775	53.7	
+New.UpperBound.Seesaw.SeesawIdentity	99	103	d36f07643b2c	2527	15.9	
+New.UpperBound.Seesaw.SeesawIdentity	103	104	d36f07643b2c	6545	105.9	
+New.UpperBound.Seesaw.SeesawIdentity	104	105	d36f07643b2c	2796	25.8	
+New.UpperBound.Seesaw.SeesawIdentity	105	118	d36f07643b2c	5652	59.0	
+New.UpperBound.Seesaw.SeesawIdentity	118	119	d36f07643b2c	8579	323.4	
+New.UpperBound.Seesaw.SeesawIdentity	119	121	d36f07643b2c	4359	31.1	
+New.UpperBound.Seesaw.SeesawIdentity	121	122	d36f07643b2c	5855	54.7	
 New.UpperBound.Seesaw.StandardLines	0	10	fab739161063	5249	33.9	
 New.UpperBound.Seesaw.StandardLines	10	20	fab739161063	5065	25.4	
 New.UpperBound.Seesaw.StandardLines	20	30	fab739161063	5163	29.8	

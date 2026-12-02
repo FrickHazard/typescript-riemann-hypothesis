@@ -14,5 +14,5 @@ New.UpperBound.Divisibility.ValuationAtLevel	3000	New.Data.doubleLiftChain_glued
 New.Spanning.Unfolding.FillingAdmissible	3000	New.Data.abs_log_mainSecondMoment_div_identitySecondMoment_sub_le._proof_1_16
 New.UpperBound.Seesaw.SeesawIdentity	1500	--expected --beta New.Data.exists_lowerChainUpTo_poincareAt_eq
 New.Congruences.FitTwistsExist	3000	--import TsAlt.FitTwistsExist New.Selmer.isNegligible_padicValNat_oddClassBound=New.Selmer.isNegligible_padicValNat_oddClassBound._split_alt
-New.OneLift.HeckeValues.TwistedValueHeights	1500	--expected --beta New.Data.inner_pointForm_kernelForm New.Data.isTestForm_trivialLiftClassSum_pointForm
+New.OneLift.HeckeValues.TwistedValueHeights	1500	--expected --beta New.Data.inner_pointForm_kernelForm New.Data.isTestForm_trivialLiftClassSum_pointForm New.Data.CriticalPair.smul_apply_trivialLiftClassSum
 New.Spanning.Frames.Shells	3000	--import TsAlt.Shells New.Floors.Gauge.IsShell.setLIntegral_le._proof_1_3=New.Floors.Gauge.IsShell.setLIntegral_le._proof_1_3._split_alt

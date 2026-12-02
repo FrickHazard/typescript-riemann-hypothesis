@@ -228,7 +228,7 @@ if (isMainThread) {
   for (const [mod, info] of Object.entries(manifest.modules)) {
     const ed = info.ndjson.slice(0, 12), rows = old.get(mod);
     if (rows?.length && rows.every((r) => r.ed === ed)) { plan.set(mod, rows); continue; }
-    plan.set(mod, planModule(info.decls.length, ed, [], () => dagSizes(readFileSync(join(outDir, info.ts), "utf8"), info.decls)));
+    plan.set(mod, planModule(info.decls.length, ed, [], () => dagSizes(readFileSync(join(outDir, info.ts), "utf8"), info.decls), undefined, info.decls));
     replanned++;
   }
   writePlan(planPath, plan);
