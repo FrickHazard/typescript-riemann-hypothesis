@@ -113,7 +113,7 @@ function build(name, cfgs, heap) {
 }
 
 /** Build the groups of units, each by its own tsc -b process; units that crash go to `spill`. */
-async function phase(label, groups, heap, spill) {
+async function phase(label, groups, heap, spill, then) {
   let live = 0, k = 0;
   const max = Math.max(1, Math.min(jobs, Math.floor(budget / reserve(heap))));
   await new Promise((resolveAll) => {
@@ -128,7 +128,7 @@ async function phase(label, groups, heap, spill) {
             const c = await build(id, cfgs, heap);
             if (c === null) break;
             if (!units.has(c)) { console.log(`  ${id}: tsc died outside a unit (${c}), retrying`); continue; }
-            console.log(`  ${relative(BUILD, c)} ran out of memory with a ${heap} MB heap`);
+            console.log(`  ${relative(BUILD, c)}: needs more than a ${heap} MB heap, ${then}`);
             skip.add(c); spill(units.get(c));
           }
           live--; next(); if (live === 0 && k >= groups.length) resolveAll();
@@ -168,11 +168,11 @@ for (const u of units.values()) (u.big ? big : normal).push(u);
 const bigMods = new Set(big.map((u) => u.mod));
 // 0: the module projects; 1: the normal units (never-measured first)
 await modules();
-await phase("g", deal(normal, jobs), HEAP, (u) => { big.push(u); bigMods.add(u.mod); });
+await phase("g", deal(normal, jobs), HEAP, (u) => { big.push(u); bigMods.add(u.mod); }, `moved to the heavy pass (${bigHeap} MB heap); not a failure`);
 progress(" (after the normal pass)");
 // 2: the heavy units, a 12 GB process at a time (two where the budget holds them), by module
 const byMod = new Map(); for (const u of big) (byMod.get(u.mod) ?? byMod.set(u.mod, []).get(u.mod)).push(u);
-await phase("big", [...byMod].map(([m, us]) => ({ units: us })), bigHeap, (u) => tooBig.add(u.cfg));
+await phase("big", [...byMod].map(([m, us]) => ({ units: us })), bigHeap, (u) => tooBig.add(u.cfg), "the largest heap here: left unchecked, reported at the end");
 progress(" (after the heavy pass)");
 clearInterval(ticker);
 for (const c of tooBig) console.log(`  does not fit a ${bigHeap} MB heap: ${relative(BUILD, c)}`);
