@@ -49,7 +49,8 @@ everything, one project at a time; its memory is the heaviest single project (at
 measured time), so `npm run verify` runs the same projects in parallel processes that fit
 your memory, starting with units never checked before. It is made to finish on any machine
 with 16 GB of memory, however slowly: each process is counted with its full heap, there are
-no timeouts, and a unit that runs out of memory is built again with a 12 GB heap. It is
+no timeouts, and a unit that runs out of memory is built again with a 13 GB heap (12 GB on a
+16 GB machine; `npm run verify -- --big-heap MB` to choose). It is
 resumable: every finished project keeps its `.tsbuildinfo`, so stop it at any time and run it
 again to continue. The verdict is the exit status of one final `tsc -b proof/build`. (It runs
 `npm run inflate` first if the projects are missing or out of date. `npm run verify:checkall`

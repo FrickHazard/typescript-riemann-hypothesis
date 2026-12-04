@@ -13,8 +13,8 @@
 //    as the memory budget holds (75% of the memory this process may use, RAM or a cgroup
 //    limit, minus 2 GB), counting each process with its full heap.
 //  - Memory: a group's process has a 6 GB heap; units measured above 4 GB, and any unit
-//    that runs out of memory there, are built afterwards with a 12 GB heap (what one
-//    process gets on a 16 GB PC). A unit that does not fit that either is reported, and
+//    that runs out of memory there, are built afterwards with a 13 GB heap (12 GB, what one
+//    process gets, on a 16 GB PC; --big-heap MB). A unit that does not fit that either is reported, and
 //    the rest still checked.
 //  - No timeouts: a slow machine takes longer instead of giving up on a declaration.
 //  - Resumable: every finished project has its .tsbuildinfo; stop any time (Ctrl-C) and run
@@ -22,7 +22,7 @@
 //  - The verdict: at the end, one `tsc -b proof/build` over everything (all up to date by
 //    then, so only the reporting); its exit status is the result.
 //
-//   npm run verify [-- --jobs N] [--modules REGEX]
+//   npm run verify [-- --jobs N] [--modules REGEX] [--big-heap MB]
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
@@ -47,13 +47,15 @@ try {
     else if (ctrl?.split(",").includes("memory")) limit(join("/sys/fs/cgroup/memory", path, "memory.limit_in_bytes"));
   }
 } catch {}
-const HEAP = 6000, BIG = 12000, BIG_UNIT = 4000, reserve = (h) => h + 1000;
+// The heavy pass's heap: 13 GB where memory allows (a margin over the 12 GB the plan measured
+// every unit to fit), 12 GB on a 16 GB PC; --big-heap MB to choose.
+const HEAP = 6000, BIG = Number(opt("--big-heap") ?? 13000), BIG_UNIT = 4000, reserve = (h) => h + 1000;
 let budget = Math.floor(ramMB * 0.75) - 2000;
-if (ramMB >= 15000) budget = Math.max(budget, reserve(BIG) - 500); // a 16 GB PC: the 12 GB process runs alone
+if (ramMB >= 15000) budget = Math.max(budget, reserve(12000) - 500); // a 16 GB PC: the 12 GB process runs alone
 budget = Math.min(budget, ramMB - 1500);
 const bigHeap = Math.min(BIG, budget - 500);
 if (budget < reserve(HEAP)) { console.error(`${ramMB} MB of memory: too little (a group needs ${reserve(HEAP)} MB)`); process.exit(2); }
-if (bigHeap < BIG) console.error(`warning: ${ramMB} MB of memory; some declarations need a 12 GB heap (a 16 GB PC), they will be reported as not fitting`);
+if (bigHeap < 12000) console.error(`warning: ${ramMB} MB of memory; some declarations need a 12 GB heap (a 16 GB PC), they will be reported as not fitting`);
 const jobs = Math.max(1, Math.min(Number(opt("--jobs") ?? Infinity), cpus().length, Math.floor(budget / reserve(HEAP))));
 
 // The projects (npm run inflate; incremental, so a no-op when they are up to date).
