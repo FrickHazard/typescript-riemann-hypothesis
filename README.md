@@ -14,7 +14,7 @@ The entire Riemann hypothesis [proof](/proof) exported fully into typescript typ
 
 Export tools that allow you to convert LEAN proofs into typescript for theoretically any proof.
 
-We rely heavily on (grh)[https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207] which follows a more compact cleaned up version of the Riemann hypothesis in LEAN.
+We rely heavily on [grh]https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207) which follows a more compact cleaned up version of the Riemann hypothesis in LEAN.
 
 In order to make this project work there are many hacks involved. Some notable ones are: rewriting LEAN proofs to be more efficient, splitting proofs into independent TypeScript projects with cached d.ts files, patching TSC recursion limits, and trying to optimize the kernel based on how TypeScripts type system works.  If I were to described this project it is like 200k memory leaking balloons that we cache results from right before the computer catches fire.
 
